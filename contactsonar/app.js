@@ -45,6 +45,28 @@ const map=new maplibregl.Map({container:'map',style,center:US,zoom:innerWidth<60
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
 let ready=false;
 
+// ---------- addresses typed into a contact's Notes ----------
+// Only counts as an address if it has a house number + street type AND a city/state or ZIP, so it can be placed precisely.
+const ST={alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',connecticut:'CT',delaware:'DE',florida:'FL',georgia:'GA',hawaii:'HI',idaho:'ID',illinois:'IL',indiana:'IN',iowa:'IA',kansas:'KS',kentucky:'KY',louisiana:'LA',maine:'ME',maryland:'MD',massachusetts:'MA',michigan:'MI',minnesota:'MN',mississippi:'MS',missouri:'MO',montana:'MT',nebraska:'NE',nevada:'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND',ohio:'OH',oklahoma:'OK',oregon:'OR',pennsylvania:'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',vermont:'VT',virginia:'VA',washington:'WA','west virginia':'WV',wisconsin:'WI',wyoming:'WY','district of columbia':'DC','puerto rico':'PR'};
+const ABBR=new Set(Object.values(ST));
+const SUF='st|street|ave|avenue|av|rd|road|blvd|boulevard|dr|drive|ln|lane|ct|court|way|pl|place|ter|terrace|pkwy|parkway|hwy|highway|cir|circle|trl|trail|loop|sq|square|pike|row|run|path|walk|xing|crossing|cv|cove|pt|point|aly|alley|plz|plaza|bnd|bend|hts|heights|expy|expressway|fwy|freeway|tpke|turnpike|ridge|rdg|holw|hollow|ests|estates|commons|cmns|grn|green|vw|view|mnr|manor|crk|creek|hl|hill|knl|knoll';
+const STREET_RE=new RegExp(String.raw`\b(\d{1,6}[A-Za-z]?(?:-\d+)?\s+(?:[NSEW]\.?\s+|north\s+|south\s+|east\s+|west\s+)?(?:[A-Za-z0-9.'-]+\s+){0,4}?(?:${SUF})\b\.?(?:\s+(?:N|S|E|W|NE|NW|SE|SW)\b\.?)?(?:[\s,]+(?:(?:apt|apartment|unit|ste|suite|bldg|fl|floor|rm|room)\.?\s*#?|#)\s*[\w-]+)?)`,'gi');
+const STATE_NAMES=Object.keys(ST).sort((a,b)=>b.length-a.length).join('|');
+const TAIL_RE=new RegExp(String.raw`^[\s,]+(?:([A-Za-z][A-Za-z .'-]*?)[\s,]+)?(${STATE_NAMES}|[A-Za-z]{2})\.?(?:[\s,]+(\d{5})(?:-\d{4})?)?\b`,'i');
+function noteAddrs(note){
+ const out=[];if(!note)return out;
+ for(const m of note.matchAll(STREET_RE)){
+  const street=m[1].replace(/\s+/g,' ').trim(),rest=note.slice(m.index+m[0].length);
+  let city='',region='',zip='';
+  const t=rest.match(TAIL_RE);
+  if(t){const st=t[2].toLowerCase(),code=ST[st]||(ABBR.has(t[2].toUpperCase())?t[2].toUpperCase():'');
+   if(code){city=(t[1]||'').trim();region=code;zip=t[3]||''}}
+  if(!region&&!zip){const z=rest.match(/^[\s,]+(\d{5})(?:-\d{4})?\b/);if(z)zip=z[1]}
+  if(region&&(city||zip)||zip)out.push({street,city,region,zip,country:region||zip?'USA':''});
+ }
+ return out;
+}
+
 // ---------- vCard parsing ----------
 function qp(s){try{return decodeURIComponent(s.replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(e){return s}}
 function unesc(s){return s.replace(/\\n/gi,', ').replace(/\\([,;\\])/g,'$1').trim()}
@@ -52,7 +74,7 @@ function parseVCF(text){
  text=text.replace(/\r\n?/g,'\n').replace(/=\n/g,'').replace(/\n[ \t]/g,'');
  const out=[];
  for(const card of text.split(/BEGIN:VCARD/i).slice(1)){
-  let fn='',n='',org='';const adrs=[];
+  let fn='',n='',org='',note='';const adrs=[];
   for(const line of card.split('\n')){
    const i=line.indexOf(':');if(i<1)continue;
    const head=line.slice(0,i),parts=head.split(';'),key=parts[0].replace(/^item\d+\./i,'').toUpperCase();
@@ -60,6 +82,7 @@ function parseVCF(text){
    if(key==='FN')fn=unesc(val);
    else if(key==='N'){const p=val.split(/(?<!\\);/).map(unesc);n=[p[1],p[0]].filter(Boolean).join(' ')}
    else if(key==='ORG')org=unesc(val.split(/(?<!\\);/)[0]);
+   else if(key==='NOTE')note+=' '+unesc(val);
    else if(key==='ADR'){
     const p=val.split(/(?<!\\);/).map(unesc);
     const t=(head.match(/TYPE=([^;:]+)/gi)||[]).join(',').replace(/TYPE=/gi,'').toLowerCase();
@@ -69,8 +92,10 @@ function parseVCF(text){
    }
   }
   const who=fn||n||org;if(!who)continue;
+  const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(const a of noteAddrs(note))if(!adrs.some(b=>norm(b.street).startsWith(norm(cleanStreet(a.street)))))adrs.push({...a,type:'note'});
   adrs.forEach(a=>{const q=[a.street,a.city,a.region,a.zip,a.country].filter(Boolean).join(', ');
-   out.push({id:(who+'|'+q).toLowerCase(),name:who,tag:adrs.length>1&&a.type?a.type:'',q,a:{street:a.street,city:a.city,region:a.region,zip:a.zip,country:a.country}})});
+   out.push({id:(who+'|'+q).toLowerCase(),name:who,tag:a.type==='note'?'from notes':adrs.length>1&&a.type?a.type:'',q,a:{street:a.street,city:a.city,region:a.region,zip:a.zip,country:a.country}})});
  }
  const seen=new Set();return out.filter(p=>!seen.has(p.id)&&seen.add(p.id));
 }
