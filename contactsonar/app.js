@@ -42,7 +42,11 @@ const style={version:8,projection:{type:'globe'},
   {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':['get','c'],'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
   {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.6,.7,14.6,.12],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
   {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.6,.95,14.6,.15],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
-  {id:'pin-dot',type:'circle',source:'pins',paint:{'circle-color':['get','c'],'circle-radius':['case',['==',['get','s'],1],5.5,4],'circle-blur':.25,'circle-stroke-color':'#fff','circle-stroke-width':['case',['==',['get','s'],1],1.5,.5]}},
+  {id:'pin-glow',type:'circle',source:'pins',paint:{'circle-color':['get','c'],'circle-radius':['case',['==',['get','s'],1],13,10],'circle-blur':1,'circle-opacity':.45}},
+  // a small line-art house (same style as the mood icons) marks each address; SDF so each pin can take its own color
+  {id:'pin-dot',type:'symbol',source:'pins',layout:{'icon-image':'home','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
+   'icon-size':['interpolate',['linear'],['zoom'],2,['case',['==',['get','s'],1],.55,.42],12,['case',['==',['get','s'],1],.68,.55],17,['case',['==',['get','s'],1],.9,.75]]},
+   paint:{'icon-color':['get','c'],'icon-halo-color':'rgba(255,255,255,.85)','icon-halo-width':['case',['==',['get','s'],1],1.4,.8],'icon-halo-blur':.6}},
   {id:'pin-label',type:'symbol',source:'pins',minzoom:14.5,filter:['!=',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12,'text-anchor':'left','text-offset':[.8,0]},paint:{'text-color':'#cfeeff','text-halo-color':'#000','text-halo-width':1.6}},
   {id:'pin-label-sel',type:'symbol',source:'pins',minzoom:13,filter:['==',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':14,'text-anchor':'left','text-offset':[.9,0],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff','text-halo-color':'#000','text-halo-width':2}},
   {id:'pin-hit',type:'circle',source:'pins',paint:{'circle-radius':20,'circle-color':'#000','circle-opacity':0}}
@@ -293,7 +297,7 @@ function placePlates(){
  const boxes=[],on=new Set(),bm=Math.max(0,Math.min(1,(z-BEACON_Z)/.9)),bOn=new Set();
  // street view: each beam becomes a loot-drop style beacon (glowing column + contact cap); the tag rides above the cap
  if(bm>0)for(const{p,t,g,ll}of items){placeBeacon(p,t,g,ll,bm);bOn.add(p.id)}
- for(const[k,b]of beacons)if(!bOn.has(k)){b.col.style.visibility=b.cap.style.visibility='hidden'}
+ for(const[k,b]of beacons)if(!bOn.has(k)){b.col.style.visibility=b.cap.style.visibility=b.neb.style.visibility=b.nebF.style.visibility='hidden'}
  for(const{p,t}of items){
   const el=plateEl(p),w=el._w,hh=el._h,x=t.x-w/2,y=t.y-hh-2-CAP_H*bm;
   if(boxes.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+hh>b[1]))continue; // overlapping tag: let the nearer one win
@@ -307,7 +311,7 @@ map.on('render',placePlates);
 // ---------- street-view beacons ----------
 // From afar a pin is a slim line. Close in, it turns into a wide glowing column with diamonds drifting up it, capped by a
 // shield-shaped badge with a contact icon. Its color is the contact's mood color, or its temperature color without a mood.
-const BEACON_Z=13.6,CAP_H=66,beacons=new Map();let capN=0;
+const BEACON_Z=13.6,CAP_H=66,NEB=150,beacons=new Map();let capN=0;
 const CAP_SVG=`<svg viewBox="0 0 56 66" width="56" height="66" aria-hidden="true"><defs><linearGradient id="capg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient></defs>
 <path d="M18 2h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
 <path d="M4 7h48v37L28 62 4 44z" fill="url(#capg)" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
@@ -315,27 +319,37 @@ const CAP_SVG=`<svg viewBox="0 0 56 66" width="56" height="66" aria-hidden="true
 <path d="M14 17v-3h3M42 17v-3h-3M14 37v3h3M42 37v3h-3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/></svg><span class="ci"></span>`;
 const CONTACT_ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><circle cx="12" cy="9.6" r="2.9"/><path d="M6.9 17.4c1-3.1 2.9-4.6 5.1-4.6s4.1 1.5 5.1 4.6"/></svg>';
 const beaconColor=p=>{const m=MOODS.list[moodOf(p)];return m?m.color:tempColor(tempOf(p))};
+// the opposite hue, same saturation and lightness: the nebula around a beacon uses it
+function complement(c){let r,g,b;const h=/^#([0-9a-f]{6})$/i.exec(c);
+ if(h){const n=parseInt(h[1],16);r=n>>16;g=n>>8&255;b=n&255}else{const m=(c.match(/[\d.]+/g)||[0,0,0]).map(Number);[r,g,b]=m}
+ r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let H=0,S=0;
+ if(d){S=d/(1-Math.abs(2*l-1));H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}
+ return`hsl(${Math.round((H+180+360)%360)} ${Math.round(Math.max(S,.6)*100)}% ${Math.round(Math.min(Math.max(l,.5),.68)*100)}%)`}
 function beaconEls(p){
  let b=beacons.get(p.id);
  if(!b){const col=document.createElement('div');col.className='bcn';
   for(let i=0;i<6;i++){const d=document.createElement('i');d.style.left=[4,96,28,72,0,100][i]+'%';d.style.animationDelay=(-i*0.55)+'s';col.appendChild(d)}
+  // a nebula swirls around the cap: one layer behind it, one in front (masked to a ring so the icon stays clear)
+  const mkNeb=f=>{const n=document.createElement('div');n.className='neb'+(f?' front':'');n.innerHTML='<i></i><i></i><i></i>';return n};
+  const neb=mkNeb(0),nebF=mkNeb(1);
   const cap=document.createElement('div');cap.className='cap';cap.innerHTML=CAP_SVG.replaceAll('capg','capg'+(++capN));cap.tabIndex=-1;
   cap.addEventListener('click',e=>{e.stopPropagation();tap(p)});
-  $('plates').prepend(col);$('plates').appendChild(cap);b={col,cap,c:'',m:null};beacons.set(p.id,b)}
+  $('plates').prepend(col);$('plates').append(neb,cap,nebF);b={col,cap,neb,nebF,c:'',m:null};beacons.set(p.id,b)}
  return b}
 function placeBeacon(p,t,g,ll,bm){
  const b=beaconEls(p),c=beaconColor(p);
- if(b.c!==c){b.c=c;b.col.style.setProperty('--bc',c);b.cap.style.color=c;b.cap.style.setProperty('--bc',c)}
+ if(b.c!==c){b.c=c;b.col.style.setProperty('--bc',c);b.cap.style.color=c;b.cap.style.setProperty('--bc',c);const nc=complement(c);b.neb.style.setProperty('--nc',nc);b.nebF.style.setProperty('--nc',nc)}
  const mk=moodOf(p)||'';if(b.m!==mk){b.m=mk;const m=MOODS.list[mk];b.cap.querySelector('.ci').innerHTML=m?m.icon:CONTACT_ICON;b.cap.title=p.name+(m?' · '+m.label:'')}
  // column width ~14 m on the ground, so it tapers with distance like a real object
  const tr=map.transform,e=tr.locationToScreenPoint(new maplibregl.LngLat(ll.lng+10/(111320*Math.cos(ll.lat*Math.PI/180)),ll.lat)),ppm=Math.hypot(e.x-g.x,e.y-g.y)/10;
  const w=Math.max(34,Math.min(84,ppm*16)),dx=t.x-g.x,dy=t.y-g.y,len=Math.hypot(dx,dy),ang=Math.atan2(dx,-dy)*180/Math.PI;
  Object.assign(b.col.style,{width:w.toFixed(1)+'px',height:len.toFixed(1)+'px',opacity:bm.toFixed(2),visibility:'visible',
   transform:`translate(${(g.x-w/2).toFixed(1)}px,${(g.y-len).toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`});
- const s=.55+.45*bm;
+ const s=.55+.45*bm,nt=`translate(${(t.x-NEB/2).toFixed(1)}px,${(t.y-CAP_H/2*s-NEB/2).toFixed(1)}px) scale(${s.toFixed(3)})`;
+ for(const n of[b.neb,b.nebF])Object.assign(n.style,{opacity:bm.toFixed(2),visibility:'visible',transform:nt});
  Object.assign(b.cap.style,{opacity:bm.toFixed(2),visibility:'visible',transform:`translate(${(t.x-28).toFixed(1)}px,${(t.y-CAP_H*s).toFixed(1)}px) scale(${s.toFixed(3)})`});
 }
-function dropPlates(){for(const el of plates.values())el.remove();plates.clear();for(const b of beacons.values()){b.col.remove();b.cap.remove()}beacons.clear()}
+function dropPlates(){for(const el of plates.values())el.remove();plates.clear();for(const b of beacons.values()){b.col.remove();b.cap.remove();b.neb.remove();b.nebF.remove()}beacons.clear()}
 
 // ---------- taps: single = zoom toward the tag, double = street view ----------
 let tapS={};
@@ -739,7 +753,18 @@ map.on('click',e=>{
  $('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
 });
 map.on('mousemove',e=>{map.getCanvas().style.cursor=placing?'crosshair':hitAt(e.point)||moodOn()&&Math.hypot(e.point.x-map.project([sel.lon,sel.lat]).x,e.point.y-map.project([sel.lon,sel.lat]).y)<170?'pointer':''});
-map.on('load',()=>{for(const k of Object.keys(MOODS.STYLE))map.addImage('mood-'+k,MOODS.tile(k,0),{pixelRatio:2});ready=true;const linked=openSharedLink();updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps();
+// Line-art house as a signed distance field (alpha 192 = the stroke edge), so MapLibre can tint and halo it per pin.
+function homeSDF(){
+ const S=64,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ x.translate(S/2-12*2.1,S/2-12*2.1-1);x.scale(2.1,2.1);x.lineCap='round';x.lineJoin='round';x.lineWidth=2.1;x.strokeStyle='#fff';
+ x.stroke(new Path2D('M3.5 11.4 12 4.2l8.5 7.2M6.2 9.6V19.8h4.3v-5.2h3v5.2h4.3V9.6'));
+ const a=x.getImageData(0,0,S,S).data,inside=new Uint8Array(S*S);for(let i=0;i<S*S;i++)inside[i]=a[i*4+3]>127;
+ const out=new ImageData(S,S),R=8;
+ for(let y=0;y<S;y++)for(let X=0;X<S;X++){const me=inside[y*S+X];let d=R;
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const yy=y+j,xx=X+i;if(yy<0||xx<0||yy>=S||xx>=S)continue;if(inside[yy*S+xx]!==me){const dd=Math.hypot(i,j);if(dd<d)d=dd}}
+  const v=me?192+d*(63/R):192-d*(192/R),o=(y*S+X)*4;out.data[o]=out.data[o+1]=out.data[o+2]=255;out.data[o+3]=Math.max(0,Math.min(255,Math.round(v)))}
+ return out}
+map.on('load',()=>{for(const k of Object.keys(MOODS.STYLE))map.addImage('mood-'+k,MOODS.tile(k,0),{pixelRatio:2});map.addImage('home',homeSDF(),{sdf:true,pixelRatio:2});ready=true;const linked=openSharedLink();updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps();
  if(!linked&&shown().length)overview()});
 renderList();
 // panels sit just under the header, whose height depends on screen width and the logo
