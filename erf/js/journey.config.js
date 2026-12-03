@@ -39,9 +39,9 @@ window.FYF_CONFIG = {
   brand: {
     name: "East River Farms",
     tagline: "Medical Dispensary",
-    // TODO(logo): when the client's logo arrives, save it as assets/logo.svg (or .png) and set the path here.
-    // Leave null to show the plain text wordmark. Do not redraw or approximate their logo.
-    logo: null,
+    // The client's logo (white on black). Set to null to show a plain text wordmark instead.
+    // An SVG version would look sharper; drop it in assets/ and point this at it.
+    logo: "assets/logo.jpg",
     address: "3613 W Avera Dr · Suite 3",
     city: "Sioux Falls, SD",
     orderUrl: "https://www.eastriverfarms.com/order-now",
@@ -110,19 +110,48 @@ window.FYF_CONFIG = {
     },
   },
 
+  /* ---------- Flavor Map (the 3D "flavor mind") ----------
+   * Each effect is a glowing region on the brain-shaped nebula. Every flower beams into the
+   * effect its terpenes + type fit best, scored with the same weights as the journey's
+   * first question (the answer with the same id). pos = [x, y, z] on the brain
+   * (x: left/right, y: up/down, z: front/back). Leave pos out to have one picked for you.
+   */
+  flavorMap: {
+    title: "Flavor Map",
+    intro: "Every light is a flower on our menu. Each one beams into the feeling its lab-tested terpenes and type point toward. Spin it, tap a light, or zoom all the way into a flower.",
+    hint: "Drag to spin · pinch or scroll to zoom into a flower · tap a light",
+    disclaimer: "Beams follow general patterns people report for these terpenes and types, using the same draft rules as Find Your Flavor. They're not a promise of how a flower will feel for you.",
+    notesLabel: "Flavor notes",
+    notesFine: "Written from the lab data.",
+    effects: [
+      { id: "focus",    name: "Focus",       pos: [-0.38, 0.38, 0.82],
+        blurb: "People who want to stay sharp often choose pinene- and limonene-forward sativas and hybrids." },
+      { id: "uplift",   name: "Uplifted",    pos: [0.38, 0.38, 0.82],
+        blurb: "For social, bright days, people often reach for limonene and terpinolene." },
+      { id: "stress",   name: "Ease stress", pos: [-0.92, 0.05, 0.0],
+        blurb: "Linalool's floral notes, with a little myrcene, are a common pick for taking the edge off." },
+      { id: "pain",     name: "Body ease",   pos: [0.0, 0.78, 0.05],
+        blurb: "People looking for body comfort often pick myrcene-rich, terpene-heavy indicas and hybrids." },
+      { id: "sleep",    name: "Wind down",   pos: [0.15, 0.28, -0.95],
+        blurb: "For bedtime, people often choose myrcene and linalool with an indica lean." },
+      { id: "appetite", name: "Appetite",    pos: [0.9, -0.12, 0.05],
+        blurb: "Myrcene and limonene together are a common pick for people who want an appetite nudge." },
+    ],
+  },
+
   /* ---------- Lab Board cards ---------- */
   terpeneInfo: {
-    Myrcene: { aroma: "Earthy, musky, herbal", alsoIn: "mango, hops, lemongrass",
+    Myrcene: { aroma: "Earthy, musky, herbal", smell: "earthy, musky notes", oftenFor: "evenings and winding down", alsoIn: "mango, hops, lemongrass",
       note: "The most common terpene in cannabis. People often choose myrcene-rich flower for evenings and winding down." },
-    Limonene: { aroma: "Citrus peel, zesty", alsoIn: "lemon and orange rind",
+    Limonene: { aroma: "Citrus peel, zesty", smell: "a bright citrus-peel snap", oftenFor: "daytime and good moods", alsoIn: "lemon and orange rind",
       note: "People often reach for limonene-forward flower in the daytime or when they want something bright." },
-    Linalool: { aroma: "Floral, lavender", alsoIn: "lavender, coriander",
+    Linalool: { aroma: "Floral, lavender", smell: "soft lavender-floral notes", oftenFor: "relaxing", alsoIn: "lavender, coriander",
       note: "Often chosen by people looking to relax. It usually shows up as a supporting note rather than the lead." },
-    Pinene: { aroma: "Pine needles, fresh", alsoIn: "rosemary, basil, pine",
+    Pinene: { aroma: "Pine needles, fresh", smell: "fresh pine-needle notes", oftenFor: "a clear-headed daytime", alsoIn: "rosemary, basil, pine",
       note: "Some people describe pinene-forward flower as clear-headed. On our menu this is alpha and beta pinene combined." },
-    Terpinolene: { aroma: "Fruity, piney-floral, a little herbal", alsoIn: "lilac, apples, tea tree",
+    Terpinolene: { aroma: "Fruity, piney-floral, a little herbal", smell: "fruity, piney-floral notes", oftenFor: "creative daytime sessions", alsoIn: "lilac, apples, tea tree",
       note: "Less common. It often turns up in haze-style sativas." },
-    Humulene: { aroma: "Woody, hoppy, earthy", alsoIn: "hops, sage, clove",
+    Humulene: { aroma: "Woody, hoppy, earthy", smell: "dry, woody, hoppy notes", oftenFor: "an earthy, grounded session", alsoIn: "hops, sage, clove",
       note: "A dry, woody note that rounds out many strains." },
   },
   whyTerpenes: {

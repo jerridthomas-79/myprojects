@@ -17,10 +17,30 @@ js/journey.config.js   ALL editable copy, questions, answers, weights, shelves
 js/products.js         shelf rules, product cards, formatting
 js/store.js            SVG store + storefront drawing, zones, pan/zoom, walk path
 js/journey.js          question flow + scoring engine
+js/flavormap.js        the 3D Flavor Map (canvas)
 js/app.js              screen routing: gate → landing → store → journey → results
 data/flower.json       menu snapshot (135 products, pulled 2026-12-03)
 assets/                put the client's logo here
 ```
+
+## Flavor Map
+
+A second way to explore the menu. A glowing, brain-shaped point cloud sits in the middle with six
+effect regions on it (Focus, Uplifted, Ease stress, Body ease, Wind down, Appetite). Every flower on
+the menu is a light around it, coloured by its top terpene, beaming into the effect it fits best
+(and faintly into a second one when it's close).
+
+- Drag to spin, pinch or scroll to zoom. Zooming in homes in on the flower nearest your finger or
+  cursor; zoom all the way in and its card opens with flavor notes written from the lab data.
+- Tap an effect (or its chip at the bottom) to see every flower beaming there.
+- ‹ › on a flower card steps through the other flowers in the same effect.
+- The reset button (⟲), "Zoom out", or Escape returns to the full view.
+- After Find Your Flavor, "See them on the Flavor Map" lights up just your picks (★ My picks).
+
+How flowers are assigned: each one is scored with the weights of the matching answer to the
+journey's first question ("What are you hoping for today?"), then scores are compared within each
+effect, so editing those weights in the config moves the beams too. Effect names, blurbs and
+positions on the brain are in `flavorMap` in the config.
 
 ## Try it locally
 
@@ -80,10 +100,12 @@ cards. The comment at the top of that file explains each weight type. You don't 
   opposite of the customer's goal group (`relax` / `energize`) from `flipProfiles`.
 - An answer with `note` shows that note on the results (used for "start low, go slow").
 
-## Swapping in the logo
+## Logo
 
-Save it to `assets/logo.svg` (or `.png`) and set `brand.logo` in the config. The storefront sign in
-the drawing keeps the text name; search for `TODO(logo)` in `js/store.js` to change that too.
+`assets/logo.jpg` is the client's logo (white on black). The page blends it with
+`mix-blend-mode: screen`, so the black drops away on the dark green. It shows on the age gate, the
+header and the storefront sign. An SVG version would be sharper: save it in `assets/` and point
+`brand.logo` in the config at it. Set `brand.logo` to `null` to fall back to a text wordmark.
 
 ## Deploy (GitHub Pages)
 
@@ -117,7 +139,7 @@ Embed:
 
 ## Open questions for the owner
 
-1. Final logo files (SVG preferred) and brand colors?
+1. An SVG of the logo, and brand colors?
 2. Age gate: 21+ as requested, or 18+ with a medical card? (`ageGate.minAge` + wording in the config)
 3. Final journey questions and wording (Phase 2).
 4. Staff names or photos at the Consult Counter, or keep the generic figures?

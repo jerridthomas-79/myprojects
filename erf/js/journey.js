@@ -95,6 +95,9 @@
     return out;
   }
 
+  /* Public: score one product against answer objects (used by the Flavor Map). */
+  FYF.scoreProduct = (p, answers) => evaluate(p, answers);
+
   /* Public: compute results from { questionId: [answerIds] }. */
   FYF.computeResults = function (state) {
     const products = FYF.products;

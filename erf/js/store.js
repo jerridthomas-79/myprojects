@@ -569,12 +569,15 @@
       el("circle", { cx: px, cy: py, r: 1 }, dots);
     }
     box(g, 0, 0, 0, 12, 5, 5.2, "building");
-    // sign band
-    const sign = faceX(g, 0.8, 5, 5.0);
-    el("rect", { x: 0, y: 0, width: 10.4 * U, height: 0.95 * U, rx: 4, class: "sign" }, sign);
-    // TODO(logo): replace this wordmark with the client's logo file when supplied (see journey.config.js brand.logo).
-    text(sign, 5.2 * U, 0.48 * U, CFG.brand.name.toUpperCase(), "sign-text", { "text-anchor": "middle" });
-    text(sign, 5.2 * U, 0.8 * U, CFG.brand.tagline.toUpperCase(), "sign-sub", { "text-anchor": "middle" });
+    // sign over the doors: the client's logo (white on black, blended so the black drops out)
+    const sign = faceX(g, 3.6, 5, 5.0);
+    el("rect", { x: 0, y: 0, width: 4.8 * U, height: 1.62 * U, rx: 5, class: "sign" }, sign);
+    if (CFG.brand.logo) {
+      el("image", { href: CFG.brand.logo, x: 0.45 * U, y: 0.12 * U, width: 3.9 * U, height: 1.38 * U, class: "sign-logo", preserveAspectRatio: "xMidYMid meet" }, sign);
+    } else {
+      text(sign, 2.4 * U, 0.8 * U, CFG.brand.name.toUpperCase(), "sign-text", { "text-anchor": "middle" });
+      text(sign, 2.4 * U, 1.2 * U, CFG.brand.tagline.toUpperCase(), "sign-sub", { "text-anchor": "middle" });
+    }
     // windows
     const fw = faceX(g, 0, 5, 3.2);
     [[0.8, 4.0], [8.0, 3.2]].forEach(([u, w]) => {

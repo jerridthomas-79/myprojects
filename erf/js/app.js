@@ -97,7 +97,12 @@
   /* ---------- screens ---------- */
   let current = null;
   function show(name) {
-    ["landing", "store", "journey"].forEach((id) => ($("#" + id).hidden = id !== name));
+    ["landing", "store", "journey", "map"].forEach((id) => ($("#" + id).hidden = id !== name));
+    if (name === "map") {
+      FYF.map.build($("#map"));
+      FYF.map.start();
+    } else if (FYF.map) FYF.map.stop();
+    $("#btn-map").hidden = name === "map";
     current = name;
     $("#btn-zones").hidden = name !== "store";
     $("#btn-find").hidden = name === "journey";
@@ -307,6 +312,7 @@
       <div class="result-actions">
         <button type="button" class="btn btn-gold" data-act="staff">Show this to our staff</button>
         <a class="btn btn-ghost" href="${esc(CFG.brand.orderUrl)}" target="_blank" rel="noopener">Order online ↗</a>
+        <button type="button" class="btn btn-ghost" data-act="map">See them on the Flavor Map ✦</button>
         <button type="button" class="btn btn-ghost" data-act="restart">Start over</button>
       </div>
       ${priceNote()}
@@ -371,6 +377,21 @@
     staffReturn && staffReturn.focus && staffReturn.focus();
   }
 
+  /* ---------- Flavor Map ---------- */
+  function openMap(showPicks) {
+    if (!ready) return;
+    closePanelNow();
+    show("map");
+    if (showPicks) FYF.map.showPicks();
+    const c = document.querySelector(".map-canvas");
+    c && c.focus({ preventScroll: true });
+  }
+  FYF.map.onStore = (zone) => {
+    show("store");
+    FYF.store.fit(null, false);
+    openZone(zone);
+  };
+
   /* ---------- zones menu ---------- */
   function buildZonesMenu() {
     const m = $("#zones-menu");
@@ -405,6 +426,8 @@
     $("#btn-enter").addEventListener("click", () => enterStore(true));
     $("#btn-browse").addEventListener("click", () => enterStore(false));
     $("#btn-find").addEventListener("click", startJourney);
+    $("#btn-map").addEventListener("click", () => openMap(false));
+    $("#btn-maplink").addEventListener("click", () => openMap(false));
     $("#btn-zones").addEventListener("click", toggleZonesMenu);
     $("#zones-menu").addEventListener("click", (e) => {
       const b = e.target.closest("[data-zone]");
@@ -428,6 +451,7 @@
       else if (act === "staff") openStaff();
       else if (act === "close-staff") closeStaff();
       else if (act === "restart") startJourney();
+      else if (act === "map") openMap(true);
       else if (act === "rewalk" && lastResult) FYF.store.walk(lastResult.walkTo);
     });
     document.addEventListener("change", (e) => {
@@ -445,12 +469,16 @@
         return $("#btn-zones").focus();
       }
       if (!panel().hidden) closePanel();
+      else if (current === "map") FYF.map.reset();
     });
     document.addEventListener("pointerdown", (e) => {
       if (!e.target.closest("#zones-menu, #btn-zones")) closeZonesMenu();
     });
     FYF.journey.mount($("#journey"), {
-      done: (result) => showResults(result),
+      done: (result, state) => {
+        FYF.map.setPicks(result, state.goal);
+        showResults(result);
+      },
       exit: () => {
         show("store");
         openZone("counter");
