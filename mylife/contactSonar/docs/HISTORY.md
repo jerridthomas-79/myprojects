@@ -41,6 +41,7 @@ public and GitHub Pages switched on.
 | Dec 03 ~08:30 | `779627b` | A nebula in the beacon's complementary color swirls around the cap (one layer behind, one in front); pin dots became line-art house icons | "a nebulous swirl around the beacon… a little home icon" → "only swirling around the entire Cap" |
 | Dec 03 ~08:20 | `741c166` | Deck brought up to date: 25 slides, adding the deck itself, the narration Q&A, the Pitch Presentation skill, the Claude.ai plan Q&A (Apple vs Google sign-in), beacons and the cap swirl; the scene draws the beacon, swirl and house pins | "update the presentation to this point with all conversation… and any side bar q&a" |
 | Dec 03 ~09:55 | `eb2e597` | Pasting a bare short share link (maps.app.goo.gl) and tapping Save now opens Place on map at the contact's area; any Save message scrolls into view | Phone screenshot: "When I click save, nothing happens" |
+| Dec 03 ~16:00 | `fc575b9` | Deck: an "Open the app" button in the bottom bar (house icon only on phones), and the logo links back to the map | "Add link from presentation to go back to the main page" |
 
 ## Decisions worth remembering
 

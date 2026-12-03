@@ -60,6 +60,9 @@ li b{color:#eaf7ff;font-weight:600}
 #bar button:hover{border-color:var(--glow);box-shadow:0 0 12px #22b8ff44}
 #bar button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 #bar svg{width:16px;height:16px}
+#app{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:#04101e;border:1px solid var(--glow);border-radius:8px;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;flex:none;box-shadow:0 0 10px #22b8ff33}
+#app:hover{box-shadow:0 0 14px #22b8ff77}#app:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+@media (max-width:820px){#app span{display:none}#app{padding:0 9px}}
 #track{position:relative;flex:1;height:36px;cursor:pointer}
 #track .line{position:absolute;left:0;right:0;top:17px;height:2px;background:#0b2a45;border-radius:2px}
 #track .fill{position:absolute;left:0;top:17px;height:2px;background:var(--glow);box-shadow:0 0 10px var(--glow);border-radius:2px;transition:width .5s}
@@ -86,24 +89,24 @@ li b{color:#eaf7ff;font-weight:600}
  .grid2{grid-template-columns:1fr}
 }
 @media (max-width:820px){#text .brand{display:none}#scene .mlogo{display:block}}
-.mlogo{display:none;position:absolute;top:10px;left:16px;height:28px;z-index:2}
+.mlogo{display:none;position:absolute;top:10px;left:16px;z-index:2}.mlogo img{height:28px;display:block}.brand a{display:block;line-height:0}
 @media (prefers-reduced-motion:reduce){.slide{transition:opacity .2s}}
 </style>
 </head>
 <body>
 <div id="stage">
- <div id="scene"><canvas id="c" aria-label="Animated 3D timeline: a wireframe globe of the US with contact pins, beams and sonar rings that change with each slide, and a rotating dial of milestones"></canvas><img class="mlogo" src="__LOGO__" alt="Contact Sonar"><div id="hint">← → or swipe · space to play</div></div>
+ <div id="scene"><canvas id="c" aria-label="Animated 3D timeline: a wireframe globe of the US with contact pins, beams and sonar rings that change with each slide, and a rotating dial of milestones"></canvas><a class="mlogo" href="index.html" title="Open Contact Sonar"><img src="__LOGO__" alt="Contact Sonar app"></a><div id="hint">← → or swipe · space to play</div></div>
  <div id="text">
-  <div class="brand"><img src="__LOGO__" alt="Contact Sonar"><span>A <b class="ml">MyLife</b> product · Build story</span></div>
+  <div class="brand"><a href="index.html" title="Open Contact Sonar"><img src="__LOGO__" alt="Contact Sonar app"></a><span>A <b class="ml">MyLife</b> product · Build story</span></div>
   <div id="slides">
 
 <section class="slide" data-k="Start" data-when="The story">
  <div class="suite"><span class="ml">MyLife</span><i></i><span>Suite</span><b>Product 01</b></div>
  <h1>Contact <em>Sonar</em></h1>
  <div class="when"><i></i>From a question to a sonar globe</div>
- <p class="lead" style="margin-top:14px">The first product in <b style="color:#eaf7ff">MyLife</b>, a suite for mapping the people and places in your life. This is how one question about phone contacts turned into a neon globe you can fly into, in about ten hours and sixteen releases.</p>
+ <p class="lead" style="margin-top:14px">The first product in <b style="color:#eaf7ff">MyLife</b>, a suite for mapping the people and places in your life. This is how one question about phone contacts turned into a neon globe you can fly into, in about twelve hours and two dozen releases.</p>
  <p>Each slide is one step in the conversation. The 3D picture on the right rebuilds the app as it grew, and the dial underneath follows along. Press play to let it read itself at a comfortable pace.</p>
- <div class="chips"><span class="chip" style="border-color:#5c4a14;color:#ffdf8a">MyLife suite</span><span class="chip">16 releases</span><span class="chip">~10 hours</span><span class="chip">0 servers</span><span class="chip">1 HTML page</span></div>
+ <div class="chips"><span class="chip" style="border-color:#5c4a14;color:#ffdf8a">MyLife suite</span><span class="chip">24 releases</span><span class="chip">~12 hours</span><span class="chip">0 servers</span><span class="chip">1 HTML page</span></div>
 </section>
 
 <section class="slide" data-k="Idea" data-when="Dec 02 · 21:56 UTC">
@@ -367,6 +370,7 @@ li b{color:#eaf7ff;font-weight:600}
   <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
   <div id="track" role="slider" aria-label="Timeline" tabindex="0"><div class="line"></div><div class="fill"></div><div id="read"></div></div>
   <div id="count">1 / 25</div>
+  <a id="app" href="index.html" title="Back to the Contact Sonar map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.4 12 4.2l8.5 7.2M6.2 9.6V19.8h4.3v-5.2h3v5.2h4.3V9.6"/></svg><span>Open the app</span></a>
  </div>
 </div>
 <script>
