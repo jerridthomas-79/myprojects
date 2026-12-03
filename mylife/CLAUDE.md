@@ -31,5 +31,5 @@ MyLife is the owner's suite of personal mapping products. Each product is a "cat
 
 ## Open items
 
-- A reminder is scheduled for Dec 04 06:37 UTC covering MyLife, legends and demo mode (`trig_018FmRiGd5DXhs6apUP87aRs`).
+- A reminder is scheduled for Dec 04 06:37 UTC covering MyLife, legends, demo mode and the deck narration to-do (`trig_018FmRiGd5DXhs6apUP87aRs`).
 - Unconfirmed: whether Save works for pasted Google links, and whether the 115 ft terrain threshold feels right.

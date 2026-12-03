@@ -12,6 +12,10 @@ Each topic comes with two choices: **Let's discuss now** or **Remind me tomorrow
    distance from home, and years lived or visit counts for MyLife.
 3. **Demo mode:** generic sample contacts scattered around the map for first visits, cleared once you import your list.
    While it's on, show a clickable "Demo mode" marker whose tip says to load contacts to exit demo mode.
+4. **To-do: deck narration (approved, option 1):** the deck reads itself aloud with the device's built-in voice (Web Speech API),
+   free and offline. Play speaks each slide and advances when the voice finishes, and the timeline follows the speech.
+   Bottom-bar controls: a mute/sound toggle, a **volume** slider and **speed** options (for example 0.75×, 1×, 1.25×, 1.5×).
+   Voice quality depends on the device. Option 2, a recorded AI voice, would need a text-to-speech API key.
 
 ## Done
 

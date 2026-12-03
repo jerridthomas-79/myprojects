@@ -24,3 +24,4 @@
 - **Google geocoding (option 2):** optional, with the owner's API key, for addresses Nominatim can't find.
 - **Alaska and Hawaii:** consider insets or a nudge, since the zoom-out limit frames only the lower 48.
 - **Terrain:** tune the 35 m threshold after real-world use.
+- **Deck narration:** built-in voice with mute, volume and speed controls (see REMINDERS, item 4).
