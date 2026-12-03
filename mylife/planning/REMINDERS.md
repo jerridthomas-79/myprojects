@@ -10,8 +10,7 @@ Each topic comes with two choices: **Let's discuss now** or **Remind me tomorrow
 1. **MyLife:** grow beyond contacts. Map places you've lived and countries and states you've visited, all with export functions.
 2. **Legends:** the temperature legend today, plus a brainstorm of others: mood, time since you last saw someone, time zone,
    distance from home, and years lived or visit counts for MyLife.
-3. **Demo mode:** generic sample contacts scattered around the map for first visits, cleared once you import your list.
-   While it's on, show a clickable "Demo mode" marker whose tip says to load contacts to exit demo mode.
+3. **Demo mode: DONE Dec 03.** Sample contacts with a gold "Demo mode" marker and a load-contacts tip; cleared on import.
 4. **Deck narration: DONE Dec 03.** The owner recorded their own voice, and the deck plays it with mute, volume and speed. The reminder can just confirm it sounds right on the phone.
 
 ## Done

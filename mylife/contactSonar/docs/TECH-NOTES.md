@@ -37,6 +37,14 @@ Around each cap, two `.neb` overlays (150 px, behind and in front; the front one
 radial-gradient layers spinning at 6, 9 and 13 s in `--nc`, the complement of the beacon color (`complement()`: hue + 180°).
 Tags sit at `z-index: 2` so the swirl never covers a name.
 
+## Demo mode
+
+- `enterDemo()` runs at startup when there are no saved pins, no update notice and no shared pin (`p=` in the hash), and again after Forget data.
+  `DEMO` holds 14 contacts (city centre, state, avg °F, mood) plus one unlocated contact (`demo:x`). Ids are `demo:N`, and pins carry `demo: true`.
+- While `demo` is true, `store.set` drops `pins`, `moods`, `hidden`, `disabled`, `temps` and `geo`, so nothing done in the demo persists.
+- `exitDemo()` runs on import, before the vCard is merged. It clears the samples and reloads the real stores.
+- UI: `#demo` (the gold pill `#demoBtn` plus `#demoTip`, whose Load contacts button clicks `#file`). The tip starts open and closes on any outside click.
+
 ## Data and storage
 
 - Geocoding: Nominatim at 1 request per second. Only `place_rank >= 26` counts as exact; the loose guess for Place on map accepts any rank.

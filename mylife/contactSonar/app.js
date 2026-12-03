@@ -11,6 +11,9 @@ if(store.get('v',1)<V){if(store.get('pins',[]).length)notice='Contact Sonar was 
  store.del('pins');store.del('geo');store.set('v',V)}
 let pins=store.get('pins',[]), geo=store.get('geo',{}), temps=store.get('temps',{}), hidden=new Set(store.get('hidden',[])), disabled=new Set(store.get('disabled',[])), moods=store.get('moods',{}), sel=null, extra=[];
 const moodOf=p=>p&&(p.shared?p.mood:moods[p.id]);
+// Demo mode keeps its sample contacts (and anything done to them) in memory only: nothing is written to storage.
+let demo=false;const DEMO_KEYS=new Set(['pins','moods','hidden','disabled','temps','geo']);
+{const set=store.set;store.set=(k,v)=>{if(!(demo&&DEMO_KEYS.has(k)))set(k,v)}}
 
 const name=['coalesce',['get','name:en'],['get','name']];
 const W=a=>['interpolate',['exponential',1.6],['zoom'],...a];
@@ -184,6 +187,31 @@ async function loadTemps(){
  }
  fetchingT=false;
 }
+
+// ---------- demo mode: sample contacts for first visits, cleared when real contacts are loaded ----------
+// name, city, state, lat, lon, avg °F, mood (coordinates are city centres; nothing is looked up)
+const DEMO=[['Riley Chen','Seattle','Washington',47.6036,-122.3294,53,'nerd'],['Jordan Ellis','San Francisco','California',37.7793,-122.4193,58,'party'],
+ ['Sam Ortega','Denver','Colorado',39.7392,-104.9903,51,'family'],['Casey Brooks','Austin','Texas',30.2747,-97.7404,70,'drinking'],
+ ['Alex Novak','Chicago','Illinois',41.8837,-87.6321,50,'party'],['Morgan Hale','Miami','Florida',25.7743,-80.1937,77,null],
+ ['Avery Lund','Minneapolis','Minnesota',44.9772,-93.2655,46,'family'],['Quinn Harper','Phoenix','Arizona',33.4484,-112.074,75,'shy'],
+ ['Taylor Reyes','New York','New York',40.7127,-74.0059,55,'nerd'],['Drew Patel','Nashville','Tennessee',36.1627,-86.7816,60,null],
+ ['Jamie Cole','Boston','Massachusetts',42.3603,-71.058,52,null],['Parker Wells','Atlanta','Georgia',33.749,-84.388,63,'party'],
+ ['Logan Price','Asheville','North Carolina',35.5951,-82.5515,56,'shy'],['Rowan Blake','Salt Lake City','Utah',40.7608,-111.891,53,null]];
+function enterDemo(){
+ demo=true;sel=null;hidden.clear();disabled.clear();moods={};temps={};extra=[];
+ pins=DEMO.map(([name,city,region,lat,lon,t,m],i)=>{const p={id:'demo:'+i,name,q:'Sample contact · '+city+', '+region,a:{city,region,country:'USA'},lat,lon,demo:true};
+  temps[tkey(p)]=t;if(m)moods[p.id]=m;return p});
+ // one that couldn't be found, to try Enter location and Place on map
+ pins.push({id:'demo:x',name:'Emery Stone',q:'100 Sample Rd, Bend, Oregon',a:{street:'100 Sample Rd',city:'Bend',region:'Oregon',country:'USA'},miss:true,demo:true});
+ $('demo').hidden=false;demoTip(true);
+}
+function exitDemo(){
+ if(!demo)return;demo=false;dropPlates();sel=null;extra=[];if(ready)map.getSource('sonar').setData(FC([]));if(factPop)factPop.remove();
+ pins=[];moods=store.get('moods',{});temps=store.get('temps',{});geo=store.get('geo',{});
+ hidden.clear();store.get('hidden',[]).forEach(x=>hidden.add(x));disabled.clear();store.get('disabled',[]).forEach(x=>disabled.add(x));
+ $('demo').hidden=true;
+}
+function demoTip(open){$('demoTip').hidden=!open;$('demoBtn').setAttribute('aria-expanded',open)}
 
 // ---------- pins + beams ----------
 const shown=()=>pins.filter(p=>p.lat!=null&&!hidden.has(p.id)&&!disabled.has(p.id)).concat(extra);
@@ -727,6 +755,7 @@ $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const found=parseVCF(await f.text());e.target.value='';
  if(!found.length){show(true);msg('No addresses found in that file. Make sure it is a vCard (.vcf) export.',0);setTimeout(()=>show(false),6000);return}
+ if(demo){exitDemo();toast('Demo mode off. Loading your contacts…')}
  const old=new Map(pins.map(p=>[p.id,p]));notice='';
  pins=found.map(p=>old.get(p.id)||p);
  if(sel&&!pins.includes(sel))sel=null;
@@ -741,8 +770,8 @@ $('placeCancel').onclick=stopPlacing;
 let armed=false;
 $('forget').onclick=()=>{
  if(!armed){armed=true;$('forget').textContent='Tap again to erase';setTimeout(()=>{armed=false;$('forget').textContent='Forget data'},3000);return}
- pins=[];geo={};temps={};moods={};hidden.clear();disabled.clear();notice='';['pins','geo','hidden','temps','moods','disabled'].forEach(store.del);dropPlates();
- armed=false;$('forget').textContent='Forget data';renderList();overview();
+ demo=false;pins=[];geo={};temps={};moods={};hidden.clear();disabled.clear();notice='';['pins','geo','hidden','temps','moods','disabled'].forEach(store.del);dropPlates();
+ armed=false;$('forget').textContent='Forget data';enterDemo();updatePins();renderList();overview();
 };
 const hitAt=pt=>map.queryRenderedFeatures([[pt.x-4,pt.y-4],[pt.x+4,pt.y+4]],{layers:['pin-hit']})[0];
 map.on('click',e=>{
@@ -767,6 +796,10 @@ function homeSDF(){
  return out}
 map.on('load',()=>{for(const k of Object.keys(MOODS.STYLE))map.addImage('mood-'+k,MOODS.tile(k,0),{pixelRatio:2});map.addImage('home',homeSDF(),{sdf:true,pixelRatio:2});ready=true;const linked=openSharedLink();updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps();
  if(!linked&&shown().length)overview()});
+$('demoBtn').onclick=e=>{e.stopPropagation();demoTip($('demoTip').hidden)};
+$('demoLoad').onclick=()=>{demoTip(false);$('file').click()};
+document.addEventListener('click',e=>{if(demo&&!$('demo').contains(e.target))demoTip(false)});
+if(!pins.length&&!notice&&!/[#&]p=/.test(location.hash))enterDemo();
 renderList();
 // panels sit just under the header, whose height depends on screen width and the logo
 const setTb=()=>document.documentElement.style.setProperty('--tb',$('top').offsetHeight+'px');

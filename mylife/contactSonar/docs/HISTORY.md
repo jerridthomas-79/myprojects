@@ -45,6 +45,7 @@ public and GitHub Pages switched on.
 | Dec 03 ~17:00 | `0e511f3` | Hidden narration recorder: open `deck.html?record`, press Rec, talk and move the slides yourself; it saves one file with the audio and every slide-change time. `tools/narration.py` turns it into `narration.m4a` plus per-slide transcripts | "want to make when the presentation moves to the next slide for each myself" · "I don't want [others doing a voiceover]" |
 | Dec 03 ~17:40 | `bb41f15` | The owner's own narration (8½ min, one take at 11:23 local) plays in the deck: slides switch on their cues, the spoken cue word "mark" is cut out (24 times), one early tap moved to the end of its sentence; mute, volume, speed (1×/1.25×/1.5×/0.75×) | The uploaded take |
 | Dec 03 ~17:50 | `4f0c9f9` | Narration: cut the aside at the end of slide 23 ("No, that's all I got to say… or I meant mark"); talk now runs 8:18 | "Cut the aside at the end of slide 23" |
+| Dec 03 ~18:10 | `e50b674` | Demo mode: 14 sample contacts across US cities (moods and temperatures built in, one unlocated to try placing), a gold "Demo mode" marker whose tip says to load contacts to exit; import clears it, Forget data brings it back; nothing is saved while in demo | "Let's plug in the demo mode feature" |
 
 ## Decisions worth remembering
 
