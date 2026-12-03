@@ -21,7 +21,7 @@ button.on{border-color:var(--glow);box-shadow:0 0 12px #22b8ff55}
 .status{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:460px;background:var(--panel);border:1px solid var(--dim);border-radius:12px;padding:10px 14px;font-size:14px;display:none}
 .status.show{display:block}
 .bar{height:4px;background:#0a1c30;border-radius:2px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--glow);box-shadow:0 0 8px var(--glow);transition:width .3s}
-.sheet{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 64px);right:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100% - env(safe-area-inset-top) - 140px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--dim);border-radius:14px;backdrop-filter:blur(6px);overflow:hidden}
+.sheet{position:absolute;z-index:6;top:calc(var(--tb,64px) + 4px);right:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100% - var(--tb,64px) - 80px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--dim);border-radius:14px;backdrop-filter:blur(6px);overflow:hidden}
 .sheet.open{display:flex}
 .sheet header{display:flex;gap:6px;padding:10px;border-bottom:1px solid #0d2a44;flex-wrap:wrap}
 .sheet input[type=search]{flex:1 1 100%;font:16px Inter,sans-serif;color:var(--ink);background:#000;border:1px solid var(--dim);border-radius:8px;padding:10px}
@@ -57,6 +57,35 @@ button.on{border-color:var(--glow);box-shadow:0 0 12px #22b8ff55}
 #legend i{grid-column:1/3;width:150px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(150,60,255),rgb(100,70,255) 20%,rgb(40,120,255) 39%,rgb(0,200,255) 53%,rgb(40,230,120) 63%,rgb(235,240,60) 73%,rgb(255,150,30) 84%,rgb(255,40,40))}
 #legend span:last-child{text-align:right}
 .td{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;box-shadow:0 0 6px currentColor}
+.item+.item,.item+.miss-h{border-top:1px solid #0d2a4466}
+.row div.nm{padding:6px 4px}
+.mb{flex:none;width:42px;height:42px;min-height:0;padding:0;justify-content:center;border-radius:50%;color:#5f7f9c}
+.mb.set{border-color:currentColor;box-shadow:0 0 10px currentColor}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:2px 10px 10px}
+.mo{flex-direction:column;justify-content:center;min-height:60px;padding:6px 2px;gap:4px;font-size:11px;color:var(--mc)}
+.mo span{color:var(--ink)}
+.mo.on{border-color:var(--mc);box-shadow:0 0 12px var(--mc);background:#0a1626}
+.sm{flex:none;min-height:36px;padding:0 10px;font-size:12.5px}
+.sm.dis{color:#ff9a9a;border-color:#5a2434}
+.lnk{min-height:30px;margin:-6px 0 4px 66px;padding:0;border:0;background:none;font-size:12px;color:var(--glow);text-decoration:underline}
+.acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 8px}
+.fix{display:grid;grid-template-columns:1fr auto;gap:6px;padding:0 10px 10px;align-items:start}
+.fix textarea{font:16px/1.3 Inter,sans-serif;color:var(--ink);background:#000;border:1px solid var(--dim);border-radius:8px;padding:8px;resize:vertical;min-height:46px}
+.fix .sm{min-height:46px}
+.err{grid-column:1/3;font-size:12px;color:#86a9c8;min-height:1em}
+.dis-box summary{cursor:pointer;list-style:none}.dis-box summary::-webkit-details-marker{display:none}
+.dis-box summary::before{content:"▸ "}.dis-box[open] summary::before{content:"▾ "}
+#placing{position:absolute;z-index:7;left:50%;transform:translateX(-50%);top:calc(var(--tb,64px) + 8px);width:min(440px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--glow);border-radius:12px;box-shadow:0 0 16px #22b8ff55;font-size:14px}
+#placing[hidden]{display:none}#placing span{flex:1}
+.fact .maplibregl-popup-content{padding:0;background:none;box-shadow:none}
+.fact .maplibregl-popup-tip{display:none}
+.fact .maplibregl-popup-close-button{min-height:0;padding:2px 9px;border:0;background:none;color:#cfeeff;font-size:22px;top:4px;right:2px}
+.fx{background:rgba(4,10,22,.96);border:1px solid var(--mc);border-radius:12px;padding:12px 14px;box-shadow:0 0 18px var(--mc);color:var(--ink);font:14px/1.45 Inter,sans-serif}
+.fx-h{display:flex;gap:8px;align-items:center;color:var(--mc);font:600 13px "Chakra Petch",sans-serif;padding-right:22px}
+.fx-d{margin:8px 0 6px}.fx-f{margin:0 0 10px;font-size:12.5px;color:#a9c4dc}.fx-f b{color:var(--mc)}
+.fx-n{min-height:34px;font-size:12px}
+h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
+@media(max-width:600px){h1 img{height:38px}}
 .maplibregl-ctrl-attrib{background:#000a!important;color:#5a8!important}.maplibregl-ctrl-attrib a{color:#7cb!important}
 .maplibregl-ctrl-group{background:var(--panel)!important;border:1px solid var(--dim)}.maplibregl-ctrl-group button{min-height:0;border-radius:0;filter:invert(1) hue-rotate(180deg)}
 @media(max-width:600px){h1{flex:1 1 100%;margin-bottom:2px}.top button,.top .btn{flex:1;padding:0 8px;font-size:13px}}
@@ -67,7 +96,7 @@ button.on{border-color:var(--glow);box-shadow:0 0 12px #22b8ff55}
 <div id="plates"></div>
 <div id="legend" hidden><span>Avg temp</span><i></i><span>25°F</span><span>76°F</span></div>
 <div class="top" id="top">
-  <h1>Contact Sonar</h1>
+  <h1><picture><source srcset="logo.webp" type="image/webp"><img src="logo.png" alt="Contact Sonar" width="900" height="276"></picture></h1>
   <label class="btn" for="file">Load contacts<input id="file" type="file" accept=".vcf,text/vcard,text/x-vcard"></label>
   <button id="home" type="button">Overview</button>
   <button id="ppl" type="button" aria-expanded="false">People <span id="cnt">0</span></button>
@@ -79,9 +108,11 @@ button.on{border-color:var(--glow);box-shadow:0 0 12px #22b8ff55}
   </header>
   <div class="list" id="list"></div>
 </div>
+<div id="placing" hidden><span id="placeMsg"></span><button type="button" id="placeCancel">Cancel</button></div>
 <div class="status" id="status"><div id="msg"></div><div class="bar"><i id="barI"></i></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="moods.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

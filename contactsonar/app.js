@@ -9,7 +9,7 @@ const FC=f=>({type:'FeatureCollection',features:f});
 let notice='';
 if(store.get('v',1)<V){if(store.get('pins',[]).length)notice='Contact Sonar was updated to place pins more precisely. Load your contacts file again to re-locate them.';
  store.del('pins');store.del('geo');store.set('v',V)}
-let pins=store.get('pins',[]), geo=store.get('geo',{}), temps=store.get('temps',{}), hidden=new Set(store.get('hidden',[])), sel=null;
+let pins=store.get('pins',[]), geo=store.get('geo',{}), temps=store.get('temps',{}), hidden=new Set(store.get('hidden',[])), disabled=new Set(store.get('disabled',[])), moods=store.get('moods',{}), sel=null;
 
 const name=['coalesce',['get','name:en'],['get','name']];
 const W=a=>['interpolate',['exponential',1.6],['zoom'],...a];
@@ -17,7 +17,7 @@ const style={version:8,projection:{type:'globe'},
  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
  sky:{'sky-color':'#000','horizon-color':'#031a33','fog-color':'#000','sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.9,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,7,0]},
  sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
-  pins:{type:'geojson',data:FC([])},beams:{type:'geojson',data:FC([])},sonar:{type:'geojson',data:FC([])}},
+  pins:{type:'geojson',data:FC([])},beams:{type:'geojson',data:FC([])},sonar:{type:'geojson',data:FC([])},mood:{type:'geojson',data:FC([])}},
  layers:[
   {id:'land',type:'background',paint:{'background-color':'#020b18'}},
   {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#000'}},
@@ -36,6 +36,7 @@ const style={version:8,projection:{type:'globe'},
   {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':['get','c'],'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
   {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.7,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
   {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.95,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
+  {id:'mood',type:'fill-extrusion',source:'mood',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.92,'fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','b']}},
   {id:'pin-dot',type:'circle',source:'pins',paint:{'circle-color':['get','c'],'circle-radius':['case',['==',['get','s'],1],5.5,4],'circle-blur':.25,'circle-stroke-color':'#fff','circle-stroke-width':['case',['==',['get','s'],1],1.5,.5]}},
   {id:'pin-label',type:'symbol',source:'pins',minzoom:14.5,filter:['!=',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12,'text-anchor':'left','text-offset':[.8,0]},paint:{'text-color':'#cfeeff','text-halo-color':'#000','text-halo-width':1.6}},
   {id:'pin-label-sel',type:'symbol',source:'pins',minzoom:13,filter:['==',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':14,'text-anchor':'left','text-offset':[.9,0],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff','text-halo-color':'#000','text-halo-width':2}},
@@ -171,7 +172,7 @@ async function loadTemps(){
 }
 
 // ---------- pins + beams ----------
-const shown=()=>pins.filter(p=>p.lat!=null&&!hidden.has(p.id));
+const shown=()=>pins.filter(p=>p.lat!=null&&!hidden.has(p.id)&&!disabled.has(p.id));
 function circle(lon,lat,m,n=72){const dy=m/111320,dx=m/(111320*Math.cos(lat*Math.PI/180)),c=[];
  for(let i=0;i<=n;i++){const a=2*Math.PI*i/n;c.push([lon+dx*Math.cos(a),lat+dy*Math.sin(a)])}return c}
 const mpp=(lat,z)=>78271.517*Math.cos(lat*Math.PI/180)/2**z; // metres per screen pixel
@@ -248,7 +249,18 @@ function approach(p){
 }
 
 // ---------- animation: pin pings + sonar wave from the selected beam's base ----------
+// MapLibre 5.6 bug: OverscaledTileID.children() returns 1 tile (instead of 4) for overscaled tiles, and the
+// tile-retention check then reads children[1..3] and crashes while a source is being re-tiled at street zoom.
+// Repeating the single overscaled child keeps the check's meaning ("covered if that child is loaded").
+let tilePatched=false;
+function patchTiles(){
+ try{for(const sc of Object.values(map.style.sourceCaches||{}))for(const tile of Object.values(sc._tiles||{})){
+  const P=Object.getPrototypeOf(tile.tileID);if(!P||typeof P.children!=='function')continue;
+  const orig=P.children;P.children=function(z){const c=orig.call(this,z);return c.length===1?[c[0],c[0],c[0],c[0]]:c};
+  tilePatched=true;return}}catch(e){tilePatched=true}
+}
 function frame(t){
+ if(!tilePatched&&ready)patchTiles();
  if(ready&&!calm){const ph=(t/2200)%1;
   map.setPaintProperty('pin-ping','circle-radius',4+ph*18);
   map.setPaintProperty('pin-ping','circle-stroke-opacity',(1-ph)*.8)}
@@ -258,8 +270,13 @@ function frame(t){
    f.push({type:'Feature',properties:{o:(1-ph)*.9},geometry:{type:'LineString',coordinates:circle(sel.lon,sel.lat,r0+ph*R)}})}
   map.getSource('sonar').setData(FC(f));
  }
+ if(ready){const on=moodOn();
+  // one update in flight at a time: overlapping GeoJSON updates trip a MapLibre tile-cache bug
+  if((on||moodDrawn)&&!moodBusy){moodBusy=true;moodDrawn=on;Promise.resolve(map.getSource('mood').setData(FC(on?MOODS.features(sel,moods[sel.id],t):[]),true)).catch(()=>{}).finally(()=>{moodBusy=false})}
+  if(!on&&factPop&&factPop.isOpen())factPop.remove()}
  requestAnimationFrame(frame);
 }
+let moodDrawn=false,moodBusy=false;
 function clearSel(){sel=null;if(ready)map.getSource('sonar').setData(FC([]));updatePins()}
 
 function fly(p){
@@ -278,38 +295,129 @@ function overview(){
  map.flyTo({...(cam||{center:US}),zoom:cam?Math.max(cam.zoom-.7,1.5):2.7,pitch:40,bearing:0,duration:2500});
 }
 
-// ---------- legend + people list ----------
-function renderLegend(){
- const ts=shown().map(tempOf).filter(t=>t!=null);$('legend').hidden=!ts.length;
+// ---------- mood animation (street-view zoom only) + "probably right now" pop-up ----------
+const MOOD_ZOOM=16.5;
+const moodOn=()=>ready&&sel&&moods[sel.id]&&map.getZoom()>=MOOD_ZOOM;
+let factPop=null;
+function showFact(p){
+ const mood=moods[p.id],m=MOODS.list[mood];if(!m)return;
+ let i=MOODS.pick(mood,-1);
+ const box=document.createElement('div');box.className='fx';box.style.setProperty('--mc',m.color);
+ box.innerHTML='<div class="fx-h"><span class="fx-i"></span><span class="fx-t"></span></div><p class="fx-d"></p><p class="fx-f"><b>Fun fact</b> <span></span></p><button type="button" class="fx-n">Another one</button>';
+ box.querySelector('.fx-i').innerHTML=m.icon;box.querySelector('.fx-t').textContent=m.label+' mode · probably right now';
+ const fill=()=>{const[d,f]=MOODS.FACTS[mood][i];box.querySelector('.fx-d').textContent=p.name.split(/\s+/)[0]+' '+d;box.querySelector('.fx-f span').textContent=f};
+ fill();box.querySelector('.fx-n').onclick=()=>{i=MOODS.pick(mood,i);fill()};
+ if(factPop)factPop.remove();
+ factPop=new maplibregl.Popup({className:'fact',maxWidth:'300px',offset:24,focusAfterOpen:false}).setLngLat([p.lon,p.lat]).setDOMContent(box).addTo(map);
 }
+
+// ---------- coordinates typed or pasted for an address that couldn't be found ----------
+// Pulls the first believable location out of whatever is pasted; anything else is ignored.
+function parseLocation(raw){
+ let s=String(raw||'').slice(0,600).replace(/[\u0000-\u001f\u007f-\u009f]/g,' ');
+ try{s=decodeURIComponent(s)}catch(e){}
+ s=s.replace(/[′’‘`]/g,"'").replace(/[″“”]/g,'"').replace(/º/g,'°');
+ const ok=(la,lo)=>isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180&&!(la===0&&lo===0)?{lat:+la.toFixed(6),lon:+lo.toFixed(6)}:null;
+ const sgn=(v,h)=>/[SW]/i.test(h)?-v:v;
+ let m;
+ // map links: …/@40.71,-74.00,15z  ?q=40.71,-74.00  ll=…  center=…  daddr=…
+ if(m=s.match(/(?:@|[?&](?:q|ll|sll|query|center|daddr|destination|coordinates)=)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/i))return ok(+m[1],+m[2]);
+ // degrees minutes seconds: 40°42'46"N 74°0'21"W
+ if(m=s.match(/(\d{1,2})\s*[°\s]\s*(\d{1,2})\s*['\s]\s*(\d{1,2}(?:\.\d+)?)\s*"?\s*([NS])[\s,;\/]+(\d{1,3})\s*[°\s]\s*(\d{1,2})\s*['\s]\s*(\d{1,2}(?:\.\d+)?)\s*"?\s*([EW])/i))
+  return ok(sgn(+m[1]+m[2]/60+m[3]/3600,m[4]),sgn(+m[5]+m[6]/60+m[7]/3600,m[8]));
+ // degrees + decimal minutes: 40°42.767'N 74°0.35'W
+ if(m=s.match(/(\d{1,2})\s*°\s*(\d{1,2}(?:\.\d+)?)\s*'\s*([NS])[\s,;\/]+(\d{1,3})\s*°\s*(\d{1,2}(?:\.\d+)?)\s*'\s*([EW])/i))
+  return ok(sgn(+m[1]+m[2]/60,m[3]),sgn(+m[4]+m[5]/60,m[6]));
+ // decimal with hemisphere letters: 40.7128 N, 74.0060 W  or  N 40.7128 W 74.0060
+ if(m=s.match(/(\d{1,2}\.\d{3,})\s*°?\s*([NS])[\s,;\/]+(\d{1,3}\.\d{3,})\s*°?\s*([EW])/i))return ok(sgn(+m[1],m[2]),sgn(+m[3],m[4]));
+ if(m=s.match(/\b([NS])\s*(\d{1,2}\.\d{3,})\s*°?[\s,;\/]+([EW])\s*(\d{1,3}\.\d{3,})/i))return ok(sgn(+m[2],m[1]),sgn(+m[4],m[3]));
+ // plain decimal pair with at least 3 decimals (~100 m): 40.7128, -74.0060
+ if(m=s.match(/(?:^|[^\d.-])(-?\d{1,2}\.\d{3,})\s*°?\s*[,;\s\/]\s*(-?\d{1,3}\.\d{3,})(?![\d.])/))return ok(+m[1],+m[2]);
+ return null;
+}
+let placing=null;
+function startPlacing(p){
+ placing=p;$('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
+ $('placeMsg').textContent=`Tap the map where ${p.name} is. Zoom in first for accuracy.`;$('placing').hidden=false;
+}
+function stopPlacing(){placing=null;$('placing').hidden=true}
+function setManual(p,lat,lon){
+ p.lat=lat;p.lon=lon;p.miss=false;p.manual=true;stopPlacing();
+ store.set('pins',pins);updatePins();renderList();loadTemps();approach(p);
+}
+async function placeFromText(p,text,err){
+ const ll=parseLocation(text);
+ if(ll){setManual(p,ll.lat,ll.lon);return}
+ const a=noteAddrs(String(text).slice(0,600))[0];
+ if(!a){err.textContent='Nothing usable found. Use coordinates with 3+ decimals (40.7128, -74.0060), a map link, or a full street address.';return}
+ err.textContent='Looking up '+a.street+'…';
+ const r=await geocode({a});
+ if(r)setManual(p,r.lat,r.lon);else err.textContent="Couldn't find that address either. Try coordinates or Place on map.";
+}
+
+// ---------- legend + people list ----------
+function renderLegend(){$('legend').hidden=!shown().some(p=>tempOf(p)!=null)}
+let openMood=null,openFix=null;
+const byName=(a,b)=>a.name.localeCompare(b.name);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 function renderList(){
  const q=$('q').value.trim().toLowerCase(),L=$('list');
  $('cnt').textContent=shown().length;
- if(!pins.length){L.innerHTML='<div class="empty"></div>';L.firstChild.textContent=notice||'No contacts yet. Tap “Load contacts” and pick your exported .vcf file.';return}
- const ps=[...pins].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||p.name.toLowerCase().includes(q));
- if(!ps.length){L.innerHTML='<div class="empty">No names match.</div>';return}
+ if(!pins.length){L.innerHTML='';L.appendChild(el('div','empty',notice||'No contacts yet. Tap “Load contacts” and pick your exported .vcf file.'));return}
+ const match=p=>!q||p.name.toLowerCase().includes(q);
+ const act=pins.filter(p=>!disabled.has(p.id)&&match(p)).sort(byName);
+ const on=act.filter(p=>!p.miss),off=act.filter(p=>p.miss),dis=pins.filter(p=>disabled.has(p.id)&&match(p)).sort(byName);
  L.innerHTML='';
- const on=ps.filter(p=>!p.miss),off=ps.filter(p=>p.miss);
- for(const p of on){
-  const row=document.createElement('div');row.className='row';
-  row.innerHTML='<label class="sw"><input type="checkbox"><span></span></label><button class="nm" type="button"><span class="n"><i class="td"></i><span></span></span><small></small></button>';
-  const cb=row.querySelector('input'),nm=row.querySelector('.nm'),t=tempOf(p);
-  row.querySelector('.n span').textContent=p.name+(p.tag?' ('+p.tag+')':'');
-  row.querySelector('.td').style.background=tempColor(t);
-  row.querySelector('small').textContent=p.lat==null?'Locating…':(t!=null?Math.round(t)+'°F avg · ':'')+p.q;
-  cb.checked=!hidden.has(p.id);cb.setAttribute('aria-label','Show '+p.name);
-  cb.onchange=()=>{cb.checked?hidden.delete(p.id):hidden.add(p.id);sync()};
-  nm.onclick=()=>{if(p.lat==null)return;if(hidden.has(p.id)){hidden.delete(p.id);sync()}fly(p)};
-  L.appendChild(row);
- }
- if(off.length){
-  const h=document.createElement('div');h.className='miss-h';h.textContent=`Not on map · address not found (${off.length})`;L.appendChild(h);
-  for(const p of off){const row=document.createElement('div');row.className='row off';
-   row.innerHTML='<button class="nm" type="button" disabled><span class="n"></span><small class="w"></small></button>';
-   row.querySelector('.n').textContent=p.name+(p.tag?' ('+p.tag+')':'');row.querySelector('small').textContent=p.q;L.appendChild(row)}
- }
+ if(!on.length&&!off.length&&!dis.length){L.appendChild(el('div','empty','No names match.'));return}
+ for(const p of on)L.appendChild(rowOn(p));
+ if(off.length){L.appendChild(el('div','miss-h',`Not on map · address not found (${off.length})`));for(const p of off)L.appendChild(rowOff(p))}
+ if(dis.length){const d=el('details','dis-box');d.open=!!q;d.appendChild(el('summary','miss-h',`Disabled (${dis.length})`));
+  for(const p of dis){const r=el('div','row off');const nm=el('div','nm');nm.appendChild(el('span','n',p.name+(p.tag?' ('+p.tag+')':'')));nm.appendChild(el('small',null,p.q));
+   const b=el('button','sm','Restore');b.type='button';b.onclick=()=>{disabled.delete(p.id);hidden.delete(p.id);sync()};r.append(nm,b);d.appendChild(r)}
+  L.appendChild(d)}
 }
-function sync(){if(sel&&hidden.has(sel.id))sel=null,map.getSource('sonar').setData(FC([]));store.set('hidden',[...hidden]);updatePins();renderList()}
+function rowOn(p){
+ const box=el('div','item'),row=el('div','row'),t=tempOf(p),off=hidden.has(p.id);
+ row.innerHTML='<label class="sw"><input type="checkbox"><span></span></label><button class="nm" type="button"><span class="n"><i class="td"></i><span></span></span><small></small></button>';
+ const cb=row.querySelector('input'),nm=row.querySelector('.nm');
+ row.querySelector('.n span').textContent=p.name+(p.tag?' ('+p.tag+')':'');
+ row.querySelector('.td').style.background=tempColor(t);
+ row.querySelector('small').textContent=p.lat==null?'Locating…':(t!=null?Math.round(t)+'°F avg · ':'')+(p.manual?'placed by you · ':'')+p.q;
+ cb.checked=!off;cb.setAttribute('aria-label','Show '+p.name);
+ cb.onchange=()=>{cb.checked?hidden.delete(p.id):hidden.add(p.id);sync()};
+ nm.onclick=()=>{if(p.lat==null)return;if(hidden.has(p.id)){hidden.delete(p.id);sync()}fly(p)};
+ if(off){const b=el('button','sm dis','Disable');b.type='button';b.title='Remove '+p.name+' from the map and this list';b.onclick=()=>{disabled.add(p.id);if(openMood===p.id)openMood=null;sync()};row.appendChild(b)}
+ else{const m=MOODS.list[moods[p.id]],b=el('button','mb'+(m?' set':''));b.type='button';b.innerHTML=m?m.icon:MOODS.ADD;if(m)b.style.color=m.color;
+  b.setAttribute('aria-label',(m?'Mood: '+m.label:'Set a mood')+' for '+p.name);b.setAttribute('aria-expanded',openMood===p.id);
+  b.onclick=()=>{openMood=openMood===p.id?null:p.id;renderList()};row.appendChild(b)}
+ box.appendChild(row);
+ if(p.manual&&!off){const mv=el('button','lnk','Move pin');mv.type='button';mv.onclick=()=>startPlacing(p);box.appendChild(mv)}
+ if(openMood===p.id&&!off){
+  const pk=el('div','moods');
+  for(const[k,m]of Object.entries(MOODS.list)){const b=el('button','mo'+(moods[p.id]===k?' on':''));b.type='button';b.style.setProperty('--mc',m.color);
+   b.innerHTML=m.icon;b.appendChild(el('span',null,m.label));b.setAttribute('aria-pressed',moods[p.id]===k);
+   b.onclick=()=>{if(moods[p.id]===k)delete moods[p.id];else moods[p.id]=k;store.set('moods',moods);openMood=null;if(factPop&&sel===p)factPop.remove();renderList()};pk.appendChild(b)}
+  box.appendChild(pk)}
+ return box;
+}
+function rowOff(p){
+ const box=el('div','item'),row=el('div','row off');
+ const nm=el('div','nm');nm.appendChild(el('span','n',p.name+(p.tag?' ('+p.tag+')':'')));nm.appendChild(el('small','w',p.q));row.appendChild(nm);box.appendChild(row);
+ const acts=el('div','acts');
+ const a=el('button','sm','Place on map');a.type='button';a.onclick=()=>startPlacing(p);
+ const b=el('button','sm','Enter location');b.type='button';b.setAttribute('aria-expanded',openFix===p.id);b.onclick=()=>{openFix=openFix===p.id?null:p.id;renderList()};
+ const c=el('button','sm dis','Disable');c.type='button';c.onclick=()=>{disabled.add(p.id);sync()};
+ acts.append(a,b,c);box.appendChild(acts);
+ if(openFix===p.id){
+  const f=el('div','fix'),ta=el('textarea');ta.maxLength=600;ta.rows=2;ta.placeholder='Paste coordinates (40.7128, -74.0060), a Google or Apple Maps link, or a full address';ta.setAttribute('aria-label','Location for '+p.name);
+  const err=el('div','err'),sv=el('button','sm','Save');sv.type='button';
+  const go=()=>placeFromText(p,ta.value,err);sv.onclick=go;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};
+  ta.oninput=()=>{const ll=parseLocation(ta.value);err.textContent=ll?`Found ${ll.lat}, ${ll.lon}`:''};
+  f.append(ta,sv,err);box.appendChild(f);setTimeout(()=>ta.focus(),0)}
+ return box;
+}
+function sync(){if(sel&&!shown().includes(sel)){sel=null;map.getSource('sonar').setData(FC([]));if(factPop)factPop.remove()}
+ store.set('hidden',[...hidden]);store.set('disabled',[...disabled]);updatePins();renderList()}
 
 // ---------- wiring ----------
 $('file').onchange=async e=>{
@@ -326,20 +434,27 @@ $('home').onclick=overview;
 $('q').oninput=renderList;
 $('all').onclick=()=>{hidden.clear();sync()};
 $('none').onclick=()=>{pins.forEach(p=>hidden.add(p.id));sync()};
+$('placeCancel').onclick=stopPlacing;
 let armed=false;
 $('forget').onclick=()=>{
  if(!armed){armed=true;$('forget').textContent='Tap again to erase';setTimeout(()=>{armed=false;$('forget').textContent='Forget data'},3000);return}
- pins=[];geo={};temps={};hidden.clear();notice='';['pins','geo','hidden','temps'].forEach(store.del);dropPlates();
+ pins=[];geo={};temps={};moods={};hidden.clear();disabled.clear();notice='';['pins','geo','hidden','temps','moods','disabled'].forEach(store.del);dropPlates();
  armed=false;$('forget').textContent='Forget data';renderList();overview();
 };
 const hitAt=pt=>map.queryRenderedFeatures([[pt.x-4,pt.y-4],[pt.x+4,pt.y+4]],{layers:['pin-hit']})[0];
 map.on('click',e=>{
+ if(placing){setManual(placing,+e.lngLat.lat.toFixed(6),+e.lngLat.lng.toFixed(6));return}
+ if(moodOn()){const g=map.project([sel.lon,sel.lat]);
+  if(Math.hypot(e.point.x-g.x,e.point.y-g.y)<170||map.queryRenderedFeatures(e.point,{layers:['mood']}).length){showFact(sel);return}}
  const hit=hitAt(e.point);
  if(hit){const p=pins.find(x=>x.id===hit.properties.id);if(p)tap(p);return}
  $('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
 });
-map.on('mousemove',e=>{map.getCanvas().style.cursor=hitAt(e.point)?'pointer':''});
+map.on('mousemove',e=>{map.getCanvas().style.cursor=placing?'crosshair':hitAt(e.point)||moodOn()&&Math.hypot(e.point.x-map.project([sel.lon,sel.lat]).x,e.point.y-map.project([sel.lon,sel.lat]).y)<170?'pointer':''});
 map.on('load',()=>{ready=true;updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps()});
 renderList();
+// panels sit just under the header, whose height depends on screen width and the logo
+const setTb=()=>document.documentElement.style.setProperty('--tb',$('top').offsetHeight+'px');
+setTb();addEventListener('resize',setTb);$('top').querySelector('img').addEventListener('load',setTb);
 if(notice){show(true);msg(notice,0);setTimeout(()=>show(false),9000)}
 }
