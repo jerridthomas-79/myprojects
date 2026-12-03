@@ -1,0 +1,56 @@
+# Contact Sonar: build history
+
+Contact Sonar is MyLife product 01. It was built in one long conversation between Dec 2 and Dec 3, 2026 (times in UTC).
+Quotes are the owner's own words.
+
+## The idea, Dec 02 · 21:56
+
+> "Is it possible to see a vector 3D visualization of a map of the US as seen from orbit with locations of any contacts
+> in my phones list that have addresses, and plot those locations. Then letting me zoom in further and further all the
+> way to the point where it's a street view in an echolocation style map with the address beacon pinning to the spot?
+> Would be cool to have a dropdown with all the names that were plotted with a toggle to remove from the visualization"
+
+First build: a MapLibre globe with OpenFreeMap vector tiles in a matrix-green sonar style. It imports an iPhone `.vcf`
+export, geocodes the addresses with Nominatim and has a People dropdown with show/hide toggles. The repo was then made
+public and GitHub Pages switched on.
+
+## Releases
+
+| When (UTC) | Commit | What changed | Prompted by |
+|---|---|---|---|
+| Dec 02 21:56 | `cd7656e` | Globe-to-street contact map | The opening request |
+| Dec 03 04:24 | `aace54f` | Pins became map layers (they had drifted); beams scale with zoom; a sonar wave from the beam base; unlocated addresses left off the map | "Pins lose preciseness…" |
+| Dec 03 04:26 | `fdadd3b` | Addresses typed into a contact's Notes count; contacts with no address get no pin | "…or what looks like an address in the Notes section" |
+| Dec 03 04:44 | `5356a8a` | Neon-blue theme, pins colored by average annual temperature, license-plate name tags, single tap = approach and double tap = street view | "Swap the matrix green to electric neon blue…" |
+| Dec 03 05:23 | `218efe1` | Moods (Party, Shy, Drinking, Nerd, Family) with vector icons, fun facts for ages 40–60, disable contacts, manual placement (lat/long, map links, garbage-proof parser), logo | Mood selector + placement requests |
+| Dec 03 05:32 | `773077f` | The mood is shown as an animated 1-second "material" on the sonar disks (option 1), replacing 3D props | "Would it be easier to just animate the street view layer itself…" → "1" |
+| Dec 03 05:47 | `d46a566` | Hamburger menu: vCard (.vcf) export for one or all, share link to the current view | "Not iCal, I meant whatever format iPhones need" |
+| Dec 03 06:04 | `e3c4660` | Fixed saving pasted map links; Copy and Google Maps buttons under addresses | "the save button didn't save it" |
+| Dec 03 06:05 | `43f3cd0` | Green check for verified, orange for hand-placed; saved contact moves up and flashes | "On save, accept the pin…" |
+| Dec 03 06:11 | `3414c8d` | Enter location understands pasted Google share messages | "Save did not work" |
+| Dec 03 06:14 | `e0e4411` | Guided Place on map: fly to a loose best guess, tap the exact building | "Do option 1" |
+| Dec 03 06:34 | `e4b294d` | Plain first-name + state text from the Overview zoom inward | "Change the license plate to just text…" |
+| Dec 03 06:38 | `edea958` | License plates removed entirely | "I want the license plate image and concept gone" |
+| Dec 03 06:52 | `f082e85` | Brighter mood sonar at every zoom; zoom-out stops where the lower 48 touch the screen edges; mood icons beside other contacts' names | "Let's increase the opacity…" |
+| Dec 03 07:19 | `e289678` | 3D terrain near street view, only with ≥ 35 m (~115 ft) of relief within ~1 km | "in order for the elevation effect to trigger, it must be a decent shift" |
+| Dec 03 07:20 | `1b03939` | Radar/lidar sweep out to the outer ring with a fading trail | "add a Doppler type laser/lidar line…" |
+| Dec 03 07:30 | `17f4435` | Standalone build-story deck with a 3D timeline | "create a standalone html file … presentation deck" |
+| Dec 03 07:31 | `f2f5e69` | Deck marks Contact Sonar as MyLife product 01 | "ContactSonar is part of MyLife" |
+
+## Decisions worth remembering
+
+- **Moods:** option 1 (animate the sonar disks) beat 3D props and a separate 3D layer.
+- **Export:** vCard 3.0, the format the iPhone Contacts app imports. iCal was a misunderstanding.
+- **Placing pins:** option 1, a guided Place on map (no API key). Option 2, Google geocoding with an API key, is parked for later.
+- **Labels:** plates were tried, then dropped for plain text: white first name, state in the pin's temperature color.
+- **Zoom-out limit:** the contiguous US just fills the screen. Alaska and Hawaii contacts need a pan at that zoom.
+- **Terrain threshold:** 35 m (~115 ft) of relief within ~1 km. The owner should confirm it feels right on real hilly addresses.
+
+## Bugs found and fixed along the way
+
+- Pins drifted: `.pin{position:relative}` overrode MapLibre's marker positioning. Pins became map layers.
+- "9 Lot Ln" became "9": the apartment-unit stripper was too greedy.
+- A MapLibre 5.6 crash (`_updateRetainedTiles` reading `key`) while a GeoJSON source was re-tiled at street zoom, fixed by patching `OverscaledTileID.children`.
+- Saving Google links failed four ways: short links carry no location, the box cut text at 600 characters, drafts were wiped on refresh, and share text never reached the address step.
+- A hidden menu item still showed because a global `button{display:…}` overrode `[hidden]`.
+- Terrain: MapLibre 5.6 crashes when terrain is toggled mid-flight, can't drape terrain on the globe, and leaves the camera's ground-following frozen after animations. All three are worked around (see TECH-NOTES).
