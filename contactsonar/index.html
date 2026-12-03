@@ -5,42 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contact Sonar</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Chakra+Petch:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#c9fff0;--glow:#00ffc8;--dim:#0d5e4c;--bg:#000;--panel:rgba(2,14,11,.88);--warn:#ffcf4a}
+:root{--ink:#cfeeff;--glow:#22b8ff;--dim:#0e4a78;--bg:#000;--panel:rgba(2,9,20,.88);--warn:#ffcf4a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 body{background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 80%,#fff6,transparent),radial-gradient(1px 1px at 40% 70%,#fff5,transparent),radial-gradient(1px 1px at 85% 20%,#fff7,transparent),radial-gradient(1px 1px at 10% 85%,#fff5,transparent),#000}
 #map{position:absolute;inset:0}
 .top{position:absolute;z-index:5;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(#000d,#0000)}
-h1{font:600 18px/1 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0 auto 0 4px;color:var(--glow);text-shadow:0 0 10px #00ffc888}
+h1{font:600 18px/1 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0 auto 0 4px;color:var(--glow);text-shadow:0 0 10px #22b8ff88}
 button,.btn{font:500 14px "Chakra Petch",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--dim);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 button:focus-visible,.btn:focus-within,input:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
-button.on{border-color:var(--glow);box-shadow:0 0 12px #00ffc855}
+button.on{border-color:var(--glow);box-shadow:0 0 12px #22b8ff55}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 .status{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:460px;background:var(--panel);border:1px solid var(--dim);border-radius:12px;padding:10px 14px;font-size:14px;display:none}
 .status.show{display:block}
-.bar{height:4px;background:#0a2a22;border-radius:2px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--glow);box-shadow:0 0 8px var(--glow);transition:width .3s}
+.bar{height:4px;background:#0a1c30;border-radius:2px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--glow);box-shadow:0 0 8px var(--glow);transition:width .3s}
 .sheet{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 64px);right:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100% - env(safe-area-inset-top) - 140px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--dim);border-radius:14px;backdrop-filter:blur(6px);overflow:hidden}
 .sheet.open{display:flex}
-.sheet header{display:flex;gap:6px;padding:10px;border-bottom:1px solid #0d3a30;flex-wrap:wrap}
+.sheet header{display:flex;gap:6px;padding:10px;border-bottom:1px solid #0d2a44;flex-wrap:wrap}
 .sheet input[type=search]{flex:1 1 100%;font:16px Inter,sans-serif;color:var(--ink);background:#000;border:1px solid var(--dim);border-radius:8px;padding:10px}
 .sheet header button{flex:1;min-height:38px;font-size:13px}
 .list{overflow-y:auto;padding:4px 0}
 .row{display:flex;align-items:center;gap:10px;padding:4px 10px}
 .row .nm{flex:1;text-align:left;background:none;border:0;padding:6px 4px;min-height:44px;display:block}
-.row .nm small{display:block;font:12px Inter,sans-serif;color:#7fb8a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{display:block;font:12px Inter,sans-serif;color:#86a9c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .nm small.w{color:var(--warn)}
-.miss-h{padding:12px 14px 4px;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7fb8a8;border-top:1px solid #0d3a30;margin-top:6px}
+.miss-h{padding:12px 14px 4px;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#86a9c8;border-top:1px solid #0d2a44;margin-top:6px}
 .row.off{opacity:.55}.row.off .nm{cursor:default}
 .sw{position:relative;width:46px;height:26px;flex:none}
 .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.sw span{position:absolute;inset:0;border-radius:13px;background:#0a2420;border:1px solid var(--dim);pointer-events:none;transition:.2s}
-.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#3c6b60;transition:.2s}
-.sw input:checked+span{background:#00ffc833;border-color:var(--glow)}
+.sw span{position:absolute;inset:0;border-radius:13px;background:#0a1a2c;border:1px solid var(--dim);pointer-events:none;transition:.2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#3c5a78;transition:.2s}
+.sw input:checked+span{background:#22b8ff33;border-color:var(--glow)}
 .sw input:checked+span::after{left:23px;background:var(--glow);box-shadow:0 0 8px var(--glow)}
 .sw input:focus-visible+span{outline:2px solid var(--glow);outline-offset:2px}
-.empty{padding:16px;color:#7fb8a8;font-size:14px}
+.empty{padding:16px;color:#86a9c8;font-size:14px}
+#plates{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.plate{position:absolute;left:0;top:0;visibility:hidden;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+ min-width:78px;max-width:168px;padding:9px 12px 13px;border-radius:6px;background:linear-gradient(#f6f9fc,#d6e0ea);border:1.5px solid #0b1f33;
+ box-shadow:inset 0 0 0 2px #f6f9fc,inset 0 0 0 3px #0b1f3355,0 0 12px var(--pc,#22b8ff),0 3px 8px #000a;color:#0b2342;text-align:center;will-change:transform}
+.plate i{position:absolute;left:5px;right:5px;top:4px;height:3px;border-radius:2px;background:var(--pc,#22b8ff)}
+.plate s{position:absolute;top:10px;left:5px;width:4px;height:4px;border-radius:50%;background:#8a9bb0;box-shadow:inset 0 1px 1px #0006}.plate s+s{left:auto;right:5px}
+.plate b{display:block;font:700 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #fff8}
+.plate small{position:absolute;right:7px;bottom:3px;font:600 8.5px/1 Inter,sans-serif;letter-spacing:-.045em;color:#1d3d63}
+.plate:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.plate.hl{animation:hl .9s ease-out}@keyframes hl{0%{box-shadow:inset 0 0 0 2px #f6f9fc,0 0 0 0 var(--pc),0 0 30px var(--pc)}100%{box-shadow:inset 0 0 0 2px #f6f9fc,inset 0 0 0 3px #0b1f3355,0 0 0 14px #0000,0 0 12px var(--pc)}}
+#legend{position:absolute;z-index:3;left:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:grid;grid-template-columns:auto auto;gap:3px 8px;align-items:center;padding:7px 10px;background:var(--panel);border:1px solid var(--dim);border-radius:10px;font:500 11px "Chakra Petch",sans-serif;color:#86a9c8}
+#legend[hidden]{display:none}
+#legend span:first-child{grid-column:1/3}
+#legend i{grid-column:1/3;width:150px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(150,60,255),rgb(100,70,255) 20%,rgb(40,120,255) 39%,rgb(0,200,255) 53%,rgb(40,230,120) 63%,rgb(235,240,60) 73%,rgb(255,150,30) 84%,rgb(255,40,40))}
+#legend span:last-child{text-align:right}
+.td{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;box-shadow:0 0 6px currentColor}
 .maplibregl-ctrl-attrib{background:#000a!important;color:#5a8!important}.maplibregl-ctrl-attrib a{color:#7cb!important}
 .maplibregl-ctrl-group{background:var(--panel)!important;border:1px solid var(--dim)}.maplibregl-ctrl-group button{min-height:0;border-radius:0;filter:invert(1) hue-rotate(180deg)}
 @media(max-width:600px){h1{flex:1 1 100%;margin-bottom:2px}.top button,.top .btn{flex:1;padding:0 8px;font-size:13px}}
@@ -48,7 +64,9 @@ button.on{border-color:var(--glow);box-shadow:0 0 12px #00ffc855}
 </head>
 <body>
 <div id="map"></div>
-<div class="top">
+<div id="plates"></div>
+<div id="legend" hidden><span>Avg temp</span><i></i><span>25°F</span><span>76°F</span></div>
+<div class="top" id="top">
   <h1>Contact Sonar</h1>
   <label class="btn" for="file">Load contacts<input id="file" type="file" accept=".vcf,text/vcard,text/x-vcard"></label>
   <button id="home" type="button">Overview</button>

@@ -1,5 +1,5 @@
 {
-const G='#00ffc8', US=[-98.5,39.3], V=2;
+const G='#22b8ff', US=[-98.5,39.3], V=2;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('csonar.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('csonar.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('csonar.'+k)}catch(e){}}};
 const $=id=>document.getElementById(id);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,40 +9,42 @@ const FC=f=>({type:'FeatureCollection',features:f});
 let notice='';
 if(store.get('v',1)<V){if(store.get('pins',[]).length)notice='Contact Sonar was updated to place pins more precisely. Load your contacts file again to re-locate them.';
  store.del('pins');store.del('geo');store.set('v',V)}
-let pins=store.get('pins',[]), geo=store.get('geo',{}), hidden=new Set(store.get('hidden',[])), sel=null;
+let pins=store.get('pins',[]), geo=store.get('geo',{}), temps=store.get('temps',{}), hidden=new Set(store.get('hidden',[])), sel=null;
 
 const name=['coalesce',['get','name:en'],['get','name']];
 const W=a=>['interpolate',['exponential',1.6],['zoom'],...a];
 const style={version:8,projection:{type:'globe'},
  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
- sky:{'sky-color':'#000','horizon-color':'#03261d','fog-color':'#000','sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.9,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,7,0]},
+ sky:{'sky-color':'#000','horizon-color':'#031a33','fog-color':'#000','sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.9,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,7,0]},
  sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
   pins:{type:'geojson',data:FC([])},beams:{type:'geojson',data:FC([])},sonar:{type:'geojson',data:FC([])}},
  layers:[
-  {id:'land',type:'background',paint:{'background-color':'#03140f'}},
+  {id:'land',type:'background',paint:{'background-color':'#020b18'}},
   {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#000'}},
   {id:'coast',type:'line',source:'omt','source-layer':'water',paint:{'line-color':G,'line-opacity':['interpolate',['linear'],['zoom'],2,.55,12,.25],'line-width':.7,'line-blur':.6}},
   {id:'country',type:'line',source:'omt','source-layer':'boundary',filter:['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]],paint:{'line-color':G,'line-width':1.3,'line-blur':1,'line-opacity':.8}},
-  {id:'state',type:'line',source:'omt','source-layer':'boundary',minzoom:2.5,filter:['all',['==',['get','admin_level'],4],['!=',['get','maritime'],1]],paint:{'line-color':'#14a586','line-width':.8,'line-dasharray':[3,2],'line-opacity':.7}},
+  {id:'state',type:'line',source:'omt','source-layer':'boundary',minzoom:2.5,filter:['all',['==',['get','admin_level'],4],['!=',['get','maritime'],1]],paint:{'line-color':'#1a7fd0','line-width':.8,'line-dasharray':[3,2],'line-opacity':.7}},
   {id:'road-glow',type:'line',source:'omt','source-layer':'transportation',minzoom:5,filter:['!=',['get','class'],'rail'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':G,'line-width':W([5,1.5,12,3,16,10,19,30]),'line-blur':W([5,1,16,8,19,20]),'line-opacity':.16}},
   {id:'road',type:'line',source:'omt','source-layer':'transportation',minzoom:4,filter:['!=',['get','class'],'rail'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':G,'line-width':W([4,.3,12,.8,16,2,19,5]),'line-opacity':['interpolate',['linear'],['zoom'],4,.25,10,.55,15,.9]}},
   {id:'bld-3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':G,'fill-extrusion-opacity':.13,'fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0]}},
   {id:'bld-edge',type:'line',source:'omt','source-layer':'building',minzoom:15,paint:{'line-color':G,'line-width':.7,'line-opacity':.55}},
-  {id:'road-name',type:'symbol',source:'omt','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':name,'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':'#7dffe0','text-halo-color':'#000','text-halo-width':1.5}},
-  {id:'place',type:'symbol',source:'omt','source-layer':'place',minzoom:3,filter:['in',['get','class'],['literal',['city','town','village','suburb','state']]],layout:{'text-field':name,'text-font':['Noto Sans Regular'],'text-size':['match',['get','class'],'state',11,'city',13,11],'text-transform':['match',['get','class'],'state','uppercase','none'],'text-letter-spacing':['match',['get','class'],'state',.15,0]},paint:{'text-color':['match',['get','class'],'state','#2f9c84','#9dffe6'],'text-halo-color':'#000','text-halo-width':1.5}},
-  // contact layers: drawn by the map itself, so they stay locked to their coordinates while you pan, tilt and rotate
+  {id:'road-name',type:'symbol',source:'omt','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':name,'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':'#8fd8ff','text-halo-color':'#000','text-halo-width':1.5}},
+  {id:'place',type:'symbol',source:'omt','source-layer':'place',minzoom:3,filter:['in',['get','class'],['literal',['city','town','village','suburb','state']]],layout:{'text-field':name,'text-font':['Noto Sans Regular'],'text-size':['match',['get','class'],'state',11,'city',13,11],'text-transform':['match',['get','class'],'state','uppercase','none'],'text-letter-spacing':['match',['get','class'],'state',.15,0]},paint:{'text-color':['match',['get','class'],'state','#3b86c4','#a8e2ff'],'text-halo-color':'#000','text-halo-width':1.5}},
+  // contact layers: drawn by the map itself, so they stay locked to their coordinates while you pan, tilt and rotate.
+  // Pin colour ('c') = average annual temperature at the address.
   {id:'sonar',type:'line',source:'sonar',paint:{'line-color':G,'line-width':2.2,'line-blur':1.2,'line-opacity':['get','o']}},
-  {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':G,'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
-  {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':G,'fill-extrusion-opacity':.6,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
-  {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':'#b8fff0','fill-extrusion-opacity':.9,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
-  {id:'pin-dot',type:'circle',source:'pins',paint:{'circle-color':G,'circle-radius':['case',['==',['get','s'],1],5,3.5],'circle-blur':.35,'circle-stroke-color':'#d8fff6','circle-stroke-width':['case',['==',['get','s'],1],1.5,0]}},
-  {id:'pin-label',type:'symbol',source:'pins',minzoom:8.5,filter:['!=',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12,'text-anchor':'left','text-offset':[.8,0]},paint:{'text-color':'#c9fff0','text-halo-color':'#000','text-halo-width':1.6}},
-  {id:'pin-label-sel',type:'symbol',source:'pins',filter:['==',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':14,'text-anchor':'left','text-offset':[.9,0],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff','text-halo-color':'#000','text-halo-width':2}},
+  {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':['get','c'],'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
+  {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.7,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
+  {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.95,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
+  {id:'pin-dot',type:'circle',source:'pins',paint:{'circle-color':['get','c'],'circle-radius':['case',['==',['get','s'],1],5.5,4],'circle-blur':.25,'circle-stroke-color':'#fff','circle-stroke-width':['case',['==',['get','s'],1],1.5,.5]}},
+  {id:'pin-label',type:'symbol',source:'pins',minzoom:14.5,filter:['!=',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12,'text-anchor':'left','text-offset':[.8,0]},paint:{'text-color':'#cfeeff','text-halo-color':'#000','text-halo-width':1.6}},
+  {id:'pin-label-sel',type:'symbol',source:'pins',minzoom:13,filter:['==',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':14,'text-anchor':'left','text-offset':[.9,0],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff','text-halo-color':'#000','text-halo-width':2}},
   {id:'pin-hit',type:'circle',source:'pins',paint:{'circle-radius':20,'circle-color':'#000','circle-opacity':0}}
  ]};
 
-const map=new maplibregl.Map({container:'map',style,center:US,zoom:innerWidth<600?1.8:2.7,pitch:35,maxPitch:75,attributionControl:{compact:true,customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}});
+const map=new maplibregl.Map({container:'map',style,center:US,zoom:innerWidth<600?1.8:2.7,pitch:35,maxPitch:75,attributionControl:{compact:true,customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · temps <a href="https://open-meteo.com">Open-Meteo</a>'}});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+map.doubleClickZoom.disable(); // double tap is reserved for "street view" on a pin or plate
 let ready=false;
 
 // ---------- addresses typed into a contact's Notes ----------
@@ -138,30 +140,112 @@ async function locateAll(){
  locating=false;
  const ok=pins.filter(p=>p.lat!=null).length,miss=pins.filter(p=>p.miss).length;
  msg(`Done. ${ok} plotted`+(miss?`, ${miss} left off the map (address not found)`:'')+(err?`, ${err} couldn't be reached. Reload to retry them`:'')+'.',1);
- setTimeout(()=>show(false),6000);overview();
+ setTimeout(()=>show(false),6000);overview();loadTemps();
 }
 function show(v){$('status').classList.toggle('show',v)}
 function msg(t,f){$('msg').textContent=t;$('barI').style.width=(f*100)+'%'}
+
+// ---------- average annual temperature (Open-Meteo, 2020–2024 daily means; location rounded to ~10 km) ----------
+const tkey=p=>p.lat.toFixed(1)+','+p.lon.toFixed(1);
+const tempOf=p=>p.lat==null?null:temps[tkey(p)]??null;
+const TS=[[25,[150,60,255]],[35,[100,70,255]],[45,[40,120,255]],[52,[0,200,255]],[57,[40,230,120]],[62,[235,240,60]],[68,[255,150,30]],[76,[255,40,40]]];
+function tempColor(f){
+ if(f==null)return G;
+ if(f<=TS[0][0])return rgb(TS[0][1]);if(f>=TS[TS.length-1][0])return rgb(TS[TS.length-1][1]);
+ for(let i=1;i<TS.length;i++)if(f<=TS[i][0]){const[a,ca]=TS[i-1],[b,cb]=TS[i],k=(f-a)/(b-a);return rgb(ca.map((v,j)=>v+(cb[j]-v)*k))}
+}
+const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
+let fetchingT=false;
+async function loadTemps(){
+ if(fetchingT)return;
+ const need=[...new Set(pins.filter(p=>p.lat!=null&&temps[tkey(p)]==null).map(tkey))];if(!need.length)return;
+ fetchingT=true;
+ for(let i=0;i<need.length;i+=40){const ch=need.slice(i,i+40);
+  const url='https://archive-api.open-meteo.com/v1/archive?latitude='+ch.map(k=>k.split(',')[0]).join(',')+'&longitude='+ch.map(k=>k.split(',')[1]).join(',')+'&start_date=2020-01-01&end_date=2024-12-31&daily=temperature_2m_mean&temperature_unit=fahrenheit&timezone=GMT';
+  try{const r=await fetch(url);if(!r.ok)break;let j=await r.json();if(!Array.isArray(j))j=[j];
+   j.forEach((d,k)=>{const v=(d&&d.daily&&d.daily.temperature_2m_mean||[]).filter(x=>x!=null);if(v.length)temps[ch[k]]=Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10});
+   store.set('temps',temps);updatePins();renderList();
+  }catch(e){break}
+ }
+ fetchingT=false;
+}
 
 // ---------- pins + beams ----------
 const shown=()=>pins.filter(p=>p.lat!=null&&!hidden.has(p.id));
 function circle(lon,lat,m,n=72){const dy=m/111320,dx=m/(111320*Math.cos(lat*Math.PI/180)),c=[];
  for(let i=0;i<=n;i++){const a=2*Math.PI*i/n;c.push([lon+dx*Math.cos(a),lat+dy*Math.sin(a)])}return c}
 const mpp=(lat,z)=>78271.517*Math.cos(lat*Math.PI/180)/2**z; // metres per screen pixel
+// Beam height in screen pixels: short when zoomed out (so the tips and plates are visible), towering when zoomed in.
+function beamPx(z){const H=Math.max(innerHeight,500);return H*(z<=8?.3:z<=12?.3+(z-8)/4*.15:z<=14.5?.45+(z-12)/2.5*.95:1.4)}
+const beamH=(p,z)=>Math.min(beamPx(z)*mpp(p.lat,z),1.8e6);
 function updatePins(){
  if(!ready)return;
- map.getSource('pins').setData(FC(shown().map(p=>({type:'Feature',properties:{id:p.id,name:p.name,s:sel&&sel.id===p.id?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))));
- updateBeams();
+ map.getSource('pins').setData(FC(shown().map(p=>({type:'Feature',properties:{id:p.id,name:p.name,c:tempColor(tempOf(p)),s:sel&&sel.id===p.id?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))));
+ if(sel)map.setPaintProperty('sonar','line-color',tempColor(tempOf(sel)));
+ updateBeams();renderLegend();
 }
-// Beams are rebuilt as you zoom so they stay a sliver wide and tall enough to rise out of view at every zoom level.
 function updateBeams(){
  if(!ready)return;
- const z=map.getZoom(),hpx=Math.max(innerHeight,500)*1.4;
+ const z=map.getZoom();
  map.getSource('beams').setData(FC(shown().map(p=>{const m=mpp(p.lat,z),s=sel&&sel.id===p.id;
   const r=s?Math.max(1.6*m,1.1):Math.max(.75*m,.3);
-  return{type:'Feature',properties:{s:s?1:0,h:Math.min(hpx*m,1.8e6)},geometry:{type:'Polygon',coordinates:[circle(p.lon,p.lat,r,s?16:8)]}}})));
+  return{type:'Feature',properties:{s:s?1:0,c:tempColor(tempOf(p)),h:beamH(p,z)},geometry:{type:'Polygon',coordinates:[circle(p.lon,p.lat,r,s?16:8)]}}})));
 }
 let beamQ=0;map.on('zoom',()=>{if(!beamQ)beamQ=requestAnimationFrame(()=>{beamQ=0;updateBeams()})});
+
+// ---------- licence plates on the beam tips ----------
+const STATE_NAME=Object.fromEntries(Object.entries(ST).map(([n,a])=>[a,n.replace(/\b\w/g,c=>c.toUpperCase())]));
+function stateOf(p){const r=(p.a&&p.a.region||'').trim();if(!r)return p.a&&p.a.country||'';
+ return STATE_NAME[r.toUpperCase()]||r.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+const plates=new Map();
+function plateEl(p){
+ let el=plates.get(p.id);
+ if(!el){el=document.createElement('div');el.className='plate';el.tabIndex=0;el.setAttribute('role','button');
+  el.innerHTML='<i></i><s></s><s></s><b></b><small></small>';
+  el.querySelector('b').textContent=p.name;el.querySelector('small').textContent=stateOf(p);
+  el.setAttribute('aria-label',p.name+'. Tap to zoom in, double tap for street view');
+  el.addEventListener('click',e=>{e.stopPropagation();tap(p)});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter')fly(p);else if(e.key===' '){e.preventDefault();approach(p)}});
+  $('plates').appendChild(el);el._w=el.offsetWidth;el._h=el.offsetHeight;plates.set(p.id,el)}
+ el.style.setProperty('--pc',tempColor(tempOf(p)));
+ return el;
+}
+function placePlates(){
+ if(!ready)return;
+ const tr=map.transform,z=map.getZoom(),cv=map.getCanvas(),Wd=cv.clientWidth,Ht=cv.clientHeight,top=$('top').offsetHeight;
+ const items=[];
+ for(const p of shown()){
+  const ll=new maplibregl.LngLat(p.lon,p.lat);if(tr.isLocationOccluded(ll))continue;
+  const h=beamH(p,z),g=tr.locationToScreenPoint(ll),t=tr.locationToScreenPoint(ll,{getElevationForLngLatZoom:()=>h});
+  if(!(t.x>-40&&t.x<Wd+40&&t.y>top+30&&t.y<Ht-10&&isFinite(t.x)))continue; // tip must be on screen
+  items.push({p,t,g});
+ }
+ items.sort((a,b)=>(sel&&b.p.id===sel.id)-(sel&&a.p.id===sel.id)||b.g.y-a.g.y); // selected first, then nearest
+ const boxes=[],on=new Set();
+ for(const{p,t}of items){
+  const el=plateEl(p),w=el._w,hh=el._h,x=t.x-w/2,y=t.y-hh-2;
+  if(boxes.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+hh>b[1]))continue; // overlapping plate: let the nearer one win
+  boxes.push([x-4,y-4,x+w+4,y+hh+4]);on.add(p.id);
+  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.visibility='visible';
+ }
+ for(const[id,el]of plates)if(!on.has(id))el.style.visibility='hidden';
+}
+map.on('render',placePlates);
+function dropPlates(){for(const el of plates.values())el.remove();plates.clear()}
+
+// ---------- taps: single = zoom toward the plate, double = street view ----------
+let tapS={};
+function tap(p){
+ const now=performance.now();
+ if(tapS.id===p.id&&now-tapS.t<400){clearTimeout(tapS.timer);tapS={};fly(p);return}
+ clearTimeout(tapS.timer);tapS={id:p.id,t:now,timer:setTimeout(()=>{tapS={};approach(p)},320)};
+}
+function approach(p){
+ if(sel)clearSel();
+ const z=Math.min(Math.max(map.getZoom()+3,6),12.5);
+ map.flyTo({center:[p.lon,p.lat],zoom:z,pitch:Math.max(map.getPitch(),50),duration:calm?0:2200,essential:true});
+ const el=plates.get(p.id);if(el){el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}
+}
 
 // ---------- animation: pin pings + sonar wave from the selected beam's base ----------
 function frame(t){
@@ -189,11 +273,15 @@ function overview(){
  clearSel();const v=shown();
  if(!v.length){map.flyTo({center:US,zoom:innerWidth<600?1.8:2.7,pitch:35,bearing:0,duration:2500});return}
  const b=new maplibregl.LngLatBounds();v.forEach(p=>b.extend([p.lon,p.lat]));
- const cam=map.cameraForBounds(b,{padding:{top:140,bottom:90,left:90,right:90},maxZoom:11});
- map.flyTo({...(cam||{center:US}),pitch:40,bearing:0,duration:2500});
+ const cam=map.cameraForBounds(b,{padding:{top:170,bottom:90,left:90,right:90},maxZoom:11});
+ // pull back a little: the 40° tilt and the plates above each pin need extra room
+ map.flyTo({...(cam||{center:US}),zoom:cam?Math.max(cam.zoom-.7,1.5):2.7,pitch:40,bearing:0,duration:2500});
 }
 
-// ---------- people list ----------
+// ---------- legend + people list ----------
+function renderLegend(){
+ const ts=shown().map(tempOf).filter(t=>t!=null);$('legend').hidden=!ts.length;
+}
 function renderList(){
  const q=$('q').value.trim().toLowerCase(),L=$('list');
  $('cnt').textContent=shown().length;
@@ -204,10 +292,11 @@ function renderList(){
  const on=ps.filter(p=>!p.miss),off=ps.filter(p=>p.miss);
  for(const p of on){
   const row=document.createElement('div');row.className='row';
-  row.innerHTML='<label class="sw"><input type="checkbox"><span></span></label><button class="nm" type="button"><span class="n"></span><small></small></button>';
-  const cb=row.querySelector('input'),nm=row.querySelector('.nm');
-  row.querySelector('.n').textContent=p.name+(p.tag?' ('+p.tag+')':'');
-  row.querySelector('small').textContent=p.lat==null?'Locating…':p.q;
+  row.innerHTML='<label class="sw"><input type="checkbox"><span></span></label><button class="nm" type="button"><span class="n"><i class="td"></i><span></span></span><small></small></button>';
+  const cb=row.querySelector('input'),nm=row.querySelector('.nm'),t=tempOf(p);
+  row.querySelector('.n span').textContent=p.name+(p.tag?' ('+p.tag+')':'');
+  row.querySelector('.td').style.background=tempColor(t);
+  row.querySelector('small').textContent=p.lat==null?'Locating…':(t!=null?Math.round(t)+'°F avg · ':'')+p.q;
   cb.checked=!hidden.has(p.id);cb.setAttribute('aria-label','Show '+p.name);
   cb.onchange=()=>{cb.checked?hidden.delete(p.id):hidden.add(p.id);sync()};
   nm.onclick=()=>{if(p.lat==null)return;if(hidden.has(p.id)){hidden.delete(p.id);sync()}fly(p)};
@@ -230,7 +319,7 @@ $('file').onchange=async e=>{
  const old=new Map(pins.map(p=>[p.id,p]));notice='';
  pins=found.map(p=>old.get(p.id)||p);
  if(sel&&!pins.includes(sel))sel=null;
- store.set('pins',pins);updatePins();renderList();locateAll();
+ dropPlates();store.set('pins',pins);updatePins();renderList();locateAll();
 };
 $('ppl').onclick=()=>{const o=$('sheet').classList.toggle('open');$('ppl').setAttribute('aria-expanded',o);if(o)renderList()};
 $('home').onclick=overview;
@@ -240,16 +329,17 @@ $('none').onclick=()=>{pins.forEach(p=>hidden.add(p.id));sync()};
 let armed=false;
 $('forget').onclick=()=>{
  if(!armed){armed=true;$('forget').textContent='Tap again to erase';setTimeout(()=>{armed=false;$('forget').textContent='Forget data'},3000);return}
- pins=[];geo={};hidden.clear();notice='';['pins','geo','hidden'].forEach(store.del);
+ pins=[];geo={};temps={};hidden.clear();notice='';['pins','geo','hidden','temps'].forEach(store.del);dropPlates();
  armed=false;$('forget').textContent='Forget data';renderList();overview();
 };
+const hitAt=pt=>map.queryRenderedFeatures([[pt.x-4,pt.y-4],[pt.x+4,pt.y+4]],{layers:['pin-hit']})[0];
 map.on('click',e=>{
- const hit=map.queryRenderedFeatures([[e.point.x-4,e.point.y-4],[e.point.x+4,e.point.y+4]],{layers:['pin-hit']})[0];
- if(hit){const p=pins.find(x=>x.id===hit.properties.id);if(p)fly(p);return}
+ const hit=hitAt(e.point);
+ if(hit){const p=pins.find(x=>x.id===hit.properties.id);if(p)tap(p);return}
  $('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
 });
-map.on('mousemove',e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:['pin-hit']}).length?'pointer':''});
-map.on('load',()=>{ready=true;updatePins();renderList();requestAnimationFrame(frame);locateAll()});
+map.on('mousemove',e=>{map.getCanvas().style.cursor=hitAt(e.point)?'pointer':''});
+map.on('load',()=>{ready=true;updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps()});
 renderList();
 if(notice){show(true);msg(notice,0);setTimeout(()=>show(false),9000)}
 }
