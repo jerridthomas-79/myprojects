@@ -18,7 +18,7 @@ Scripts load as `moods.js?v=N` and `app.js?v=N`. **Bump `?v=` in `index.html` on
   8. `pin-dot`, `pin-label`, `pin-label-sel`, `pin-hit`
 - Double-click zoom is disabled. A double tap means "street view".
 - Minimum zoom: `fitMinZoom()` fits the lower 48 (`USB`) edge to edge, and it's recomputed on resize.
-- Beam height: `beamPx(z)` is 0.3 × screen height below z8, 0.45H at z12 and 1.4H from z14.5. `beamH` is capped at 1.8e6 m.
+- Beam height: `beamPx(z)` is 0.3 × screen height below z8, 0.45H at z12 and 0.55H from z14.5, then limited by the camera height (see Street-view beacons). `beamH` is capped at 1.8e6 m.
 
 ## Name tags
 
