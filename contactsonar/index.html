@@ -87,9 +87,19 @@ button.on{border-color:var(--glow);box-shadow:0 0 12px #22b8ff55}
 .fx-n{min-height:34px;font-size:12px}
 h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 @media(max-width:600px){h1 img{height:38px}}
+#menuBtn{flex:none;width:48px;padding:0;justify-content:center}
+.menu{position:absolute;z-index:8;top:calc(var(--tb,64px) + 4px);right:12px;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--panel);border:1px solid var(--dim);border-radius:14px;backdrop-filter:blur(6px);box-shadow:0 8px 30px #000a}
+.menu[hidden]{display:none}
+.menu button{justify-content:flex-start;gap:10px;text-align:left;width:100%}
+.menu button svg{flex:none;color:var(--glow)}
+.menu button:disabled{opacity:.45;cursor:default}
+.menu button[hidden]{display:none}
+.menu p{margin:4px 4px 0;font-size:12px;line-height:1.4;color:#86a9c8}
+#toast{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 70px);padding:10px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--glow);font-size:14px;box-shadow:0 0 14px #22b8ff55}
+#toast[hidden]{display:none}
 .maplibregl-ctrl-attrib{background:#000a!important;color:#5a8!important}.maplibregl-ctrl-attrib a{color:#7cb!important}
 .maplibregl-ctrl-group{background:var(--panel)!important;border:1px solid var(--dim)}.maplibregl-ctrl-group button{min-height:0;border-radius:0;filter:invert(1) hue-rotate(180deg)}
-@media(max-width:600px){h1{flex:1 1 100%;margin-bottom:2px}.top button,.top .btn{flex:1;padding:0 8px;font-size:13px}}
+@media(max-width:600px){h1{flex:1 1 100%;margin-bottom:2px}.top button,.top .btn{flex:1;padding:0 6px;font-size:13px;white-space:nowrap;justify-content:center}}
 </style>
 </head>
 <body>
@@ -101,7 +111,15 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
   <label class="btn" for="file">Load contacts<input id="file" type="file" accept=".vcf,text/vcard,text/x-vcard"></label>
   <button id="home" type="button">Overview</button>
   <button id="ppl" type="button" aria-expanded="false">People <span id="cnt">0</span></button>
+  <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
+<div class="menu" id="menu" hidden>
+  <button id="mShare" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span id="mShareT">Share this map view</span></button>
+  <button id="mOne" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span id="mOneT">Export contact (.vcf)</span></button>
+  <button id="mAll" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 19h16"/></svg><span id="mAllT">Export contacts on the map (.vcf)</span></button>
+  <p>Contact files open in iPhone Contacts (tap the file in Downloads, then “Add All Contacts”), and import into Android, Outlook and Google Contacts.</p>
+</div>
+<div id="toast" role="status" hidden></div>
 <div class="sheet" id="sheet">
   <header>
     <input type="search" id="q" placeholder="Search names" autocomplete="off">
@@ -113,7 +131,7 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 <div class="status" id="status"><div id="msg"></div><div class="bar"><i id="barI"></i></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="moods.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="moods.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

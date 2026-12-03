@@ -9,7 +9,8 @@ const FC=f=>({type:'FeatureCollection',features:f});
 let notice='';
 if(store.get('v',1)<V){if(store.get('pins',[]).length)notice='Contact Sonar was updated to place pins more precisely. Load your contacts file again to re-locate them.';
  store.del('pins');store.del('geo');store.set('v',V)}
-let pins=store.get('pins',[]), geo=store.get('geo',{}), temps=store.get('temps',{}), hidden=new Set(store.get('hidden',[])), disabled=new Set(store.get('disabled',[])), moods=store.get('moods',{}), sel=null;
+let pins=store.get('pins',[]), geo=store.get('geo',{}), temps=store.get('temps',{}), hidden=new Set(store.get('hidden',[])), disabled=new Set(store.get('disabled',[])), moods=store.get('moods',{}), sel=null, extra=[];
+const moodOf=p=>p&&(p.shared?p.mood:moods[p.id]);
 
 const name=['coalesce',['get','name:en'],['get','name']];
 const W=a=>['interpolate',['exponential',1.6],['zoom'],...a];
@@ -148,7 +149,7 @@ function msg(t,f){$('msg').textContent=t;$('barI').style.width=(f*100)+'%'}
 
 // ---------- average annual temperature (Open-Meteo, 2020–2024 daily means; location rounded to ~10 km) ----------
 const tkey=p=>p.lat.toFixed(1)+','+p.lon.toFixed(1);
-const tempOf=p=>p.lat==null?null:temps[tkey(p)]??null;
+const tempOf=p=>p.lat==null?null:p.shared?p.temp:temps[tkey(p)]??null;
 const TS=[[25,[150,60,255]],[35,[100,70,255]],[45,[40,120,255]],[52,[0,200,255]],[57,[40,230,120]],[62,[235,240,60]],[68,[255,150,30]],[76,[255,40,40]]];
 function tempColor(f){
  if(f==null)return G;
@@ -172,7 +173,7 @@ async function loadTemps(){
 }
 
 // ---------- pins + beams ----------
-const shown=()=>pins.filter(p=>p.lat!=null&&!hidden.has(p.id)&&!disabled.has(p.id));
+const shown=()=>pins.filter(p=>p.lat!=null&&!hidden.has(p.id)&&!disabled.has(p.id)).concat(extra);
 function circle(lon,lat,m,n=72){const dy=m/111320,dx=m/(111320*Math.cos(lat*Math.PI/180)),c=[];
  for(let i=0;i<=n;i++){const a=2*Math.PI*i/n;c.push([lon+dx*Math.cos(a),lat+dy*Math.sin(a)])}return c}
 const mpp=(lat,z)=>78271.517*Math.cos(lat*Math.PI/180)/2**z; // metres per screen pixel
@@ -272,7 +273,7 @@ function frame(t){
 // expanding (or, for Shy, retreating) disks filled with the mood's animated texture and edged in its colour.
 let sonarBusy=false,sonarLook='';
 function drawSonar(t){
- const z=map.getZoom(),m=mpp(sel.lat,z),r0=Math.max(1.6*m,1.1),mood=moodOn()?moods[sel.id]:null,st=mood&&MOODS.STYLE[mood],f=[];
+ const z=map.getZoom(),m=mpp(sel.lat,z),r0=Math.max(1.6*m,1.1),mood=moodOn()?moodOf(sel):null,st=mood&&MOODS.STYLE[mood],f=[];
  const look=mood||'plain';
  if(look!==sonarLook){sonarLook=look;
   map.setPaintProperty('sonar','line-color',st?st.edge:tempColor(tempOf(sel)));
@@ -314,10 +315,10 @@ function overview(){
 
 // ---------- mood animation (street-view zoom only) + "probably right now" pop-up ----------
 const MOOD_ZOOM=16.5;
-const moodOn=()=>ready&&sel&&moods[sel.id]&&map.getZoom()>=MOOD_ZOOM;
+const moodOn=()=>ready&&sel&&moodOf(sel)&&map.getZoom()>=MOOD_ZOOM;
 let factPop=null;
 function showFact(p){
- const mood=moods[p.id],m=MOODS.list[mood];if(!m)return;
+ const mood=moodOf(p),m=MOODS.list[mood];if(!m)return;
  let i=MOODS.pick(mood,-1);
  const box=document.createElement('div');box.className='fx';box.style.setProperty('--mc',m.color);
  box.innerHTML='<div class="fx-h"><span class="fx-i"></span><span class="fx-t"></span></div><p class="fx-d"></p><p class="fx-f"><b>Fun fact</b> <span></span></p><button type="button" class="fx-n">Another one</button>';
@@ -379,7 +380,7 @@ const byName=(a,b)=>a.name.localeCompare(b.name);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 function renderList(){
  const q=$('q').value.trim().toLowerCase(),L=$('list');
- $('cnt').textContent=shown().length;
+ $('cnt').textContent=shown().filter(p=>!p.shared).length;
  if(!pins.length){L.innerHTML='';L.appendChild(el('div','empty',notice||'No contacts yet. Tap “Load contacts” and pick your exported .vcf file.'));return}
  const match=p=>!q||p.name.toLowerCase().includes(q);
  const act=pins.filter(p=>!disabled.has(p.id)&&match(p)).sort(byName);
@@ -436,6 +437,78 @@ function rowOff(p){
 function sync(){if(sel&&!shown().includes(sel)){sel=null;map.getSource('sonar').setData(FC([]));if(factPop)factPop.remove()}
  store.set('hidden',[...hidden]);store.set('disabled',[...disabled]);updatePins();renderList()}
 
+// ---------- shared links: #v=lat,lon,zoom,pitch,bearing [&p=lat,lon&n=name&m=mood&t=temp&s=state] ----------
+function viewLink(){
+ const c=map.getCenter(),r=(x,d)=>+x.toFixed(d);
+ const q=new URLSearchParams();q.set('v',[r(c.lat,6),r(c.lng,6),r(map.getZoom(),2),r(map.getPitch(),0),r(map.getBearing(),0)].join(','));
+ if(sel){q.set('p',sel.lat.toFixed(6)+','+sel.lon.toFixed(6));q.set('n',sel.name);const md=moodOf(sel);if(md)q.set('m',md);
+  const t=tempOf(sel);if(t!=null)q.set('t',Math.round(t));const st=stateOf(sel);if(st)q.set('s',st)}
+ return location.origin+location.pathname+'#'+q.toString();
+}
+function openSharedLink(){
+ if(!location.hash.includes('v='))return false;
+ const q=new URLSearchParams(location.hash.slice(1)),num=s=>(s||'').split(',').map(Number);
+ const[la,lo,z,pt,br]=num(q.get('v'));if(![la,lo,z].every(isFinite)||Math.abs(la)>90||Math.abs(lo)>180)return false;
+ const[pla,plo]=num(q.get('p'));
+ if(isFinite(pla)&&isFinite(plo)&&Math.abs(pla)<=90&&Math.abs(plo)<=180&&q.get('p')){
+  const name=(q.get('n')||'Shared pin').replace(/[\u0000-\u001f]/g,'').slice(0,60),mood=MOODS.list[q.get('m')]?q.get('m'):null,t=parseFloat(q.get('t'));
+  const p={id:'shared:'+pla+','+plo,name,q:'Shared location',lat:pla,lon:plo,shared:true,mood,temp:isFinite(t)?t:null,a:{region:(q.get('s')||'').slice(0,40)}};
+  extra=[p];sel=p;
+  show(true);msg(`Shared view of ${name}. It isn't added to your list.`,0);setTimeout(()=>show(false),7000);
+ }
+ map.jumpTo({center:[lo,la],zoom:Math.min(Math.max(z,1),20),pitch:isFinite(pt)?pt:0,bearing:isFinite(br)?br:0});
+ updatePins();return true;
+}
+async function shareView(){
+ closeMenu();const url=viewLink(),title=sel?`${sel.name} on Contact Sonar`:'Contact Sonar map view';
+ try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){prompt('Copy this link:',url)}
+}
+
+// ---------- vCard export (iPhone Contacts, Android, Outlook and Google all import .vcf) ----------
+const vesc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\;');
+function vcards(list){
+ const by=new Map();for(const p of list){const k=p.name.toLowerCase();if(!by.has(k))by.set(k,[]);by.get(k).push(p)}
+ const out=[];
+ for(const ps of by.values()){
+  const p0=ps[0],parts=p0.name.trim().split(/\s+/),last=parts.length>1?parts.pop():'',first=parts.join(' ');
+  const L=['BEGIN:VCARD','VERSION:3.0',`N:${vesc(last)};${vesc(first)};;;`,`FN:${vesc(p0.name)}`];
+  ps.forEach((p,i)=>{const a=p.a||{},type=/work/.test(p.tag)?'WORK':/home/.test(p.tag)||!p.tag?'HOME':'OTHER';
+   if(a.street||a.city||a.zip)L.push(`ADR;TYPE=${type}:;;${vesc(a.street)};${vesc(a.city)};${vesc(a.region)};${vesc(a.zip)};${vesc(a.country)}`);
+   if(p.lat!=null){if(i===0)L.push(`GEO:${p.lat.toFixed(6)};${p.lon.toFixed(6)}`);
+    L.push(`item${i+1}.URL:https://maps.apple.com/?ll=${p.lat.toFixed(6)},${p.lon.toFixed(6)}&q=${encodeURIComponent(p.name)}`,`item${i+1}.X-ABLabel:${ps.length>1?'Map ('+(p.tag||'home')+')':'Map'}`)}});
+  const md=MOODS.list[moodOf(p0)],t=tempOf(p0),bits=[md&&'Mood: '+md.label,t!=null&&'Avg temp: '+Math.round(t)+'°F',ps.some(p=>p.manual)&&'Location placed by hand'].filter(Boolean);
+  L.push(`NOTE:${vesc('From Contact Sonar'+(bits.length?' · '+bits.join(' · '):''))}`,'END:VCARD');
+  out.push(L.join('\r\n'));
+ }
+ return out.join('\r\n')+'\r\n';
+}
+function download(name,text,type){
+ const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+const fileName=s=>s.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'contact';
+function exportOne(){closeMenu();if(!sel||sel.shared&&!sel.lat)return;
+ download(fileName(sel.name)+'.vcf',vcards(sel.shared?[sel]:pins.filter(p=>p.name===sel.name&&p.lat!=null&&!disabled.has(p.id))),'text/vcard;charset=utf-8');toast('Saved '+sel.name+'.vcf')}
+function exportAll(){closeMenu();const L=shown();if(!L.length){toast('No contacts on the map to export');return}
+ download('contact-sonar-'+new Date().toISOString().slice(0,10)+'.vcf',vcards(L),'text/vcard;charset=utf-8');toast(`Saved ${new Set(L.map(p=>p.name.toLowerCase())).size} contacts`)}
+
+// ---------- hamburger menu ----------
+function openMenu(){
+ const n=new Set(shown().map(p=>p.name.toLowerCase())).size;
+ $('mShareT').textContent=sel?`Share ${sel.name}'s view`:'Share this map view';
+ $('mOne').hidden=!sel;if(sel)$('mOneT').textContent=`Export ${sel.name} (.vcf)`;
+ $('mAllT').textContent=`Export ${n} contact${n===1?'':'s'} on the map (.vcf)`;$('mAll').disabled=!n;
+ $('menu').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');
+ $('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
+}
+function closeMenu(){$('menu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}
+$('menuBtn').onclick=e=>{e.stopPropagation();$('menu').hidden?openMenu():closeMenu()};
+$('mShare').onclick=shareView;$('mOne').onclick=exportOne;$('mAll').onclick=exportAll;
+document.addEventListener('click',e=>{if(!$('menu').hidden&&!$('menu').contains(e.target)&&e.target!==$('menuBtn'))closeMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
+
 // ---------- wiring ----------
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
@@ -464,11 +537,12 @@ map.on('click',e=>{
  if(moodOn()){const g=map.project([sel.lon,sel.lat]);
   if(Math.hypot(e.point.x-g.x,e.point.y-g.y)<170||map.queryRenderedFeatures(e.point,{layers:['sonar-disk']}).length){showFact(sel);return}}
  const hit=hitAt(e.point);
- if(hit){const p=pins.find(x=>x.id===hit.properties.id);if(p)tap(p);return}
+ if(hit){const p=pins.concat(extra).find(x=>x.id===hit.properties.id);if(p)tap(p);return}
  $('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
 });
 map.on('mousemove',e=>{map.getCanvas().style.cursor=placing?'crosshair':hitAt(e.point)||moodOn()&&Math.hypot(e.point.x-map.project([sel.lon,sel.lat]).x,e.point.y-map.project([sel.lon,sel.lat]).y)<170?'pointer':''});
-map.on('load',()=>{for(const k of Object.keys(MOODS.STYLE))map.addImage('mood-'+k,MOODS.tile(k,0),{pixelRatio:2});ready=true;updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps()});
+map.on('load',()=>{for(const k of Object.keys(MOODS.STYLE))map.addImage('mood-'+k,MOODS.tile(k,0),{pixelRatio:2});ready=true;const linked=openSharedLink();updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps();
+ if(!linked&&shown().length)overview()});
 renderList();
 // panels sit just under the header, whose height depends on screen width and the logo
 const setTb=()=>document.documentElement.style.setProperty('--tb',$('top').offsetHeight+'px');
