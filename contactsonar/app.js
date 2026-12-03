@@ -17,7 +17,7 @@ const style={version:8,projection:{type:'globe'},
  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
  sky:{'sky-color':'#000','horizon-color':'#031a33','fog-color':'#000','sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.9,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,7,0]},
  sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
-  pins:{type:'geojson',data:FC([])},beams:{type:'geojson',data:FC([])},sonar:{type:'geojson',data:FC([])},mood:{type:'geojson',data:FC([])}},
+  pins:{type:'geojson',data:FC([])},beams:{type:'geojson',data:FC([])},sonar:{type:'geojson',data:FC([])}},
  layers:[
   {id:'land',type:'background',paint:{'background-color':'#020b18'}},
   {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#000'}},
@@ -32,11 +32,11 @@ const style={version:8,projection:{type:'globe'},
   {id:'place',type:'symbol',source:'omt','source-layer':'place',minzoom:3,filter:['in',['get','class'],['literal',['city','town','village','suburb','state']]],layout:{'text-field':name,'text-font':['Noto Sans Regular'],'text-size':['match',['get','class'],'state',11,'city',13,11],'text-transform':['match',['get','class'],'state','uppercase','none'],'text-letter-spacing':['match',['get','class'],'state',.15,0]},paint:{'text-color':['match',['get','class'],'state','#3b86c4','#a8e2ff'],'text-halo-color':'#000','text-halo-width':1.5}},
   // contact layers: drawn by the map itself, so they stay locked to their coordinates while you pan, tilt and rotate.
   // Pin colour ('c') = average annual temperature at the address.
-  {id:'sonar',type:'line',source:'sonar',paint:{'line-color':G,'line-width':2.2,'line-blur':1.2,'line-opacity':['get','o']}},
+  {id:'sonar-disk',type:'fill',source:'sonar',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-pattern':['get','pat'],'fill-opacity':['get','o']}},
+  {id:'sonar',type:'line',source:'sonar',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':G,'line-width':2.2,'line-blur':1.2,'line-opacity':['get','o']}},
   {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':['get','c'],'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
   {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.7,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
   {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.95,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
-  {id:'mood',type:'fill-extrusion',source:'mood',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.92,'fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','b']}},
   {id:'pin-dot',type:'circle',source:'pins',paint:{'circle-color':['get','c'],'circle-radius':['case',['==',['get','s'],1],5.5,4],'circle-blur':.25,'circle-stroke-color':'#fff','circle-stroke-width':['case',['==',['get','s'],1],1.5,.5]}},
   {id:'pin-label',type:'symbol',source:'pins',minzoom:14.5,filter:['!=',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12,'text-anchor':'left','text-offset':[.8,0]},paint:{'text-color':'#cfeeff','text-halo-color':'#000','text-halo-width':1.6}},
   {id:'pin-label-sel',type:'symbol',source:'pins',minzoom:13,filter:['==',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':14,'text-anchor':'left','text-offset':[.9,0],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff','text-halo-color':'#000','text-halo-width':2}},
@@ -182,7 +182,7 @@ const beamH=(p,z)=>Math.min(beamPx(z)*mpp(p.lat,z),1.8e6);
 function updatePins(){
  if(!ready)return;
  map.getSource('pins').setData(FC(shown().map(p=>({type:'Feature',properties:{id:p.id,name:p.name,c:tempColor(tempOf(p)),s:sel&&sel.id===p.id?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))));
- if(sel)map.setPaintProperty('sonar','line-color',tempColor(tempOf(sel)));
+ sonarLook='';
  updateBeams();renderLegend();
 }
 function updateBeams(){
@@ -264,20 +264,37 @@ function frame(t){
  if(ready&&!calm){const ph=(t/2200)%1;
   map.setPaintProperty('pin-ping','circle-radius',4+ph*18);
   map.setPaintProperty('pin-ping','circle-stroke-opacity',(1-ph)*.8)}
- if(ready&&sel){
-  const z=map.getZoom(),m=mpp(sel.lat,z),r0=Math.max(1.6*m,1.1),R=Math.min(260*m,400000),f=[];
-  for(let k=0;k<3;k++){const ph=calm?(k+1)/4:((t/2600)+k/3)%1;
-   f.push({type:'Feature',properties:{o:(1-ph)*.9},geometry:{type:'LineString',coordinates:circle(sel.lon,sel.lat,r0+ph*R)}})}
-  map.getSource('sonar').setData(FC(f));
- }
- if(ready){const on=moodOn();
-  // one update in flight at a time: overlapping GeoJSON updates trip a MapLibre tile-cache bug
-  if((on||moodDrawn)&&!moodBusy){moodBusy=true;moodDrawn=on;Promise.resolve(map.getSource('mood').setData(FC(on?MOODS.features(sel,moods[sel.id],t):[]),true)).catch(()=>{}).finally(()=>{moodBusy=false})}
-  if(!on&&factPop&&factPop.isOpen())factPop.remove()}
+ if(ready&&sel)drawSonar(t);
+ if(ready&&!moodOn()&&factPop&&factPop.isOpen())factPop.remove();
  requestAnimationFrame(frame);
 }
-let moodDrawn=false,moodBusy=false;
-function clearSel(){sel=null;if(ready)map.getSource('sonar').setData(FC([]));updatePins()}
+// Sonar pulse from the selected beam's base. At street-view zoom a contact's mood restyles it: a 1-second loop of
+// expanding (or, for Shy, retreating) disks filled with the mood's animated texture and edged in its colour.
+let sonarBusy=false,sonarLook='';
+function drawSonar(t){
+ const z=map.getZoom(),m=mpp(sel.lat,z),r0=Math.max(1.6*m,1.1),mood=moodOn()?moods[sel.id]:null,st=mood&&MOODS.STYLE[mood],f=[];
+ const look=mood||'plain';
+ if(look!==sonarLook){sonarLook=look;
+  map.setPaintProperty('sonar','line-color',st?st.edge:tempColor(tempOf(sel)));
+  map.setPaintProperty('sonar','line-width',st?st.width:2.2);
+  map.setPaintProperty('sonar','line-dasharray',st&&st.dash?st.dash:undefined)}
+ if(st){
+  const ph=calm?.35:(t%1000)/1000,R=170*m;
+  if(!calm)map.updateImage('mood-'+mood,MOODS.tile(mood,ph));
+  f.push({type:'Feature',properties:{pat:'mood-'+mood,o:.85},geometry:{type:'Polygon',coordinates:[circle(sel.lon,sel.lat,r0+6*m,32)]}});
+  for(let k=0;k<st.waves;k++){let q=(ph+k/st.waves)%1;if(st.dir<0)q=1-q;
+   const rad=r0+6*m+q*R,inner=Math.max(rad-Math.max(rad*st.band,8*m),r0+6*m),o=st.op*(st.dir<0?Math.sin(Math.PI*q):1-q);
+   f.push({type:'Feature',properties:{pat:'mood-'+mood,o},geometry:{type:'Polygon',coordinates:[circle(sel.lon,sel.lat,rad,64),circle(sel.lon,sel.lat,inner,64).reverse()]}});
+   f.push({type:'Feature',properties:{o},geometry:{type:'LineString',coordinates:circle(sel.lon,sel.lat,rad,64)}})}
+ }else{
+  const R=Math.min(260*m,400000);
+  for(let k=0;k<3;k++){const ph=calm?(k+1)/4:((t/2600)+k/3)%1;
+   f.push({type:'Feature',properties:{o:(1-ph)*.9},geometry:{type:'LineString',coordinates:circle(sel.lon,sel.lat,r0+ph*R)}})}
+ }
+ // one update in flight at a time, so frames never pile up in the GeoJSON worker
+ if(!sonarBusy){sonarBusy=true;Promise.resolve(map.getSource('sonar').setData(FC(f),true)).catch(()=>{}).finally(()=>{sonarBusy=false})}
+}
+function clearSel(){sel=null;sonarLook='';if(ready)map.getSource('sonar').setData(FC([]));updatePins()}
 
 function fly(p){
  if(p.lat==null)return;
@@ -387,7 +404,7 @@ function rowOn(p){
  cb.onchange=()=>{cb.checked?hidden.delete(p.id):hidden.add(p.id);sync()};
  nm.onclick=()=>{if(p.lat==null)return;if(hidden.has(p.id)){hidden.delete(p.id);sync()}fly(p)};
  if(off){const b=el('button','sm dis','Disable');b.type='button';b.title='Remove '+p.name+' from the map and this list';b.onclick=()=>{disabled.add(p.id);if(openMood===p.id)openMood=null;sync()};row.appendChild(b)}
- else{const m=MOODS.list[moods[p.id]],b=el('button','mb'+(m?' set':''));b.type='button';b.innerHTML=m?m.icon:MOODS.ADD;if(m)b.style.color=m.color;
+ else{const m=MOODS.list[moods[p.id]],b=el('button','mb'+(m?' set':''));b.type='button';b.innerHTML=m?m.icon:MOODS.ADD;b.appendChild(el('span',null,m?m.label:'Mood'));if(m)b.style.color=m.color;
   b.setAttribute('aria-label',(m?'Mood: '+m.label:'Set a mood')+' for '+p.name);b.setAttribute('aria-expanded',openMood===p.id);
   b.onclick=()=>{openMood=openMood===p.id?null:p.id;renderList()};row.appendChild(b)}
  box.appendChild(row);
@@ -445,13 +462,13 @@ const hitAt=pt=>map.queryRenderedFeatures([[pt.x-4,pt.y-4],[pt.x+4,pt.y+4]],{lay
 map.on('click',e=>{
  if(placing){setManual(placing,+e.lngLat.lat.toFixed(6),+e.lngLat.lng.toFixed(6));return}
  if(moodOn()){const g=map.project([sel.lon,sel.lat]);
-  if(Math.hypot(e.point.x-g.x,e.point.y-g.y)<170||map.queryRenderedFeatures(e.point,{layers:['mood']}).length){showFact(sel);return}}
+  if(Math.hypot(e.point.x-g.x,e.point.y-g.y)<170||map.queryRenderedFeatures(e.point,{layers:['sonar-disk']}).length){showFact(sel);return}}
  const hit=hitAt(e.point);
  if(hit){const p=pins.find(x=>x.id===hit.properties.id);if(p)tap(p);return}
  $('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
 });
 map.on('mousemove',e=>{map.getCanvas().style.cursor=placing?'crosshair':hitAt(e.point)||moodOn()&&Math.hypot(e.point.x-map.project([sel.lon,sel.lat]).x,e.point.y-map.project([sel.lon,sel.lat]).y)<170?'pointer':''});
-map.on('load',()=>{ready=true;updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps()});
+map.on('load',()=>{for(const k of Object.keys(MOODS.STYLE))map.addImage('mood-'+k,MOODS.tile(k,0),{pixelRatio:2});ready=true;updatePins();renderList();requestAnimationFrame(frame);locateAll();loadTemps()});
 renderList();
 // panels sit just under the header, whose height depends on screen width and the logo
 const setTb=()=>document.documentElement.style.setProperty('--tb',$('top').offsetHeight+'px');
