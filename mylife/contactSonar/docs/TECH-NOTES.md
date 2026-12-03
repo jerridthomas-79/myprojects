@@ -26,6 +26,14 @@ DOM overlays (`#plates` holds `.tag` elements) are positioned every `render` wit
 `map.transform.locationToScreenPoint(ll, {getElevationForLngLatZoom: () => beamHeight + groundAt(ll)})` and `isLocationOccluded`.
 Overlapping tags let the nearer contact win. A mood icon (`em`) sits left of the name for every contact except the selected one.
 
+## Street-view beacons
+
+From `BEACON_Z = 13.6` (full at ~14.5) each visible pin gets two DOM overlays in `#plates`: `.bcn` (a column rotated
+from the ground point to the beam tip, about 14 m wide, with 6 diamonds animated up it) and `.cap` (a shield SVG with
+the mood icon, or `CONTACT_ICON`, in `.ci`). The color comes from `beaconColor(p)`: the mood color, else the temperature
+color. The extruded beams fade to ~0.15 opacity over 13.6–14.6. `beamH` is capped at `0.5 · cameraToCenterDistance ·
+cos(pitch)` px above z11, so a tilted street view keeps the tip (and cap) on screen; it updates on zoom and pitch.
+
 ## Data and storage
 
 - Geocoding: Nominatim at 1 request per second. Only `place_rank >= 26` counts as exact; the loose guess for Place on map accepts any rank.

@@ -40,8 +40,8 @@ const style={version:8,projection:{type:'globe'},
   {id:'sweep-glow',type:'line',source:'sonar',filter:['==',['get','k'],'beam'],layout:{'line-cap':'round'},paint:{'line-color':G,'line-width':9,'line-blur':7,'line-opacity':.45}},
   {id:'sonar',type:'line',source:'sonar',filter:['all',['==',['geometry-type'],'LineString'],['!',['has','k']]],paint:{'line-color':G,'line-width':2.2,'line-blur':1.2,'line-opacity':['get','o']}},
   {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':['get','c'],'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
-  {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.7,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
-  {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.95,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
+  {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.6,.7,14.6,.12],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
+  {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.6,.95,14.6,.15],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
   {id:'pin-dot',type:'circle',source:'pins',paint:{'circle-color':['get','c'],'circle-radius':['case',['==',['get','s'],1],5.5,4],'circle-blur':.25,'circle-stroke-color':'#fff','circle-stroke-width':['case',['==',['get','s'],1],1.5,.5]}},
   {id:'pin-label',type:'symbol',source:'pins',minzoom:14.5,filter:['!=',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12,'text-anchor':'left','text-offset':[.8,0]},paint:{'text-color':'#cfeeff','text-halo-color':'#000','text-halo-width':1.6}},
   {id:'pin-label-sel',type:'symbol',source:'pins',minzoom:13,filter:['==',['get','s'],1],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':14,'text-anchor':'left','text-offset':[.9,0],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff','text-halo-color':'#000','text-halo-width':2}},
@@ -187,8 +187,12 @@ function circle(lon,lat,m,n=72){const dy=m/111320,dx=m/(111320*Math.cos(lat*Math
  for(let i=0;i<=n;i++){const a=2*Math.PI*i/n;c.push([lon+dx*Math.cos(a),lat+dy*Math.sin(a)])}return c}
 const mpp=(lat,z)=>78271.517*Math.cos(lat*Math.PI/180)/2**z; // metres per screen pixel
 // Beam height in screen pixels: short when zoomed out (so the tips and name tags are visible), towering when zoomed in.
-function beamPx(z){const H=Math.max(innerHeight,500);return H*(z<=8?.3:z<=12?.3+(z-8)/4*.15:z<=14.5?.45+(z-12)/2.5*.95:1.4)}
-const beamH=(p,z)=>Math.min(beamPx(z)*mpp(p.lat,z),1.8e6);
+// Beam height in screen pixels. Near street view it settles at about half the screen, so the beacon's cap stays in view.
+function beamPx(z){const H=Math.max(innerHeight,500);return H*(z<=8?.3:z<=12?.3+(z-8)/4*.15:z<=14.5?.45+(z-12)/2.5*.1:.55)}
+// Tilted close in, a beam taller than ~half the camera's own height shoots off the top of the screen, so the beacon's cap
+// would vanish. Keep it below that.
+function beamCapPx(){try{const tr=map.transform;return .5*tr.cameraToCenterDistance*Math.cos(map.getPitch()*Math.PI/180)}catch(e){return Infinity}}
+const beamH=(p,z)=>Math.min(Math.min(beamPx(z),z>11?beamCapPx():Infinity)*mpp(p.lat,z),1.8e6);
 function updatePins(){
  if(!ready)return;
  map.getSource('pins').setData(FC(shown().map(p=>({type:'Feature',properties:{id:p.id,name:p.name,c:tempColor(tempOf(p)),s:sel&&sel.id===p.id?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))));
@@ -202,7 +206,7 @@ function updateBeams(){
   const r=s?Math.max(1.6*m,1.1):Math.max(.75*m,.3);
   return{type:'Feature',properties:{s:s?1:0,c:tempColor(tempOf(p)),h:beamH(p,z)},geometry:{type:'Polygon',coordinates:[circle(p.lon,p.lat,r,s?16:8)]}}})));
 }
-let beamQ=0;map.on('zoom',()=>{if(!beamQ)beamQ=requestAnimationFrame(()=>{beamQ=0;updateBeams()})});
+let beamQ=0;map.on('zoom',()=>{if(!beamQ)beamQ=requestAnimationFrame(()=>{beamQ=0;updateBeams()})});map.on('pitch',()=>{if(!beamQ)beamQ=requestAnimationFrame(()=>{beamQ=0;updateBeams()})});
 
 // ---------- 3D terrain, only where the ground really rises and falls ----------
 // Near street view, the map drapes over real elevation (free Terrarium tiles), so the sonar ripples over hills.
@@ -283,12 +287,15 @@ function placePlates(){
   const ll=new maplibregl.LngLat(p.lon,p.lat);if(tr.isLocationOccluded(ll))continue;
   const h=beamH(p,z),g=tr.locationToScreenPoint(ll),gh=groundAt(ll),t=tr.locationToScreenPoint(ll,{getElevationForLngLatZoom:()=>h+gh});
   if(!(t.x>-40&&t.x<Wd+40&&t.y>top+30&&t.y<Ht-10&&isFinite(t.x)))continue; // tip must be on screen
-  items.push({p,t,g});
+  items.push({p,t,g,ll});
  }
  items.sort((a,b)=>(sel&&b.p.id===sel.id)-(sel&&a.p.id===sel.id)||b.g.y-a.g.y); // selected first, then nearest
- const boxes=[],on=new Set();
+ const boxes=[],on=new Set(),bm=Math.max(0,Math.min(1,(z-BEACON_Z)/.9)),bOn=new Set();
+ // street view: each beam becomes a loot-drop style beacon (glowing column + contact cap); the tag rides above the cap
+ if(bm>0)for(const{p,t,g,ll}of items){placeBeacon(p,t,g,ll,bm);bOn.add(p.id)}
+ for(const[k,b]of beacons)if(!bOn.has(k)){b.col.style.visibility=b.cap.style.visibility='hidden'}
  for(const{p,t}of items){
-  const el=plateEl(p),w=el._w,hh=el._h,x=t.x-w/2,y=t.y-hh-2;
+  const el=plateEl(p),w=el._w,hh=el._h,x=t.x-w/2,y=t.y-hh-2-CAP_H*bm;
   if(boxes.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+hh>b[1]))continue; // overlapping tag: let the nearer one win
   boxes.push([x-4,y-4,x+w+4,y+hh+4]);on.add(p.id);
   el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.visibility='visible';
@@ -296,7 +303,39 @@ function placePlates(){
  for(const[k,el]of plates)if(!on.has(k))el.style.visibility='hidden';
 }
 map.on('render',placePlates);
-function dropPlates(){for(const el of plates.values())el.remove();plates.clear()}
+
+// ---------- street-view beacons ----------
+// From afar a pin is a slim line. Close in, it turns into a wide glowing column with diamonds drifting up it, capped by a
+// shield-shaped badge with a contact icon. Its color is the contact's mood color, or its temperature color without a mood.
+const BEACON_Z=13.6,CAP_H=66,beacons=new Map();let capN=0;
+const CAP_SVG=`<svg viewBox="0 0 56 66" width="56" height="66" aria-hidden="true"><defs><linearGradient id="capg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient></defs>
+<path d="M18 2h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+<path d="M4 7h48v37L28 62 4 44z" fill="url(#capg)" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M8.5 11h39v30.6L28 56.4 8.5 41.6z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+<path d="M14 17v-3h3M42 17v-3h-3M14 37v3h3M42 37v3h-3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/></svg><span class="ci"></span>`;
+const CONTACT_ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><circle cx="12" cy="9.6" r="2.9"/><path d="M6.9 17.4c1-3.1 2.9-4.6 5.1-4.6s4.1 1.5 5.1 4.6"/></svg>';
+const beaconColor=p=>{const m=MOODS.list[moodOf(p)];return m?m.color:tempColor(tempOf(p))};
+function beaconEls(p){
+ let b=beacons.get(p.id);
+ if(!b){const col=document.createElement('div');col.className='bcn';
+  for(let i=0;i<6;i++){const d=document.createElement('i');d.style.left=[4,96,28,72,0,100][i]+'%';d.style.animationDelay=(-i*0.55)+'s';col.appendChild(d)}
+  const cap=document.createElement('div');cap.className='cap';cap.innerHTML=CAP_SVG.replaceAll('capg','capg'+(++capN));cap.tabIndex=-1;
+  cap.addEventListener('click',e=>{e.stopPropagation();tap(p)});
+  $('plates').prepend(col);$('plates').appendChild(cap);b={col,cap,c:'',m:null};beacons.set(p.id,b)}
+ return b}
+function placeBeacon(p,t,g,ll,bm){
+ const b=beaconEls(p),c=beaconColor(p);
+ if(b.c!==c){b.c=c;b.col.style.setProperty('--bc',c);b.cap.style.color=c;b.cap.style.setProperty('--bc',c)}
+ const mk=moodOf(p)||'';if(b.m!==mk){b.m=mk;const m=MOODS.list[mk];b.cap.querySelector('.ci').innerHTML=m?m.icon:CONTACT_ICON;b.cap.title=p.name+(m?' · '+m.label:'')}
+ // column width ~14 m on the ground, so it tapers with distance like a real object
+ const tr=map.transform,e=tr.locationToScreenPoint(new maplibregl.LngLat(ll.lng+10/(111320*Math.cos(ll.lat*Math.PI/180)),ll.lat)),ppm=Math.hypot(e.x-g.x,e.y-g.y)/10;
+ const w=Math.max(34,Math.min(84,ppm*16)),dx=t.x-g.x,dy=t.y-g.y,len=Math.hypot(dx,dy),ang=Math.atan2(dx,-dy)*180/Math.PI;
+ Object.assign(b.col.style,{width:w.toFixed(1)+'px',height:len.toFixed(1)+'px',opacity:bm.toFixed(2),visibility:'visible',
+  transform:`translate(${(g.x-w/2).toFixed(1)}px,${(g.y-len).toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`});
+ const s=.55+.45*bm;
+ Object.assign(b.cap.style,{opacity:bm.toFixed(2),visibility:'visible',transform:`translate(${(t.x-28).toFixed(1)}px,${(t.y-CAP_H*s).toFixed(1)}px) scale(${s.toFixed(3)})`});
+}
+function dropPlates(){for(const el of plates.values())el.remove();plates.clear();for(const b of beacons.values()){b.col.remove();b.cap.remove()}beacons.clear()}
 
 // ---------- taps: single = zoom toward the tag, double = street view ----------
 let tapS={};
