@@ -547,7 +547,7 @@ const withoutLinks=t=>String(t||'').replace(/(?:https?:\/\/|www\.)\S+/gi,' ').sp
 const looksLikeAddress=t=>/\d/.test(t)&&/[a-z]{3}/i.test(t)&&t.split(/\s+/).length>=2&&t.length<=220;
 async function placeFromText(p,text,err){
  text=String(text||'');
- const say=t=>{err.textContent=t};
+ const say=t=>{err.textContent=t;try{err.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}catch(e){}};
  // 1. coordinates anywhere in the text or link
  const ll=parseLocation(text);
  if(ll){setManual(p,ll.lat,ll.lon);return}
@@ -561,7 +561,8 @@ async function placeFromText(p,text,err){
   // share messages often start with a place name: retry without the first line
   const parts=rest.split(', ');if(!r&&parts.length>=2)r=await geocodeText(parts.slice(1).join(', '));
   if(r){setManual(p,r.lat,r.lon);return}}
- if(SHORT_LINK.test(text)&&!rest){say("That's a short share link, and it doesn't contain the location. In Google Maps, open the place and copy its address, or long-press the exact spot to drop a pin and copy the coordinates it shows (like 40.7128, -74.0060). Then paste that here.");return}
+ if(SHORT_LINK.test(text)&&!rest){ // the location hides behind a redirect a web page can't follow: go straight to tapping the spot
+  delete drafts[p.id];toast("Short links don't include the location. Tap the house on the map instead.",4200);startPlacing(p);return}
  say(fromLink||a||looksLikeAddress(rest)?"Couldn't find that address on the map. Try coordinates (long-press the spot in Google Maps and copy the numbers it shows), or Place on map.":'Nothing usable found. Paste coordinates (40.7128, -74.0060), a full map link, or a street address with city and state.');
 }
 
@@ -719,7 +720,7 @@ $('menuBtn').onclick=e=>{e.stopPropagation();$('menu').hidden?openMenu():closeMe
 $('mShare').onclick=shareView;$('mOne').onclick=exportOne;$('mAll').onclick=exportAll;
 document.addEventListener('click',e=>{if(!$('menu').hidden&&!$('menu').contains(e.target)&&e.target!==$('menuBtn'))closeMenu()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
+let toastT=0;function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,ms)}
 
 // ---------- wiring ----------
 $('file').onchange=async e=>{
