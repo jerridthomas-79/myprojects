@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Find Your Flavor · East River Farms</title>
+  <meta name="description" content="Find Your Flavor: a guided walk through East River Farms Medical Dispensary in Sioux Falls, SD.">
+  <meta name="theme-color" content="#0E1512">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Age gate: visible before anything else; the app stays hidden until "Yes". -->
+  <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-q">
+    <div class="gate-card">
+      <div class="wordmark" data-brand></div>
+      <div id="gate-ask">
+        <h1 id="gate-q">Are you 21 or older?</h1>
+        <div class="gate-btns">
+          <button type="button" class="btn btn-gold btn-lg" id="gate-yes">Yes, I'm 21 or older</button>
+          <button type="button" class="btn btn-ghost btn-lg" id="gate-no">No, I'm not</button>
+        </div>
+      </div>
+      <p id="gate-denied" class="gate-denied" hidden></p>
+      <p class="fine" id="gate-fine"></p>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden aria-hidden="true">
+    <header class="topbar">
+      <div class="wordmark small" data-brand></div>
+      <nav class="top-actions" aria-label="Main">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-zones" aria-expanded="false" aria-controls="zones-menu" hidden>Zones</button>
+        <button type="button" class="btn btn-gold btn-sm" id="btn-find">Find Your Flavor</button>
+      </nav>
+      <div id="zones-menu" class="zones-menu" hidden></div>
+    </header>
+
+    <main class="stage">
+      <!-- Landing / storefront -->
+      <section id="landing" class="screen landing" aria-labelledby="hero-title" hidden>
+        <div class="hero">
+          <h1 id="hero-title"></h1>
+          <p id="hero-body"></p>
+        </div>
+        <div id="front" class="front"></div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-gold btn-lg" id="btn-enter"></button>
+          <button type="button" class="linkish" id="btn-browse"></button>
+        </div>
+      </section>
+
+      <!-- Store -->
+      <section id="store" class="screen store" aria-label="Store" hidden>
+        <div id="store-host" class="store-host"></div>
+        <p class="store-hint" aria-hidden="true">Drag to look around · pinch or scroll to zoom · tap a glowing zone</p>
+        <div class="cam" role="group" aria-label="Map view">
+          <button type="button" class="btn btn-icon" data-cam="in" aria-label="Zoom in">+</button>
+          <button type="button" class="btn btn-icon" data-cam="out" aria-label="Zoom out">−</button>
+          <button type="button" class="btn btn-icon" data-cam="fit" aria-label="Show whole store">⤢</button>
+        </div>
+        <aside id="panel" class="panel" role="region" aria-labelledby="panel-title" hidden>
+          <div class="panel-grip" aria-hidden="true"></div>
+          <button type="button" class="panel-close btn btn-icon" aria-label="Close panel">✕</button>
+          <div id="panel-body" class="panel-body"></div>
+        </aside>
+      </section>
+
+      <!-- Journey -->
+      <section id="journey" class="screen journey" aria-label="Find Your Flavor questions" hidden></section>
+
+      <p id="load-error" class="load-error" role="alert" hidden></p>
+    </main>
+
+    <footer class="legal">
+      <p id="legal-text"></p>
+    </footer>
+  </div>
+
+  <!-- "Show this to our staff": high-contrast full-screen list -->
+  <div id="staff-list" class="staff-list" role="dialog" aria-modal="true" aria-labelledby="staff-title" hidden></div>
+
+  <script src="js/journey.config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/journey.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

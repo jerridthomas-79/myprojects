@@ -1,0 +1,253 @@
+/*
+ * Find Your Flavor: everything you are likely to edit lives in this file.
+ *
+ *  - age gate wording and minimum age
+ *  - landing copy, footer, zone panel copy, Lab Board cards
+ *  - Flavor Wall shelves (which terpenes go where)
+ *  - the journey: questions, answers, and the scoring weights behind each answer
+ *
+ * The logic in journey.js reads this file and never hard-codes copy or weights.
+ * DRAFT: every question, answer and weight here is a first pass for the owner to review.
+ *
+ * How answer weights work (all optional on any answer):
+ *   terpenes:   { Myrcene: 3 }    points × (product's level ÷ highest level on the menu)
+ *   dominant:   { Limonene: 1.5 } points if that is the product's top terpene
+ *   totalTerps: 1.5               points × (product's total terpenes ÷ menu max)
+ *   types:      { Indica: 2 }     points if the product's type matches (negative = push down)
+ *   thc:        { min, max, weight, soften }  full points inside the range, fading to 0
+ *                                 over `soften` percentage points outside it
+ *   price:      { min, max, weight, soften }  same idea, on the 3.5g price (sale price if on sale);
+ *                                 outside the range it subtracts, down to −weight
+ *   name:       { pattern: "regex", weight, label }  points if the product name matches
+ *   group:      "relax" | "energize"   used for the "flip side" pick
+ *   summary:    words used in the results summary sentence
+ */
+window.FYF_CONFIG = {
+  /* ---------- Age gate ---------- */
+  ageGate: {
+    // Owner to confirm: SD medical patients can be 18+ with a card. Change minAge + wording here.
+    minAge: 21,
+    question: "Are you 21 or older?",
+    yes: "Yes, I'm 21 or older",
+    no: "No, I'm not",
+    denied: "Sorry, you must be 21 or older to view this site.",
+    finePrint:
+      "East River Farms is a licensed medical cannabis dispensary in South Dakota. A valid medical cannabis card is required to purchase.",
+  },
+
+  /* ---------- Brand ---------- */
+  brand: {
+    name: "East River Farms",
+    tagline: "Medical Dispensary",
+    // TODO(logo): when the client's logo arrives, save it as assets/logo.svg (or .png) and set the path here.
+    // Leave null to show the plain text wordmark. Do not redraw or approximate their logo.
+    logo: null,
+    address: "3613 W Avera Dr · Suite 3",
+    city: "Sioux Falls, SD",
+    orderUrl: "https://www.eastriverfarms.com/order-now",
+  },
+
+  /* ---------- Landing ---------- */
+  landing: {
+    title: "Find Your Flavor.",
+    body:
+      "Not sure what to get for what ails you? Tell us how you want to feel, and we'll walk you to options worth asking about.",
+    enter: "Step Inside",
+    browse: "Just browse the shelves",
+  },
+
+  footer:
+    "For use by registered South Dakota medical cannabis patients only. This tool offers general suggestions, not medical advice. Effects vary from person to person. Talk with our staff or your healthcare provider. Keep out of reach of children.",
+
+  // {date} is filled in from "pulled" in data/flower.json
+  priceNote: "Menu prices as of {date}, may have changed.",
+
+  /* ---------- Flavor Wall shelves ----------
+   * A product sits on a shelf if its top (dominant) terpene is in `dominant`,
+   * or if it has at least `richAt` of a terpene. A product can sit on two shelves.
+   * "*other" catches any top terpene not claimed by another shelf.
+   */
+  shelves: [
+    { id: "mellow", name: "Mellow", terpene: "Myrcene", aroma: "earthy, musky, herbal", icon: "leaf",
+      dominant: ["Myrcene"] },
+    { id: "bright", name: "Bright", terpene: "Limonene", aroma: "citrus, zesty", icon: "citrus",
+      dominant: ["Limonene"] },
+    { id: "calm", name: "Calm", terpene: "Linalool", aroma: "floral, lavender", icon: "lavender",
+      dominant: ["Linalool"], richAt: { Linalool: 0.25 } },
+    { id: "clear", name: "Clear", terpene: "Pinene", aroma: "pine, fresh", icon: "pine",
+      dominant: ["Pinene"], richAt: { Pinene: 0.5 } },
+    { id: "spark", name: "Spark", terpene: "Terpinolene & others", aroma: "fruity, piney-floral, hoppy", icon: "spark",
+      dominant: ["Terpinolene", "Humulene", "*other"], richAt: { Terpinolene: 0.01 } },
+  ],
+
+  /* ---------- Store zones (panel copy) ---------- */
+  zones: {
+    counter: {
+      title: "Consult Counter",
+      body: "Tell us how you want to feel. We'll ask a few quick questions and walk you to options worth asking about.",
+      cta: "Find your flavor",
+    },
+    value: {
+      title: "Value Shelf",
+      body: "Ounce deals: everything here is $100 or less for 28g.",
+    },
+    shake: {
+      title: "Shake Bin",
+      body: "Shake is the smaller pieces that fall off buds. Same plant, lower price, great for rolling.",
+    },
+    sale: {
+      title: "On Sale Rack",
+      body: "Today's specials, with the sale price shown.",
+    },
+    lab: {
+      title: "Lab Board",
+      body: "What are terpenes? They're the natural compounds that give each strain its smell and taste. Every number on our cards comes from lab testing.",
+    },
+    order: {
+      title: "Order Window",
+      body: "Ready? Place your order online and pick it up at the counter. Bring your medical card and ID.",
+      cta: "Order online",
+    },
+  },
+
+  /* ---------- Lab Board cards ---------- */
+  terpeneInfo: {
+    Myrcene: { aroma: "Earthy, musky, herbal", alsoIn: "mango, hops, lemongrass",
+      note: "The most common terpene in cannabis. People often choose myrcene-rich flower for evenings and winding down." },
+    Limonene: { aroma: "Citrus peel, zesty", alsoIn: "lemon and orange rind",
+      note: "People often reach for limonene-forward flower in the daytime or when they want something bright." },
+    Linalool: { aroma: "Floral, lavender", alsoIn: "lavender, coriander",
+      note: "Often chosen by people looking to relax. It usually shows up as a supporting note rather than the lead." },
+    Pinene: { aroma: "Pine needles, fresh", alsoIn: "rosemary, basil, pine",
+      note: "Some people describe pinene-forward flower as clear-headed. On our menu this is alpha and beta pinene combined." },
+    Terpinolene: { aroma: "Fruity, piney-floral, a little herbal", alsoIn: "lilac, apples, tea tree",
+      note: "Less common. It often turns up in haze-style sativas." },
+    Humulene: { aroma: "Woody, hoppy, earthy", alsoIn: "hops, sage, clove",
+      note: "A dry, woody note that rounds out many strains." },
+  },
+  whyTerpenes: {
+    title: "Why we show terpenes, not just indica / sativa",
+    body:
+      "Indica, sativa and hybrid describe how a plant grows more than how it will feel. Two indicas can smell and feel very different. Lab-tested terpenes give you more to go on. Effects still vary from person to person, so start low, go slow, and ask our staff.",
+  },
+
+  /* ---------- Journey ---------- */
+  journey: {
+    staffName: "Our staff",
+    intro: "Hi! Let's find your flavor. A few quick questions, no wrong answers.",
+    resultsTitle: "Your Flavor",
+    // {feel} and {time} come from the answers' `summary` fields
+    summary: "You're looking for something {feel} for {time}.",
+    summaryFallbackFeel: "that fits you",
+    summaryFallbackTime: "any time of day",
+    topCount: 5,
+    flipTitle: "Some people like you prefer…",
+    flipNote:
+      "Some people say strains can feel the opposite of what's expected for them. This pick comes from the other side of the menu. It's what some people report, not medical advice. Ask our staff.",
+    noTerpTag: "terpene data not listed",
+
+    questions: [
+      {
+        id: "goal",
+        prompt: "What are you hoping for today?",
+        sub: "Pick up to 2.",
+        multi: true,
+        max: 2,
+        answers: [
+          { id: "pain", label: "Easing aches & pain", group: "relax", summary: "soothing",
+            terpenes: { Myrcene: 3, Linalool: 2 }, totalTerps: 1.5, types: { Indica: 1.5, Hybrid: 1 } },
+          { id: "sleep", label: "Winding down / sleep", group: "relax", summary: "to help you wind down",
+            terpenes: { Myrcene: 3, Linalool: 2.5 }, totalTerps: 1, types: { Indica: 2, Hybrid: 0.5 } },
+          { id: "stress", label: "Taking the edge off stress", group: "relax", summary: "calming",
+            terpenes: { Linalool: 3, Myrcene: 1.5, Limonene: 1 }, totalTerps: 1, types: { Indica: 1, Hybrid: 1.2 } },
+          { id: "focus", label: "Focus & getting things done", group: "energize", summary: "clear & focused",
+            terpenes: { Pinene: 3, Limonene: 2, Terpinolene: 2 }, types: { Sativa: 2, Hybrid: 1 } },
+          { id: "uplift", label: "Feeling uplifted / social", group: "energize", summary: "bright & uplifting",
+            terpenes: { Limonene: 3, Terpinolene: 2, Pinene: 1 }, types: { Sativa: 2, Hybrid: 1.2 } },
+          { id: "appetite", label: "Appetite", summary: "to help with appetite",
+            terpenes: { Myrcene: 2, Limonene: 2 }, types: { Hybrid: 1, Indica: 0.5 } },
+        ],
+      },
+      {
+        id: "time",
+        prompt: "When do you usually use it?",
+        answers: [
+          { id: "day", label: "Daytime", summary: "the daytime", types: { Sativa: 1.5, Hybrid: 1, Indica: -0.5 } },
+          { id: "evening", label: "Evening", summary: "evenings", types: { Indica: 1, Hybrid: 1 } },
+          { id: "bed", label: "Bedtime", summary: "bedtime", types: { Indica: 2.5, Hybrid: 0.5, Sativa: -1 } },
+          { id: "varies", label: "Varies", summary: "any time of day" },
+        ],
+      },
+      {
+        id: "experience",
+        prompt: "How experienced are you?",
+        answers: [
+          { id: "new", label: "New / it's been a while",
+            thc: { max: 22, weight: 2.5, soften: 6, label: "Gentler THC" },
+            note: "Start low, go slow. Try a small amount, wait, and ask our staff anything." },
+          { id: "comfortable", label: "Comfortable",
+            thc: { min: 18, max: 30, weight: 0.5, soften: 5 } },
+          { id: "expert", label: "Very experienced",
+            thc: { min: 27, weight: 2.5, soften: 6, label: "Higher THC" } },
+        ],
+      },
+      {
+        id: "flip",
+        prompt: "Some folks find certain strains hit them differently.",
+        sub:
+          "For example, some people with ADHD say energizing strains help them feel calmer and more focused, or that relaxing strains feel different than expected. Does that sound like you?",
+        answers: [
+          { id: "yes", label: "Yes, effects often flip for me", flip: true },
+          { id: "unsure", label: "Not sure" },
+          { id: "no", label: "No" },
+        ],
+      },
+      {
+        id: "flavor",
+        prompt: "What flavors do you like?",
+        sub: "Pick up to 2.",
+        multi: true,
+        max: 2,
+        answers: [
+          { id: "earthy", label: "Earthy", summary: "mellow & earthy", shelf: "mellow",
+            terpenes: { Myrcene: 2 }, dominant: { Myrcene: 1.5 } },
+          { id: "citrus", label: "Citrus", summary: "bright & citrusy", shelf: "bright",
+            terpenes: { Limonene: 2 }, dominant: { Limonene: 1.5 } },
+          { id: "sweet", label: "Sweet / fruity", summary: "sweet & fruity", shelf: "spark",
+            terpenes: { Limonene: 1, Terpinolene: 1.5 },
+            name: { pattern: "berry|candy|cake|cookie|banana|grape|pie|gelato|sherb|cream|fresa|dulce|guava|tang|apple|sundae|cherry|mimosa|lime|lemon|orange|strawberry|blizzard|toast", weight: 1, label: "Sweet / fruity name" } },
+          { id: "floral", label: "Floral", summary: "soft & floral", shelf: "calm",
+            terpenes: { Linalool: 2.5 }, dominant: { Linalool: 1 } },
+          { id: "pine", label: "Pine / fresh", summary: "fresh & piney", shelf: "clear",
+            terpenes: { Pinene: 2.5 }, dominant: { Pinene: 1.5 } },
+          { id: "gas", label: "Gas / diesel", summary: "loud & gassy",
+            totalTerps: 1.5,
+            name: { pattern: "\\b(OG|Diesel|Fumez|Fumes|Gas|Skunk|Kush|Garlic)\\b", weight: 2, label: "Gassy lineage" } },
+          { id: "surprise", label: "Surprise me", exclusive: true },
+        ],
+      },
+      {
+        id: "budget",
+        prompt: "Budget?",
+        sub: "Based on the 3.5g price.",
+        answers: [
+          { id: "value", label: "Value ($)", price: { max: 20, weight: 5, soften: 8 } },
+          { id: "mid", label: "Mid ($$)", price: { min: 25, max: 35, weight: 5, soften: 8 } },
+          { id: "top", label: "Top shelf ($$$)", price: { min: 40, weight: 5, soften: 8 } },
+          { id: "all", label: "Show me everything" },
+        ],
+      },
+    ],
+
+    // Used for the "flip side" pick: the opposite of the customer's main goal group.
+    flipProfiles: {
+      relax: { terpenes: { Myrcene: 3, Linalool: 2 }, types: { Indica: 2, Hybrid: 1 } },
+      energize: { terpenes: { Limonene: 2.5, Pinene: 2, Terpinolene: 2 }, types: { Sativa: 2, Hybrid: 1 } },
+    },
+    // Answers (by question id) that still count toward the flip pick.
+    flipKeeps: ["experience", "budget"],
+
+    // A terpene counts as "high in X" on the why-line at this level (%) or when it's the top terpene.
+    notableTerpene: 0.5,
+  },
+};
