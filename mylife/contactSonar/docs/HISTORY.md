@@ -39,6 +39,7 @@ public and GitHub Pages switched on.
 | Dec 03 07:40 | — | Hamburger menu ends with a link to the presentation (opens in a new tab) | "Add a link to the presentation at the end of the hamburger menu" |
 | Dec 03 ~08:00 | — | Street-view beacons in the style of a loot drop: a wide glowing column with rising diamonds and a shield cap showing the mood icon, all in the mood color; beams capped so the cap stays in view | "make the pins look more like this… cap should resemble… that mood icon" |
 | Dec 03 ~08:30 | `779627b` | A nebula in the beacon's complementary color swirls around the cap (one layer behind, one in front); pin dots became line-art house icons | "a nebulous swirl around the beacon… a little home icon" → "only swirling around the entire Cap" |
+| Dec 03 ~08:20 | `741c166` | Deck brought up to date: 25 slides, adding the deck itself, the narration Q&A, the Pitch Presentation skill, the Claude.ai plan Q&A (Apple vs Google sign-in), beacons and the cap swirl; the scene draws the beacon, swirl and house pins | "update the presentation to this point with all conversation… and any side bar q&a" |
 
 ## Decisions worth remembering
 

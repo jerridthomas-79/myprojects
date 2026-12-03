@@ -276,6 +276,65 @@ li b{color:#eaf7ff;font-weight:600}
  </ul>
 </section>
 
+<section class="slide" data-k="Deck" data-when="Dec 03 · 07:30 UTC">
+ <div class="when"><i></i>Dec 03 · 07:30–07:31 UTC <b>· The story</b></div>
+ <h2>A deck that <em>rebuilds the app</em> as you read</h2>
+ <blockquote>“I like time lines… the timeline key frames follow along with the reading of the presentation.”<small>The deck request</small></blockquote>
+ <ul>
+  <li>One standalone file: text on the left, a live 3D scene on the right, a turning dial of milestones below.</li>
+  <li>The title marks Contact Sonar as <b>MyLife product 01</b>, the first in a suite.</li>
+ </ul>
+</section>
+
+<section class="slide" data-k="Q&amp;A" data-when="Dec 03 · 07:33 UTC">
+ <div class="when"><i></i>Dec 03 · 07:33–07:36 UTC <b>· Side Q&amp;A</b></div>
+ <h2>“Is the voice <em>auto narrated</em>?”</h2>
+ <p class="lead">Not yet. Play advances at reading speed, but nothing speaks.</p>
+ <ul>
+  <li>The menu gained a <b>link to this presentation</b> as its last item.</li>
+  <li>Narration became a to-do: the browser’s built-in voice, with <b>mute, a volume slider and speed options</b>.</li>
+ </ul>
+</section>
+
+<section class="slide" data-k="Skill" data-when="Dec 03 · 07:37 UTC">
+ <div class="when"><i></i>Dec 03 · 07:37–07:47 UTC <b>· Reuse</b></div>
+ <h2>The deck became <em>a skill</em></h2>
+ <blockquote>“The deck you created was amazing! Can you save the style layout, everything to a template…”<small>The owner</small></blockquote>
+ <ul>
+  <li><b>Pitch Presentation:</b> the template, a globe scene, a style guide and a check script.</li>
+  <li>The packaged file had no Save button on the phone, so it went out as a <b>.zip</b>, which landed safely in iCloud Files.</li>
+ </ul>
+</section>
+
+<section class="slide" data-k="Plans" data-when="Dec 03 · 07:49 UTC">
+ <div class="when"><i></i>Dec 03 · 07:49 UTC <b>· Side Q&amp;A</b></div>
+ <h2>Why Claude.ai kept asking to <em>pick a plan</em></h2>
+ <div class="grid2">
+  <div class="card"><h3>The cause</h3><p>The app account was made with <b>Sign in with Apple</b>. Signing in on the web with Google made a second, empty account.</p></div>
+  <div class="card"><h3>The fix</h3><p>Sign out, choose <b>Continue with Apple</b>, and the plan, chats and projects are all there. Then upload the skill’s .zip.</p></div>
+ </div>
+</section>
+
+<section class="slide" data-k="Beacons" data-when="Dec 03 · 08:06 UTC">
+ <div class="when"><i></i>Dec 03 · 08:01–08:06 UTC <b>· Street view</b></div>
+ <h2>Pins turn into <em>loot-drop beacons</em></h2>
+ <blockquote>“Keep their same slim line look from afar, but once we are in street view, it’s more like this.”<small>With two game screenshots for reference</small></blockquote>
+ <ul>
+  <li>A wide glowing column with diamonds rising, all in the <b>mood color</b>.</li>
+  <li>A shield cap rides the beam’s tip and shows the <b>mood icon</b>: “make it resemble the mood they are in.”</li>
+ </ul>
+</section>
+
+<section class="slide" data-k="Swirl" data-when="Dec 03 · 08:13 UTC">
+ <div class="when"><i></i>Dec 03 · 08:07–08:13 UTC <b>· Finish</b></div>
+ <h2>A nebula in the <em>opposite color</em></h2>
+ <blockquote>“A nebulous swirl around the beacon seamlessly.”<small>Then: “only swirling around the entire Cap”</small></blockquote>
+ <ul>
+  <li>Clouds in the beacon’s <b>complementary hue</b> circle the cap, passing behind and in front. The beam keeps its mood look.</li>
+  <li>Pin dots became small <b>line-art houses</b>, drawn like the mood icons.</li>
+ </ul>
+</section>
+
 <section class="slide" data-k="Stack" data-when="Under the hood">
  <div class="when"><i></i>Under the hood</div>
  <h2>Small stack, <em>no servers</em></h2>
@@ -295,8 +354,9 @@ li b{color:#eaf7ff;font-weight:600}
   <li><b>MyLife:</b> places you’ve lived, countries and states you’ve visited, all exportable.</li>
   <li><b>Legends:</b> temperature today, then ideas like mood, time since you last saw someone, time zone and distance from home.</li>
   <li><b>Demo mode:</b> generic sample contacts for first visits, with a tappable tip: “load contacts to exit demo mode”.</li>
+  <li><b>Narration:</b> this deck reads itself aloud, with mute, volume and speed.</li>
  </ul>
- <p>Scheduled for a reminder tomorrow.</p>
+ <p>All four come back as a reminder on Dec 04, each with “discuss now” or “remind me tomorrow”.</p>
 </section>
 
   </div>
@@ -306,7 +366,7 @@ li b{color:#eaf7ff;font-weight:600}
   <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
   <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
   <div id="track" role="slider" aria-label="Timeline" tabindex="0"><div class="line"></div><div class="fill"></div><div id="read"></div></div>
-  <div id="count">1 / 19</div>
+  <div id="count">1 / 25</div>
  </div>
 </div>
 <script>
@@ -318,6 +378,7 @@ let cur=0,playing=false,readT=0,readDur=1;
 
 // ---------- 3D story keyframes: what the globe shows on each slide ----------
 // pins: how many contacts are visible · beam: beam height · blue: theme (0 green → 1 neon blue) · temp: temperature colors
+// bcn: street-view beacon on the selected pin · swirl: complementary nebula round its cap · home: house-icon pins
 // plate / tag: beam-tip labels · sonar · mood · manual pin · zoom: 0 orbit → 1 street · terr: terrain · sweep · life: MyLife pins
 const K=[
  {pins:0,zoom:-.25,spin:1},
@@ -337,10 +398,16 @@ const K=[
  {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,badge:1,sonar:1,mood:1,micons:1},
  {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,terr:1,zoom:1},
  {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,terr:1,sweep:1,zoom:1},
- {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:-.05,spin:.3},
- {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,life:1,zoom:-.6,spin:1}
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:-.35,spin:.6,life:.4},
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:-.1,share:1},
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:-.55,spin:1},
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:-.25,spin:.5,share:.6},
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:1,bcn:1},
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:1,bcn:1,swirl:1,home:1},
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,zoom:-.05,spin:.3,home:1},
+ {pins:9,beam:1,blue:1,temp:1,tag:1,manual:1,sonar:1,mood:1,micons:1,sweep:1,life:1,home:1,zoom:-.6,spin:1}
 ];
-const KEYS=['pins','beam','blue','temp','plate','tag','sonar','mood','manual','zoom','terr','sweep','life','micons','badge','guess','share','live','spin','focus'];
+const KEYS=['pins','beam','blue','temp','plate','tag','sonar','mood','manual','zoom','terr','sweep','life','micons','badge','guess','share','live','spin','focus','bcn','swirl','home'];
 const A={};for(const k of KEYS)A[k]=0;
 const target=i=>{const o={};for(const k of KEYS)o[k]=K[i][k]||0;return o};
 
@@ -454,9 +521,12 @@ function draw(t){
   const c=o.manual?ORANGE:pinRGB(o.p),al=o.vis,top=v3(o.p[2],o.p[3],1+beamLen*(o.i===SELI?1.25:1)),qt=pr(top);
   if(A.beam>.01&&qt){const gr=g.createLinearGradient(o.q[0],o.q[1],qt[0],qt[1]);gr.addColorStop(0,rgba(c,.95*al*A.beam));gr.addColorStop(1,rgba(c,.15*al*A.beam));
    g.strokeStyle=gr;g.lineWidth=o.i===SELI&&A.zoom>.5?3:1.4;g.beginPath();g.moveTo(o.q[0],o.q[1]);g.lineTo(qt[0],qt[1]);g.stroke()}
-  g.fillStyle=rgba(c,al);g.shadowColor=rgba(c,1);g.shadowBlur=10;g.beginPath();g.arc(o.q[0],o.q[1],o.i===SELI?4:3,0,7);g.fill();g.shadowBlur=0;
+  g.shadowColor=rgba(c,1);g.shadowBlur=10;
+  if(A.home>.5){const k=(o.i===SELI?1.25:1)*(.8+.3*Math.max(0,A.zoom));house(o.q[0],o.q[1]-6*k,k,rgba(c,al))}
+  else{g.fillStyle=rgba(c,al);g.beginPath();g.arc(o.q[0],o.q[1],o.i===SELI?4:3,0,7);g.fill()}g.shadowBlur=0;
   if(!calm&&A.beam<.5){const ph=(t/2200+o.i*.13)%1;g.strokeStyle=rgba(c,(1-ph)*.6*al);g.lineWidth=1;g.beginPath();g.arc(o.q[0],o.q[1],3+ph*14,0,7);g.stroke()}
-  const tip=A.beam>.01&&qt?qt:o.q;labels.push({o,c,x:tip[0],y:tip[1],al})}
+  const tip=A.beam>.01&&qt?qt:o.q;labels.push({o,c,x:tip[0],y:tip[1]-(o.i===SELI?46*A.bcn:0),al});
+  if(o.i===SELI&&A.bcn>.01&&qt)beacon(o.q,qt,t)}
  // labels: licence plates or plain first name + state
  const boxes=[];g.textAlign='center';
  for(const L of labels.slice().reverse()){
@@ -482,6 +552,27 @@ function draw(t){
   g.globalAlpha=A.share;g.strokeStyle=rgba(th,1);g.lineWidth=1.5;rr(px-11,py-19,22,38,5);g.stroke();g.font='600 9px "Chakra Petch",sans-serif';g.fillStyle=rgba(th,1);g.fillText('.vcf',px,py+3);g.globalAlpha=1}}
  drawDial(t);
 }
+// line-art house, the same style as the mood icons
+function house(x,y,k,col){g.save();g.translate(x,y);g.scale(k*.5,k*.5);g.translate(-12,-12);g.strokeStyle=col;g.lineWidth=2.4;g.lineCap=g.lineJoin='round';
+ g.stroke(new Path2D('M3.5 11.4 12 4.2l8.5 7.2M6.2 9.6V19.8h4.3v-5.2h3v5.2h4.3V9.6'));g.restore()}
+// the street-view beacon: wide column, rising diamonds, shield cap with the mood icon, nebula in the opposite hue
+function beacon(q,qt,t){const mc=hex(MOODC[P[SELI][5]]),cc=[255-mc[0],255-mc[1],255-mc[2]].map(v=>Math.min(255,v+40)),a=A.bcn,w=20*a;
+ const dx=qt[0]-q[0],dy=qt[1]-q[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+ const gr=g.createLinearGradient(q[0]+nx*w,q[1]+ny*w,q[0]-nx*w,q[1]-ny*w);
+ gr.addColorStop(0,rgba(mc,0));gr.addColorStop(.3,rgba(mc,.35*a));gr.addColorStop(.5,rgba(mc,.75*a));gr.addColorStop(.7,rgba(mc,.35*a));gr.addColorStop(1,rgba(mc,0));
+ g.fillStyle=gr;g.beginPath();g.moveTo(q[0]+nx*w,q[1]+ny*w);g.lineTo(qt[0]+nx*w,qt[1]+ny*w);g.lineTo(qt[0]-nx*w,qt[1]-ny*w);g.lineTo(q[0]-nx*w,q[1]-ny*w);g.fill();
+ for(let i=0;i<6;i++){const u=calm?(i+.5)/6:((t/3300)+i/6)%1,off=[-.6,.6,-.2,.4,-.45,.15][i]*w,x=q[0]+dx*u+nx*off,y=q[1]+dy*u+ny*off;
+  g.save();g.globalAlpha=a*Math.sin(u*Math.PI);g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle=rgba(mc,1);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;g.fillRect(-3,-3,6,6);g.strokeRect(-3,-3,6,6);g.restore()}
+ const bob=calm?0:Math.sin(t/380)*2,cx=qt[0],cy=qt[1]-24+bob;
+ const blobs=(front)=>{if(A.swirl<.01)return;for(let i=0;i<5;i++){const an=(calm?i:t/(i%2?1500:1000))*(i%2?-1:1)+i*1.26,s=Math.sin(an);if(front!==(s>.35))continue;
+  const x=cx+Math.cos(an)*34,y=cy+s*15,r=24+7*Math.sin(t/900+i),rg=g.createRadialGradient(x,y,0,x,y,r);
+  rg.addColorStop(0,rgba(cc,.8*A.swirl*a));rg.addColorStop(.45,rgba(cc,.35*A.swirl*a));rg.addColorStop(1,rgba(cc,0));g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}};
+ blobs(false);
+ g.save();g.globalAlpha=a;g.translate(cx-22,cy-26);g.scale(44/56,52/66);
+ const sh=new Path2D('M4 7h48v37L28 62 4 44z'),sg=g.createLinearGradient(0,7,0,62);sg.addColorStop(0,rgba(mc,.95));sg.addColorStop(1,rgba(mc,.35));
+ g.shadowColor=rgba(mc,1);g.shadowBlur=14;g.fillStyle=sg;g.fill(sh);g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.6;g.stroke(sh);
+ g.strokeStyle='#fff';g.lineWidth=2.2;g.beginPath();g.arc(28,27,9,0,7);g.stroke();g.beginPath();g.arc(28,27,3,0,7);g.fillStyle='#fff';g.fill();g.restore();
+ blobs(true)}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 
 // ---------- the timeline dial: a tilted ring of milestones that turns with the story ----------
@@ -504,7 +595,7 @@ function drawDial(t){
    g.strokeStyle='#bfeaff';g.lineWidth=2;g.beginPath();g.arc(n.x,n.y,r+5,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,readT/readDur)*(playing?1:0));g.stroke()}
   g.fillStyle=isCur?'#22b8ff':past?'#0f6aa8':'#000';g.strokeStyle=isCur?'#d8f3ff':'#22b8ff';g.lineWidth=1.3;g.shadowColor='#22b8ff';g.shadowBlur=isCur?16:past?6:0;
   g.beginPath();g.arc(n.x,n.y,r,0,7);g.fill();g.stroke();g.shadowBlur=0;
-  if(isCur||(W<700?Math.abs(n.i-cur)===1||n.d>.97:n.d>.55)){g.textAlign='center';g.font=`600 ${Math.round(10+3*n.d)}px "Chakra Petch",sans-serif`;g.fillStyle=isCur?'#eaf7ff':'rgba(160,200,230,.8)';
+  if(isCur||(W<700?Math.abs(n.i-cur)===1||n.d>.97:n.d>.66)){g.textAlign='center';g.font=`600 ${Math.round(10+3*n.d)}px "Chakra Petch",sans-serif`;g.fillStyle=isCur?'#eaf7ff':'rgba(160,200,230,.8)';
    g.fillText(slides[n.i].dataset.k.toUpperCase(),n.x,n.y-r-9)}
   if(isCur){g.font='500 10px "Chakra Petch",sans-serif';g.fillStyle='rgba(127,163,194,.9)';g.fillText(slides[n.i].dataset.when,n.x,n.y+r+16)}
   g.globalAlpha=1;hits.push({i:n.i,x:n.x,y:n.y,r:r+10})}
