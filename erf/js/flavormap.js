@@ -480,6 +480,7 @@
 
   /* ---------- actions ---------- */
   function focusFlower(f, fly) {
+    const stepping = fly === "step";
     focus = f;
     ringSel = null;
     syncChips();
@@ -487,8 +488,18 @@
     tgt.T = f.pos;
     lookFrom(norm(add(norm(f.pos), [0, 0.35, 0])), fly === false ? null : 0.95);
     idle = 0;
-    if (fly !== false) closeCard();
+    if (fly !== false && !stepping) closeCard();
     announce(`${f.p.name}, on the ${f.ring.name} orbit.`);
+  }
+  // surf the orbit: step to the next/previous flower on the same ring, keeping the card open
+  function step(dir) {
+    if (!focus) return;
+    const sib = focus.ring.members;
+    const i = sib.indexOf(focus);
+    const f = sib[(i + dir + sib.length) % sib.length];
+    const keep = cardMode === "flower" && !ui.card.hidden;
+    focusFlower(f, keep ? "step" : true);
+    if (keep) openFlowerCard(f, dir);
   }
   function selectRing(r) {
     focus = null;
@@ -543,7 +554,23 @@
     return s;
   }
 
-  function openFlowerCard(f) {
+  const coarse = () => window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  function surfDots(n, idx) {
+    // up to 15 dots; longer rings show a window that slides with you
+    const max = 15;
+    let a = 0, b = n;
+    if (n > max) {
+      a = clamp(idx - (max >> 1), 0, n - max);
+      b = a + max;
+    }
+    let h = "";
+    for (let k = a; k < b; k++) {
+      const edge = n > max && ((k === a && a > 0) || (k === b - 1 && b < n));
+      h += `<i class="${k === idx ? "on" : edge ? "edge" : ""}"></i>`;
+    }
+    return h;
+  }
+  function openFlowerCard(f, dir) {
     cardMode = "flower";
     const p = f.p;
     const sib = f.ring.members;
@@ -553,7 +580,17 @@
       .filter(Boolean)
       .map((r, n) => `<button type="button" class="beam-chip${n ? " weak" : ""}" data-effect="${esc(r.id)}">${n ? "also fits " : ""}${esc(r.name)}</button>`)
       .join("");
+    const hint = coarse() ? "Swipe to surf the orbit" : "Swipe or use ← → to surf";
     ui.card.innerHTML = `
+      <div class="mc-surf">
+        <button type="button" class="surf-btn" data-m="prev" aria-label="Previous flower on ${esc(f.ring.name)}">‹</button>
+        <div class="surf-mid">
+          <span class="surf-dots" aria-hidden="true">${surfDots(sib.length, idx)}</span>
+          <span class="surf-hint"><span class="sr-only">${idx + 1} of ${sib.length} on ${esc(f.ring.name)}. </span><span aria-hidden="true">${idx + 1}/${sib.length} · ${esc(hint)}</span></span>
+        </div>
+        <button type="button" class="surf-btn" data-m="next" aria-label="Next flower on ${esc(f.ring.name)}">›</button>
+      </div>
+      <div class="mc-body${dir ? (dir > 0 ? " in-next" : " in-prev") : ""}">
       <div class="mc-head">
         <p class="eyebrow">${picks.has(p.id) ? "★ One of your picks · " : ""}Orbits in</p>
         <div class="beams">${chips}</div>
@@ -561,16 +598,23 @@
       ${FYF.cardHtml(p)}
       <div class="notes"><h3>${esc(M.notesLabel)}</h3><p>${esc(flavorNotes(p))}</p><p class="muted small">${esc(M.notesFine)}</p></div>
       <div class="mc-actions">
-        <button type="button" class="btn btn-ghost btn-sm" data-m="prev" aria-label="Previous flower on ${esc(f.ring.name)}">‹</button>
-        <span class="muted small">${idx + 1} of ${sib.length} on ${esc(f.ring.name)}</span>
-        <button type="button" class="btn btn-ghost btn-sm" data-m="next" aria-label="Next flower on ${esc(f.ring.name)}">›</button>
-      </div>
-      <div class="mc-actions">
         ${zones.length ? `<button type="button" class="btn btn-gold btn-sm" data-m="store" data-zone="${esc(zones[0])}">Find it in the store</button>` : ""}
         <button type="button" class="btn btn-ghost btn-sm" data-m="reset">Zoom out</button>
       </div>
-      <p class="price-note">${esc(FYF.priceNote())}</p>`;
+      <p class="price-note">${esc(FYF.priceNote())}</p>
+      </div>`;
+    if (dir) {
+      ui.card.scrollTop = 0;
+      announce(`${p.name}, ${idx + 1} of ${sib.length} on ${f.ring.name}.`);
+      return;
+    }
     showCard();
+    // first time a flower card opens: a little nudge so people see it can be swiped
+    if (!nudged && !reduce()) {
+      nudged = true;
+      const b = ui.card.querySelector(".mc-body");
+      setTimeout(() => b && b.classList.add("nudge"), 700);
+    }
   }
 
   function openRingCard(r) {
@@ -620,7 +664,9 @@
   }
 
   /* ---------- input ---------- */
-  let dragging = false, down = null, moved = false, lastPinch = 0;
+  let dragging = false, down = null, moved = false, lastPinch = 0, nudged = false;
+  const SWIPE = 48;
+  const isSwipe = (dx, dy) => Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.4;
   const ptrs = new Map();
 
   function bindInput() {
@@ -658,6 +704,10 @@
         const dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
         if (lastPinch) zoom(lastPinch / dist, (a[0] + b[0]) / 2 - rect.left, (a[1] + b[1]) / 2 - rect.top);
         lastPinch = dist;
+      } else if (focus && cardMode === "flower") {
+        // focused: horizontal moves are a swipe (handled on release); vertical still tilts
+        tgt.pitch = clamp(tgt.pitch + (e.clientY - prev[1]) * 0.005, -1.3, 1.3);
+        cam.pitch = tgt.pitch;
       } else {
         tgt.yaw -= (e.clientX - prev[0]) * 0.006;
         tgt.pitch = clamp(tgt.pitch + (e.clientY - prev[1]) * 0.005, -1.3, 1.3);
@@ -667,7 +717,12 @@
     });
     const up = (e) => {
       const was = ptrs.has(e.pointerId);
+      const single = ptrs.size === 1 && !lastPinch;
       ptrs.delete(e.pointerId);
+      if (was && moved && single && e.type === "pointerup" && focus && cardMode === "flower" && down) {
+        const dx = e.clientX - down[0], dy = e.clientY - down[1];
+        if (isSwipe(dx, dy)) step(dx < 0 ? 1 : -1);
+      }
       if (ptrs.size < 2) lastPinch = 0;
       if (!ptrs.size) dragging = false;
       if (was && !moved && e.type === "pointerup") {
@@ -691,7 +746,8 @@
     );
     canvas.addEventListener("keydown", (e) => {
       const k = e.key;
-      if (k === "ArrowLeft") tgt.yaw += 0.2;
+      if (focus && cardMode === "flower" && (k === "ArrowLeft" || k === "ArrowRight")) step(k === "ArrowRight" ? 1 : -1);
+      else if (k === "ArrowLeft") tgt.yaw += 0.2;
       else if (k === "ArrowRight") tgt.yaw -= 0.2;
       else if (k === "ArrowUp") tgt.pitch = clamp(tgt.pitch + 0.15, -1.3, 1.3);
       else if (k === "ArrowDown") tgt.pitch = clamp(tgt.pitch - 0.15, -1.3, 1.3);
@@ -701,6 +757,36 @@
       idle = 0;
       e.preventDefault();
     });
+
+    // swipe on the card itself (it's a bottom sheet on phones, so that's where thumbs are)
+    let cs = null;
+    ui.card.addEventListener("pointerdown", (e) => {
+      if (cardMode !== "flower" || e.pointerType === "mouse" || e.target.closest("button,a")) return (cs = null);
+      cs = { x: e.clientX, y: e.clientY, id: e.pointerId, body: ui.card.querySelector(".mc-body") };
+    });
+    ui.card.addEventListener("pointermove", (e) => {
+      if (!cs || e.pointerId !== cs.id || !cs.body) return;
+      const dx = e.clientX - cs.x, dy = e.clientY - cs.y;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        cs.body.style.transition = "none";
+        cs.body.style.transform = `translateX(${dx * 0.35}px)`;
+        cs.body.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 400));
+      }
+    });
+    const cardUp = (e) => {
+      if (!cs || e.pointerId !== cs.id) return;
+      const dx = e.clientX - cs.x, dy = e.clientY - cs.y;
+      const b = cs.body;
+      cs = null;
+      if (e.type === "pointerup" && isSwipe(dx, dy)) return step(dx < 0 ? 1 : -1);
+      if (b) {
+        b.style.transition = "";
+        b.style.transform = "";
+        b.style.opacity = "";
+      }
+    };
+    ui.card.addEventListener("pointerup", cardUp);
+    ui.card.addEventListener("pointercancel", cardUp);
 
     host.addEventListener("click", (e) => {
       const t = e.target.closest("[data-effect],[data-flower],[data-m]");
@@ -724,9 +810,7 @@
         tgt.d = DEFAULT.d;
         syncChips();
       } else if (m === "prev" || m === "next") {
-        const sib = focus.ring.members;
-        const i = sib.indexOf(focus);
-        focusFlower(sib[(i + (m === "next" ? 1 : -1) + sib.length) % sib.length]);
+        step(m === "next" ? 1 : -1);
       } else if (m === "store") {
         FYF.map.onStore && FYF.map.onStore(t.dataset.zone);
       }

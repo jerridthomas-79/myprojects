@@ -32,7 +32,7 @@ Every flower on the menu is a bead circling its ring, trailing the colour of its
 - Drag to spin, pinch or scroll to zoom. Zooming in homes in on the bead nearest your finger or
   cursor; the orbits slow to a stop and its card opens with flavor notes written from the lab data.
 - Tap a ring (or its chip at the bottom) to swing it face-on with every flower on it labelled.
-- ‹ › on a flower card steps through the other flowers on the same ring.
+- Surf the orbit: on a flower card, swipe left or right (on the card or the sky behind it), tap ‹ ›, or press ← → to step through the other flowers on the same ring. The dots and "Swipe to surf the orbit" at the top of the card show where you are; the card gives a small nudge the first time it opens.
 - The reset button (⟲), "Zoom out", or Escape returns to the full view.
 - After Find Your Flavor, "See them in orbit" lights up just your picks (★ My picks).
 
