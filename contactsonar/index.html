@@ -77,7 +77,10 @@ button.on{border-color:var(--glow);box-shadow:0 0 12px #22b8ff55}
 .dis-box summary{cursor:pointer;list-style:none}.dis-box summary::-webkit-details-marker{display:none}
 .dis-box summary::before{content:"▸ "}.dis-box[open] summary::before{content:"▾ "}
 #placing{position:absolute;z-index:7;left:50%;transform:translateX(-50%);top:calc(var(--tb,64px) + 8px);width:min(440px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--glow);border-radius:12px;box-shadow:0 0 16px #22b8ff55;font-size:14px}
-#placing[hidden]{display:none}#placing span{flex:1}
+#placing[hidden]{display:none}
+#placing .pt{flex:1;display:flex;flex-direction:column;gap:2px}#placing b{font:600 14px "Chakra Petch",sans-serif;color:var(--glow)}
+#placing small{font-size:12px;color:#ffcf9a}#placing #placeHint{font-size:12.5px;color:#86a9c8}
+#placing .pb{display:flex;flex-direction:column;gap:6px}#placing .pb>*{min-height:36px;justify-content:center}
 .fact .maplibregl-popup-content{padding:0;background:none;box-shadow:none}
 .fact .maplibregl-popup-tip{display:none}
 .fact .maplibregl-popup-close-button{min-height:0;padding:2px 9px;border:0;background:none;color:#cfeeff;font-size:22px;top:4px;right:2px}
@@ -135,11 +138,11 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
   </header>
   <div class="list" id="list"></div>
 </div>
-<div id="placing" hidden><span id="placeMsg"></span><button type="button" id="placeCancel">Cancel</button></div>
+<div id="placing" hidden><div class="pt"><b id="placeMsg"></b><small id="placeAddr"></small><span id="placeHint"></span></div><div class="pb"><a id="placeG" class="btn ic" target="_blank" rel="noopener">Google Maps</a><button type="button" id="placeCancel">Cancel</button></div></div>
 <div class="status" id="status"><div id="msg"></div><div class="bar"><i id="barI"></i></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="moods.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="moods.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

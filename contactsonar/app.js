@@ -18,7 +18,7 @@ const style={version:8,projection:{type:'globe'},
  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
  sky:{'sky-color':'#000','horizon-color':'#031a33','fog-color':'#000','sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.9,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,7,0]},
  sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
-  pins:{type:'geojson',data:FC([])},beams:{type:'geojson',data:FC([])},sonar:{type:'geojson',data:FC([])}},
+  pins:{type:'geojson',data:FC([])},beams:{type:'geojson',data:FC([])},sonar:{type:'geojson',data:FC([])},guess:{type:'geojson',data:FC([])}},
  layers:[
   {id:'land',type:'background',paint:{'background-color':'#020b18'}},
   {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#000'}},
@@ -33,6 +33,7 @@ const style={version:8,projection:{type:'globe'},
   {id:'place',type:'symbol',source:'omt','source-layer':'place',minzoom:3,filter:['in',['get','class'],['literal',['city','town','village','suburb','state']]],layout:{'text-field':name,'text-font':['Noto Sans Regular'],'text-size':['match',['get','class'],'state',11,'city',13,11],'text-transform':['match',['get','class'],'state','uppercase','none'],'text-letter-spacing':['match',['get','class'],'state',.15,0]},paint:{'text-color':['match',['get','class'],'state','#3b86c4','#a8e2ff'],'text-halo-color':'#000','text-halo-width':1.5}},
   // contact layers: drawn by the map itself, so they stay locked to their coordinates while you pan, tilt and rotate.
   // Pin colour ('c') = average annual temperature at the address.
+  {id:'guess',type:'line',source:'guess',paint:{'line-color':'#ff9a2e','line-width':2.5,'line-dasharray':[2,1.5],'line-opacity':.9}},
   {id:'sonar-disk',type:'fill',source:'sonar',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-pattern':['get','pat'],'fill-opacity':['get','o']}},
   {id:'sonar',type:'line',source:'sonar',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':G,'line-width':2.2,'line-blur':1.2,'line-opacity':['get','o']}},
   {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':['get','c'],'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
@@ -356,11 +357,41 @@ function parseLocation(raw){
  return null;
 }
 let placing=null;
-function startPlacing(p){
- placing=p;$('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
- $('placeMsg').textContent=`Tap the map where ${p.name} is. Zoom in first for accuracy.`;$('placing').hidden=false;
+// Place on map: fly to a best guess for the address (street, ZIP or city is fine), top-down at street level,
+// then the user taps the exact building. Taps while zoomed out only zoom in, so pins stay precise.
+const PLACE_ZOOM=16;
+async function looseGuess(p){
+ const a=p.a||{},st=cleanStreet(a.street||''),qs=[[st,a.city,a.region,a.zip,a.country],[a.city,a.region,a.zip,a.country],[a.zip,a.country||(a.zip?'USA':'')]]
+  .map(x=>x.filter(Boolean).join(', ')).filter((x,i,L)=>x&&L.indexOf(x)===i);
+ if(!qs.length&&p.q)qs.push(p.q);
+ for(const q of qs){if(placing!==p)return null;const key='loose|'+q;
+  if(!(key in geo)){await wait(1100);
+   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'en'}});if(!r.ok)return null;
+    const j=(await r.json())[0];geo[key]=j?{lat:+j.lat,lon:+j.lon,rank:+j.place_rank||0}:null;store.set('geo',geo)}catch(e){return null}}
+  if(geo[key])return geo[key]}
+ return null;
 }
-function stopPlacing(){placing=null;$('placing').hidden=true}
+function showGuess(g){if(!ready)return;map.getSource('guess').setData(FC(g?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:circle(g.lon,g.lat,g.rank>=26?14:Math.min(1500,60*2**(26-g.rank)/8),48)}}]:[]))}
+async function startPlacing(p){
+ placing=p;closeMenu();$('sheet').classList.remove('open');$('ppl').setAttribute('aria-expanded','false');
+ if(sel)clearSel();if(factPop)factPop.remove();
+ $('placeMsg').textContent=`Tap the exact spot for ${p.name}`;$('placeAddr').textContent=p.q||'';
+ $('placeG').href=gmapsUrl(p);$('placing').hidden=false;setTb();
+ if(p.lat!=null){map.flyTo({center:[p.lon,p.lat],zoom:18.5,pitch:0,bearing:0,duration:calm?0:1800});$('placeHint').textContent='Current pin shown. Tap the new spot.';return}
+ $('placeHint').textContent='Finding the area…';
+ const g=await looseGuess(p);if(placing!==p)return;
+ if(g){showGuess(g);const z=g.rank>=26?18.5:g.rank>=21?15:13;
+  map.flyTo({center:[g.lon,g.lat],zoom:z,pitch:0,bearing:0,duration:calm?0:2600,essential:true});
+  $('placeHint').textContent=g.rank>=26?'The dashed ring is the best guess. Tap the exact building.':'Showing the area. Zoom in and tap the exact building.'}
+ else $('placeHint').textContent="Couldn't find the area. Move the map there, zoom in and tap the spot.";
+}
+function stopPlacing(){placing=null;$('placing').hidden=true;showGuess(null)}
+function placeTap(ll){
+ if(map.getZoom()<PLACE_ZOOM){ // too far out to be precise: zoom in on the tap first
+  map.flyTo({center:ll,zoom:Math.min(map.getZoom()+3.5,18.5),pitch:0,duration:calm?0:1200});
+  $('placeHint').textContent=map.getZoom()+3.5>=PLACE_ZOOM?'Closer. Now tap the exact building.':'Keep zooming in, then tap the exact building.';return}
+ setManual(placing,+ll.lat.toFixed(6),+ll.lng.toFixed(6));
+}
 function setManual(p,lat,lon){
  delete drafts[p.id];if(openFix===p.id)openFix=null;
  p.lat=lat;p.lon=lon;p.miss=false;p.manual=true;stopPlacing();
@@ -585,7 +616,7 @@ $('forget').onclick=()=>{
 };
 const hitAt=pt=>map.queryRenderedFeatures([[pt.x-4,pt.y-4],[pt.x+4,pt.y+4]],{layers:['pin-hit']})[0];
 map.on('click',e=>{
- if(placing){setManual(placing,+e.lngLat.lat.toFixed(6),+e.lngLat.lng.toFixed(6));return}
+ if(placing){placeTap(e.lngLat);return}
  if(moodOn()){const g=map.project([sel.lon,sel.lat]);
   if(Math.hypot(e.point.x-g.x,e.point.y-g.y)<170||map.queryRenderedFeatures(e.point,{layers:['sonar-disk']}).length){showFact(sel);return}}
  const hit=hitAt(e.point);
