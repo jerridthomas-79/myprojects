@@ -1,5 +1,5 @@
 {
- "duration": 505.98,
+ "duration": 498.28,
  "recorded": "2026-12-03T17:23:20.263Z",
  "cues": [
   {
@@ -96,11 +96,11 @@
   },
   {
    "slide": 24,
-   "t": 392.02
+   "t": 385.96
   },
   {
    "slide": 25,
-   "t": 412.46
+   "t": 404.76
   }
  ],
  "slides": [
@@ -239,19 +239,19 @@
   {
    "slide": 23,
    "start": 363.29,
-   "end": 392.02,
-   "text": "And in the spirit of over designing stuff, I wanted to just test the waters to see what else I could do. So I said, hey, put like a semi transparent nebulous effect that rotates around the cap of the beacon. And use a complimentary color because I want to pick the colors and it worked. It looks kind of neat. No, that's all I got to say next. Or I meant"
+   "end": 385.96,
+   "text": "And in the spirit of over designing stuff, I wanted to just test the waters to see what else I could do. So I said, hey, put like a semi transparent nebulous effect that rotates around the cap of the beacon. And use a complimentary color because I want to pick the colors and it worked. It looks kind of neat."
   },
   {
    "slide": 24,
-   "start": 392.02,
-   "end": 412.46,
+   "start": 385.96,
+   "end": 404.76,
    "text": "General under the hood stuff. The stack is simple. I did use some plug in API stuff for the maps and the train and various things. But for the most part, it's pretty simple and it allows V card in and out. So you can import to show on your map and export to share."
   },
   {
    "slide": 25,
-   "start": 412.46,
-   "end": 505.98,
+   "start": 404.76,
+   "end": 498.28,
    "text": "And what's next? This is all part of this bigger idea of my life. That's the project code name. I guess we can call it my life. Contact sonar is a product of my life or a module. However you want to call it. And I was kind of vision questing I guess that I would have some way to manage all the social stuff in my life into one cool like visualization. So this could plot not just contacts, but people or their photos vacation photos states that I've been to countries I visited places I've peed I don't know whatever you want. I want to make it customizable so that you can click on that temperature legend expand that out and toggle between different layers I guess or different features like maybe I have contacts. It's the contact sonar. Maybe I want to flip over in the my life suite to my vacation photos or something else I care about places that I want to go eat at, but I haven't been there yet. It doesn't matter. With AI the idea here is you could just talk to your phone or your agent and it can go update this with whatever you want it. You don't really have to do much work, but then you can just go visualize it and then share buttons to all your other socials I think would be cool. So that's what I built."
   }
  ]
