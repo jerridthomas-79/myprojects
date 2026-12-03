@@ -89,7 +89,8 @@ They were written as throwaway checks, so expect to adjust paths before reuse.
 - **Network:** the cloud environment **MyLife** allows `huggingface.co`, `cdn-lfs.huggingface.co`, `cas-bridge.xethub.hf.co` and `us.aws.cdn.hf.co` for the model download.
 - **Takes:** raw recordings are kept in `contactSonar/audio/takes/`. The processed `narration.m4a`/`.json` (plus a `words.json` cache)
   are in `contactSonar/audio/` and are copied to the live repo's `narration/` folder. Rebuild with
-  `python3 contactSonar/tools/narration.py contactSonar/audio/takes/<take>.json contactSonar/audio --cue-word mark`. The owner says
+  `python3 contactSonar/tools/narration.py contactSonar/audio/takes/narration-20261203-1123.json contactSonar/audio --cue-word mark --cut 400.5-408.6`
+  (`--cut` removes the slide-23 aside; times are in the original take, see `words.json`). The owner says
   **"mark"** at slide changes. The tool snaps each tap to the nearest "mark" (-6…+3 s) and cuts it out. A tap with no "mark" that lands mid-sentence moves to the
   nearest pause. Loudness is normalised to -18 LUFS.
 - **Playback:** the deck fetches `narration/narration.json` (then `audio/`). If it exists, the bar shows mute, volume (hidden on phones) and speed, and Play

@@ -8,7 +8,9 @@ Output, in OUT_DIR:
   narration.json  {"duration", "cues": [{"slide", "t"}], "slides": [{"slide", "start", "end", "text"}]}
   words.json      every transcribed word with its time in the ORIGINAL take (a cache, reused on reruns)
 
-Usage: python3 narration.py narration-YYYYMMDD-HHMM.json OUT_DIR [--cue-word mark] [--model DIR]
+Usage: python3 narration.py narration-YYYYMMDD-HHMM.json OUT_DIR [--cue-word mark] [--cut START-END ...] [--model DIR]
+
+--cut removes a stretch of the ORIGINAL take (seconds, as in words.json), e.g. a flubbed aside. Repeatable.
 
 Slide changes: each tap is snapped to the nearest spoken cue word (--cue-word, within -6..+3 s), which is then
 cut from the audio; a tap with no cue word nearby that lands mid-sentence moves to the nearest pause (>= 0.35 s)
@@ -24,6 +26,7 @@ def run(*a, **k): return subprocess.run(list(a), check=True, **k)
 
 def main():
     args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and not sys.argv[i - 1].startswith('--')]
+    manual = [tuple(map(float, sys.argv[i + 1].split('-'))) for i, a in enumerate(sys.argv) if a == '--cut']
     if len(args) != 2: sys.exit(__doc__)
     src, out = args
     model, cue_word = opt('--model', '/root/whisper-base.en'), opt('--cue-word')
@@ -67,7 +70,7 @@ def main():
 
         # 2. cut the cue words (with a little air), and trailing silence after the last word
         end = min(dur, words[-1]['e'] + 1.2) if words else dur
-        holes = sorted((max(0, w['s'] - .06), w['e'] + .12) for w in cuts)
+        holes = sorted([(max(0, w['s'] - .06), w['e'] + .12) for w in cuts] + manual)
         keep, pos = [], 0.0
         for a, b in holes:
             if a > pos: keep.append((pos, a))
@@ -85,7 +88,7 @@ def main():
         run('ffmpeg', '-loglevel', 'error', '-y', '-i', wav, '-filter_complex', parts + ''.join(f'[p{i}]' for i in range(len(keep))) + f'concat=n={len(keep)}:v=0:a=1,loudnorm=I=-18:TP=-1.5[o]',
             '-map', '[o]', '-ac', '1', '-c:a', 'aac', '-b:a', '48k', '-movflags', '+faststart', m4a)
     total = sum(b - a for a, b in keep)
-    cut_ids = {id(w) for w in cuts}
+    cut_ids = {id(w) for w in cuts} | {id(w) for w in words if any(a <= (w['s'] + w['e']) / 2 <= b for a, b in manual)}
     out_cues = [{'slide': c['slide'], 't': round(mapped(c['t']), 2)} for c in cues]
     spans = []
     for i, c in enumerate(cues):
@@ -93,7 +96,7 @@ def main():
         text = ''.join(w['w'] for w in words if id(w) not in cut_ids and a <= (w['s'] + w['e']) / 2 < b).strip()
         spans.append({'slide': c['slide'], 'start': out_cues[i]['t'], 'end': round(mapped(b), 2) if i + 1 < len(cues) else round(total, 2), 'text': text})
     json.dump({'duration': round(total, 2), 'recorded': d.get('recorded'), 'cues': out_cues, 'slides': spans}, open(os.path.join(out, 'narration.json'), 'w'), indent=1)
-    print(f'{len(cuts)} cue words cut · {dur:.1f}s -> {total:.1f}s')
+    print(f'{len(cuts)} cue words and {len(manual)} stretches cut · {dur:.1f}s -> {total:.1f}s')
     for s in spans: print(f"slide {s['slide']:>2} {s['start']:7.2f}-{s['end']:7.2f}  …{s['text'][-60:]}")
 
 main()
