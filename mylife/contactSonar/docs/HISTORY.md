@@ -36,6 +36,7 @@ public and GitHub Pages switched on.
 | Dec 03 07:20 | `1b03939` | Radar/lidar sweep out to the outer ring with a fading trail | "add a Doppler type laser/lidar line…" |
 | Dec 03 07:30 | `17f4435` | Standalone build-story deck with a 3D timeline | "create a standalone html file … presentation deck" |
 | Dec 03 07:31 | `f2f5e69` | Deck marks Contact Sonar as MyLife product 01 | "ContactSonar is part of MyLife" |
+| Dec 03 07:40 | — | Hamburger menu ends with a link to the presentation (opens in a new tab) | "Add a link to the presentation at the end of the hamburger menu" |
 
 ## Decisions worth remembering
 
