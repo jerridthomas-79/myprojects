@@ -15,7 +15,7 @@ Scripts load as `moods.js?v=N` and `app.js?v=N`. **Bump `?v=` in `index.html` on
   5. `sonar`
   6. `pin-ping`
   7. `beam`, `beam-sel` (fill-extrusion, temperature color)
-  8. `pin-dot`, `pin-label`, `pin-label-sel`, `pin-hit`
+  8. `pin-glow`, `pin-dot` (symbol: the SDF `home` icon from `homeSDF()`, tinted per pin), `pin-label`, `pin-label-sel`, `pin-hit`
 - Double-click zoom is disabled. A double tap means "street view".
 - Minimum zoom: `fitMinZoom()` fits the lower 48 (`USB`) edge to edge, and it's recomputed on resize.
 - Beam height: `beamPx(z)` is 0.3 × screen height below z8, 0.45H at z12 and 0.55H from z14.5, then limited by the camera height (see Street-view beacons). `beamH` is capped at 1.8e6 m.
@@ -33,6 +33,9 @@ from the ground point to the beam tip, about 14 m wide, with 6 diamonds animated
 the mood icon, or `CONTACT_ICON`, in `.ci`). The color comes from `beaconColor(p)`: the mood color, else the temperature
 color. The extruded beams fade to ~0.15 opacity over 13.6–14.6. `beamH` is capped at `0.5 · cameraToCenterDistance ·
 cos(pitch)` px above z11, so a tilted street view keeps the tip (and cap) on screen; it updates on zoom and pitch.
+Around each cap, two `.neb` overlays (150 px, behind and in front; the front one is masked to a ring) hold three blurred
+radial-gradient layers spinning at 6, 9 and 13 s in `--nc`, the complement of the beacon color (`complement()`: hue + 180°).
+Tags sit at `z-index: 2` so the swirl never covers a name.
 
 ## Data and storage
 
