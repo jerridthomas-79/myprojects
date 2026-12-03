@@ -7,3 +7,7 @@ A 3D globe of your contacts' addresses. Zoom from orbit down to a sonar-style st
 3. Addresses are looked up through OpenStreetMap (about one per second) and saved in your browser, so later visits load instantly.
 
 Your contacts file never goes into this repo or onto a server. `.vcf` files are git-ignored.
+
+## Build story deck
+
+`deck.html` is a standalone presentation of how Contact Sonar was built, with a 3D timeline that follows the slides. Open it directly or at `/deck.html` on the Pages site.
