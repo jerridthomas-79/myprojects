@@ -97,6 +97,10 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 .menu p{margin:4px 4px 0;font-size:12px;line-height:1.4;color:#86a9c8}
 #toast{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 70px);padding:10px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--glow);font-size:14px;box-shadow:0 0 14px #22b8ff55}
 #toast[hidden]{display:none}
+.adr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 10px 8px 66px}
+.adr.off{padding-left:14px}
+.ic{min-height:32px;padding:0 10px;gap:5px;font:500 12px "Chakra Petch",sans-serif;border-radius:8px;text-decoration:none;color:var(--ink)}
+.ic svg{color:var(--glow);flex:none}
 .maplibregl-ctrl-attrib{background:#000a!important;color:#5a8!important}.maplibregl-ctrl-attrib a{color:#7cb!important}
 .maplibregl-ctrl-group{background:var(--panel)!important;border:1px solid var(--dim)}.maplibregl-ctrl-group button{min-height:0;border-radius:0;filter:invert(1) hue-rotate(180deg)}
 @media(max-width:600px){h1{flex:1 1 100%;margin-bottom:2px}.top button,.top .btn{flex:1;padding:0 6px;font-size:13px;white-space:nowrap;justify-content:center}}
@@ -131,7 +135,7 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 <div class="status" id="status"><div id="msg"></div><div class="bar"><i id="barI"></i></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="moods.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="moods.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

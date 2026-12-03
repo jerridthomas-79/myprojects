@@ -332,14 +332,16 @@ function showFact(p){
 // ---------- coordinates typed or pasted for an address that couldn't be found ----------
 // Pulls the first believable location out of whatever is pasted; anything else is ignored.
 function parseLocation(raw){
- let s=String(raw||'').slice(0,600).replace(/[\u0000-\u001f\u007f-\u009f]/g,' ');
+ let s=String(raw||'').slice(0,4000).replace(/[\u0000-\u001f\u007f-\u009f]/g,' ');
  try{s=decodeURIComponent(s)}catch(e){}
  s=s.replace(/[′’‘`]/g,"'").replace(/[″“”]/g,'"').replace(/º/g,'°');
  const ok=(la,lo)=>isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180&&!(la===0&&lo===0)?{lat:+la.toFixed(6),lon:+lo.toFixed(6)}:null;
  const sgn=(v,h)=>/[SW]/i.test(h)?-v:v;
  let m;
+ // Google place links mark the exact pin as !3d<lat>!4d<lon> (the @ part is only the view centre)
+ if(m=s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/))return ok(+m[1],+m[2]);
  // map links: …/@40.71,-74.00,15z  ?q=40.71,-74.00  ll=…  center=…  daddr=…
- if(m=s.match(/(?:@|[?&](?:q|ll|sll|query|center|daddr|destination|coordinates)=)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/i))return ok(+m[1],+m[2]);
+ if(m=s.match(/(?:@|[?&](?:q|ll|sll|query|center|daddr|destination|coordinates|coordinate|address)=)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/i))return ok(+m[1],+m[2]);
  // degrees minutes seconds: 40°42'46"N 74°0'21"W
  if(m=s.match(/(\d{1,2})\s*[°\s]\s*(\d{1,2})\s*['\s]\s*(\d{1,2}(?:\.\d+)?)\s*"?\s*([NS])[\s,;\/]+(\d{1,3})\s*[°\s]\s*(\d{1,2})\s*['\s]\s*(\d{1,2}(?:\.\d+)?)\s*"?\s*([EW])/i))
   return ok(sgn(+m[1]+m[2]/60+m[3]/3600,m[4]),sgn(+m[5]+m[6]/60+m[7]/3600,m[8]));
@@ -360,22 +362,41 @@ function startPlacing(p){
 }
 function stopPlacing(){placing=null;$('placing').hidden=true}
 function setManual(p,lat,lon){
+ delete drafts[p.id];if(openFix===p.id)openFix=null;
  p.lat=lat;p.lon=lon;p.miss=false;p.manual=true;stopPlacing();
  store.set('pins',pins);updatePins();renderList();loadTemps();approach(p);
 }
+// An address written inside a map link: google.com/maps/place/123+Main+St,+Town…  or  ?q=123 Main St…
+function addressFromLink(raw){
+ const s=String(raw||'').slice(0,4000);let m,t='';
+ if(m=s.match(/google\.[a-z.]+\/maps\/(?:place|search)\/([^\/@?#]+)/i))t=m[1];
+ else if(m=s.match(/[?&](?:q|query|address|daddr|destination)=([^&#]+)/i))t=m[1];
+ try{t=decodeURIComponent(t.replace(/\+/g,' '))}catch(e){t=t.replace(/\+/g,' ')}
+ t=t.replace(/\s+/g,' ').trim();
+ return /\d/.test(t)&&/[a-z]{2}/i.test(t)&&t.length<200?t:'';
+}
+const SHORT_LINK=/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|maps\.apple\/p\/|apple\.co\/)/i;
+async function geocodeText(t){return look('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(t.slice(0,200)))}
 async function placeFromText(p,text,err){
+ text=String(text||'');
  const ll=parseLocation(text);
  if(ll){setManual(p,ll.lat,ll.lon);return}
- const a=noteAddrs(String(text).slice(0,600))[0];
- if(!a){err.textContent='Nothing usable found. Use coordinates with 3+ decimals (40.7128, -74.0060), a map link, or a full street address.';return}
- err.textContent='Looking up '+a.street+'…';
- const r=await geocode({a});
- if(r)setManual(p,r.lat,r.lon);else err.textContent="Couldn't find that address either. Try coordinates or Place on map.";
+ const fromLink=addressFromLink(text);
+ if(fromLink){err.textContent='Looking up '+fromLink+'…';const r=await geocodeText(fromLink);
+  if(r){setManual(p,r.lat,r.lon);return}}
+ if(SHORT_LINK.test(text)){err.textContent="That's a short share link, and it doesn't contain the location. In Google Maps, open the place and copy its address, or long-press the exact spot to drop a pin and copy the coordinates it shows (like 40.7128, -74.0060). Then paste that here.";return}
+ const a=noteAddrs(text.slice(0,600))[0];
+ if(a){err.textContent='Looking up '+a.street+'…';const r=await geocode({a});if(r){setManual(p,r.lat,r.lon);return}}
+ // last try: something that reads like a street address ("123 Main St Springfield"), but never a pasted link or long text
+ const plain=text.replace(/\s+/g,' ').trim();
+ if(!/https?:|www\./i.test(plain)&&/^\d+\w*\s+\S+/.test(plain)&&/[a-z]{3}/i.test(plain)&&plain.length<160){
+  err.textContent='Looking up '+plain+'…';const r=await geocodeText(plain);if(r){setManual(p,r.lat,r.lon);return}}
+ err.textContent=fromLink||a?"Couldn't find that address on the map. Try coordinates, or Place on map.":'Nothing usable found. Use coordinates with 3+ decimals (40.7128, -74.0060), a full Google or Apple Maps link, or a full street address.';
 }
 
 // ---------- legend + people list ----------
 function renderLegend(){$('legend').hidden=!shown().some(p=>tempOf(p)!=null)}
-let openMood=null,openFix=null;
+let openMood=null,openFix=null;const drafts={}; // unsaved location text survives list refreshes
 const byName=(a,b)=>a.name.localeCompare(b.name);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 function renderList(){
@@ -394,6 +415,20 @@ function renderList(){
    const b=el('button','sm','Restore');b.type='button';b.onclick=()=>{disabled.delete(p.id);hidden.delete(p.id);sync()};r.append(nm,b);d.appendChild(r)}
   L.appendChild(d)}
 }
+// Copy address + open in Google Maps, under each name
+const gmapsUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.manual&&p.lat!=null?p.lat.toFixed(6)+','+p.lon.toFixed(6):p.q);
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t)}catch(e){const ta=el('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}
+}
+const ICON_COPY='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+const ICON_MAP='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>';
+function addrTools(p,extraBtn){
+ const d=el('div','adr');
+ const c=el('button','ic');c.type='button';c.innerHTML=ICON_COPY;c.appendChild(el('span',null,'Copy'));c.setAttribute('aria-label','Copy address for '+p.name);
+ c.onclick=async()=>{await copyText(p.q);toast('Address copied')};
+ const g=el('a','btn ic');g.href=gmapsUrl(p);g.target='_blank';g.rel='noopener';g.innerHTML=ICON_MAP;g.appendChild(el('span',null,'Google Maps'));g.setAttribute('aria-label','Open '+p.name+' in Google Maps (new tab)');
+ d.append(c,g);if(extraBtn)d.appendChild(extraBtn);return d;
+}
 function rowOn(p){
  const box=el('div','item'),row=el('div','row'),t=tempOf(p),off=hidden.has(p.id);
  row.innerHTML='<label class="sw"><input type="checkbox"><span></span></label><button class="nm" type="button"><span class="n"><i class="td"></i><span></span></span><small></small></button>';
@@ -409,7 +444,8 @@ function rowOn(p){
   b.setAttribute('aria-label',(m?'Mood: '+m.label:'Set a mood')+' for '+p.name);b.setAttribute('aria-expanded',openMood===p.id);
   b.onclick=()=>{openMood=openMood===p.id?null:p.id;renderList()};row.appendChild(b)}
  box.appendChild(row);
- if(p.manual&&!off){const mv=el('button','lnk','Move pin');mv.type='button';mv.onclick=()=>startPlacing(p);box.appendChild(mv)}
+ let mv=null;if(p.manual&&!off){mv=el('button','ic');mv.type='button';mv.textContent='Move pin';mv.onclick=()=>startPlacing(p)}
+ if(p.lat!=null)box.appendChild(addrTools(p,mv));
  if(openMood===p.id&&!off){
   const pk=el('div','moods');
   for(const[k,m]of Object.entries(MOODS.list)){const b=el('button','mo'+(moods[p.id]===k?' on':''));b.type='button';b.style.setProperty('--mc',m.color);
@@ -421,17 +457,18 @@ function rowOn(p){
 function rowOff(p){
  const box=el('div','item'),row=el('div','row off');
  const nm=el('div','nm');nm.appendChild(el('span','n',p.name+(p.tag?' ('+p.tag+')':'')));nm.appendChild(el('small','w',p.q));row.appendChild(nm);box.appendChild(row);
+ const tools=addrTools(p);tools.classList.add('off');box.appendChild(tools);
  const acts=el('div','acts');
  const a=el('button','sm','Place on map');a.type='button';a.onclick=()=>startPlacing(p);
  const b=el('button','sm','Enter location');b.type='button';b.setAttribute('aria-expanded',openFix===p.id);b.onclick=()=>{openFix=openFix===p.id?null:p.id;renderList()};
  const c=el('button','sm dis','Disable');c.type='button';c.onclick=()=>{disabled.add(p.id);sync()};
  acts.append(a,b,c);box.appendChild(acts);
  if(openFix===p.id){
-  const f=el('div','fix'),ta=el('textarea');ta.maxLength=600;ta.rows=2;ta.placeholder='Paste coordinates (40.7128, -74.0060), a Google or Apple Maps link, or a full address';ta.setAttribute('aria-label','Location for '+p.name);
+  const f=el('div','fix'),ta=el('textarea');ta.maxLength=4000;ta.value=drafts[p.id]||'';ta.rows=2;ta.placeholder='Paste coordinates (40.7128, -74.0060), a Google or Apple Maps link, or a full address';ta.setAttribute('aria-label','Location for '+p.name);
   const err=el('div','err'),sv=el('button','sm','Save');sv.type='button';
   const go=()=>placeFromText(p,ta.value,err);sv.onclick=go;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};
-  ta.oninput=()=>{const ll=parseLocation(ta.value);err.textContent=ll?`Found ${ll.lat}, ${ll.lon}`:''};
-  f.append(ta,sv,err);box.appendChild(f);setTimeout(()=>ta.focus(),0)}
+  ta.oninput=()=>{drafts[p.id]=ta.value;const ll=parseLocation(ta.value),ad=!ll&&addressFromLink(ta.value);err.textContent=ll?`Found ${ll.lat}, ${ll.lon}`:ad?`Found address: ${ad}`:SHORT_LINK.test(ta.value)?'Short share links don’t include the location; see Save for help.':''};
+  f.append(ta,sv,err);box.appendChild(f);if(ta.value)ta.oninput();else setTimeout(()=>ta.focus(),0)}
  return box;
 }
 function sync(){if(sel&&!shown().includes(sel)){sel=null;map.getSource('sonar').setData(FC([]));if(factPop)factPop.remove()}
