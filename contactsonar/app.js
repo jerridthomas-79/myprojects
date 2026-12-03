@@ -189,7 +189,7 @@ const beamH=(p,z)=>Math.min(beamPx(z)*mpp(p.lat,z),1.8e6);
 function updatePins(){
  if(!ready)return;
  map.getSource('pins').setData(FC(shown().map(p=>({type:'Feature',properties:{id:p.id,name:p.name,c:tempColor(tempOf(p)),s:sel&&sel.id===p.id?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))));
- sonarLook='';
+ sonarLook='';updTerrain();
  updateBeams();renderLegend();
 }
 function updateBeams(){
@@ -201,6 +201,54 @@ function updateBeams(){
 }
 let beamQ=0;map.on('zoom',()=>{if(!beamQ)beamQ=requestAnimationFrame(()=>{beamQ=0;updateBeams()})});
 
+// ---------- 3D terrain, only where the ground really rises and falls ----------
+// Near street view, the map drapes over real elevation (free Terrarium tiles), so the sonar ripples over hills.
+// It only switches on when the land within ~1 km of the selected contact rises and falls by 35 m (~115 ft) or
+// more: plains and flat cities stay flat, and nobody downloads elevation tiles they would not see.
+const DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const RELIEF_M=35,RELIEF_R=1000,TERRAIN_ON=12.5,TERRAIN_OFF=11.5,TERRAIN_X=1.4;
+const reliefs={},demTiles=new Map();
+function demTile(z,x,y){const k=z+'/'+x+'/'+y;
+ if(!demTiles.has(k))demTiles.set(k,new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);res(g.getImageData(0,0,256,256).data)}catch(e){res(null)}};
+  im.onerror=()=>res(null);im.src=DEM.replace('{z}',z).replace('{x}',x).replace('{y}',y)}));
+ return demTiles.get(k)}
+// Highest minus lowest ground (sea level at the lowest, so a coast doesn't count the sea floor) within RELIEF_R.
+async function reliefAt(lat,lon){
+ const z=13,W=256*2**z,dLat=RELIEF_R/111320,dLon=dLat/Math.cos(lat*Math.PI/180);
+ const px=ln=>(ln+180)/360*W,py=la=>(1-Math.log(Math.tan(Math.PI/4+la*Math.PI/360))/Math.PI)/2*W;
+ let lo=Infinity,hi=-Infinity;
+ for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){if(i*i+j*j>36)continue;
+  const X=px(lon+dLon*j/6),Y=py(lat+dLat*i/6),tx=Math.floor(X/256),ty=Math.floor(Y/256),d=await demTile(z,tx,ty);if(!d)continue;
+  const o=((Math.floor(Y)-ty*256)*256+(Math.floor(X)-tx*256))*4,e=Math.max(0,d[o]*256+d[o+1]+d[o+2]/256-32768);
+  if(e<lo)lo=e;if(e>hi)hi=e}
+ return hi>lo?hi-lo:0}
+let terrainOn=false,terrainWait=false;
+function updTerrain(){
+ if(!ready)return;
+ if(sel&&reliefs[sel.id]===undefined){const p=sel;reliefs[p.id]=null;reliefAt(p.lat,p.lon).then(r=>{reliefs[p.id]=r;updTerrain()},()=>{reliefs[p.id]=0})}
+ const z=map.getZoom(),want=!!(sel&&reliefs[sel.id]>=RELIEF_M&&z>=(terrainOn?TERRAIN_OFF:TERRAIN_ON));
+ if(want===terrainOn)return;
+ // MapLibre 5.6 crashes if terrain is switched on or off in the middle of a camera flight, so wait for it to land.
+ if(map.isMoving()){if(!terrainWait){terrainWait=true;map.once('moveend',()=>{terrainWait=false;updTerrain()})}return}
+ terrainOn=want;
+ if(want){
+  if(!map.getSource('dem')){
+   const src={type:'raster-dem',tiles:[DEM],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'terrain <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>'};
+   map.addSource('dem',src);map.addSource('dem-shade',{...src,attribution:undefined});
+   map.addLayer({id:'hills',type:'hillshade',source:'dem-shade',paint:{'hillshade-shadow-color':'#000814','hillshade-highlight-color':'#1f8fd0','hillshade-accent-color':'#0a3a60','hillshade-exaggeration':.45}},'road-glow')}
+  // MapLibre 5.6 can't drape terrain on the globe; this close in the flat map looks the same, so swap while it's on
+  map.setProjection({type:'mercator'});map.setTerrain({source:'dem',exaggeration:TERRAIN_X});
+  map.setLayoutProperty('hills','visibility','visible');
+  toast(`Terrain on: about ${Math.round(reliefs[sel.id]*3.281)} ft of rise and fall nearby`);
+ }else{map.setTerrain(null);map.setProjection({type:'globe'});if(map.getLayer('hills'))map.setLayoutProperty('hills','visibility','none')}
+}
+map.on('zoom',updTerrain);
+// MapLibre 5.6 can leave the camera's ground-following frozen after an animation, which parks the camera at sea
+// level inside the hills. Once the map has settled, re-attach the camera to the ground.
+map.on('moveend',()=>{try{if(terrainOn&&map.terrain&&map._elevationFreeze&&!map.isMoving())map._finalizeElevation()}catch(e){}});
+// Ground height under a point when terrain is on (beam tips and name tags sit on top of it).
+const groundAt=ll=>{try{return terrainOn&&map.terrain?map.terrain.getElevationForLngLatZoom(ll,map.transform.tileZoom):0}catch(e){return 0}};
 // ---------- name tags on the beam tips ----------
 const STATE_NAME=Object.fromEntries(Object.entries(ST).map(([n,a])=>[a,n.replace(/\b\w/g,c=>c.toUpperCase())]));
 function stateOf(p){const r=(p.a&&p.a.region||'').trim();if(!r)return p.a&&p.a.country||'';
@@ -230,7 +278,7 @@ function placePlates(){
  const items=[];
  for(const p of shown()){
   const ll=new maplibregl.LngLat(p.lon,p.lat);if(tr.isLocationOccluded(ll))continue;
-  const h=beamH(p,z),g=tr.locationToScreenPoint(ll),t=tr.locationToScreenPoint(ll,{getElevationForLngLatZoom:()=>h});
+  const h=beamH(p,z),g=tr.locationToScreenPoint(ll),gh=groundAt(ll),t=tr.locationToScreenPoint(ll,{getElevationForLngLatZoom:()=>h+gh});
   if(!(t.x>-40&&t.x<Wd+40&&t.y>top+30&&t.y<Ht-10&&isFinite(t.x)))continue; // tip must be on screen
   items.push({p,t,g});
  }
