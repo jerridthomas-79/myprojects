@@ -312,7 +312,7 @@
       <div class="result-actions">
         <button type="button" class="btn btn-gold" data-act="staff">Show this to our staff</button>
         <a class="btn btn-ghost" href="${esc(CFG.brand.orderUrl)}" target="_blank" rel="noopener">Order online ↗</a>
-        <button type="button" class="btn btn-ghost" data-act="map">See them on the Flavor Map ✦</button>
+        <button type="button" class="btn btn-ghost" data-act="map">See them in orbit ✦</button>
         <button type="button" class="btn btn-ghost" data-act="restart">Start over</button>
       </div>
       ${priceNote()}

@@ -110,31 +110,33 @@ window.FYF_CONFIG = {
     },
   },
 
-  /* ---------- Flavor Map (the 3D "flavor mind") ----------
-   * Each effect is a glowing region on the brain-shaped nebula. Every flower beams into the
-   * effect its terpenes + type fit best, scored with the same weights as the journey's
-   * first question (the answer with the same id). pos = [x, y, z] on the brain
-   * (x: left/right, y: up/down, z: front/back). Leave pos out to have one picked for you.
+  /* ---------- Flavor Orbits (the 3D view) ----------
+   * Six orbit rings around a glowing core, one per effect. Every flower is a bead circling
+   * the ring it fits, scored with the same weights as the journey's first question (the
+   * answer with the same id), so editing those weights moves flowers between rings.
+   * balance: true gives each ring an even share; the best fits are placed first, and a
+   * flower whose favourite ring is full goes to its next-best ring (its card says "also fits").
    */
   flavorMap: {
-    title: "Flavor Map",
-    intro: "Every light is a flower on our menu. Each one beams into the feeling its lab-tested terpenes and type point toward. Spin it, tap a light, or zoom all the way into a flower.",
-    hint: "Drag to spin · pinch or scroll to zoom into a flower · tap a light",
-    disclaimer: "Beams follow general patterns people report for these terpenes and types, using the same draft rules as Find Your Flavor. They're not a promise of how a flower will feel for you.",
+    title: "Flavor Orbits",
+    intro: "Every bead of light is a flower on our menu, circling the feeling its lab-tested terpenes and type fit. Tap a ring to line it up, or pinch into a flower to stop the orbit and meet it.",
+    hint: "Drag to spin · tap a ring or a bead · pinch or scroll to zoom in",
+    disclaimer: "Orbits follow general patterns people report for these terpenes and types, using the same draft rules as Find Your Flavor. They're not a promise of how a flower will feel for you.",
     notesLabel: "Flavor notes",
     notesFine: "Written from the lab data.",
+    balance: true,
     effects: [
-      { id: "focus",    name: "Focus",       pos: [-0.38, 0.38, 0.82],
+      { id: "focus",    name: "Focus",
         blurb: "People who want to stay sharp often choose pinene- and limonene-forward sativas and hybrids." },
-      { id: "uplift",   name: "Uplifted",    pos: [0.38, 0.38, 0.82],
+      { id: "uplift",   name: "Uplifted",
         blurb: "For social, bright days, people often reach for limonene and terpinolene." },
-      { id: "stress",   name: "Ease stress", pos: [-0.92, 0.05, 0.0],
+      { id: "stress",   name: "Ease stress",
         blurb: "Linalool's floral notes, with a little myrcene, are a common pick for taking the edge off." },
-      { id: "pain",     name: "Body ease",   pos: [0.0, 0.78, 0.05],
+      { id: "pain",     name: "Body ease",
         blurb: "People looking for body comfort often pick myrcene-rich, terpene-heavy indicas and hybrids." },
-      { id: "sleep",    name: "Wind down",   pos: [0.15, 0.28, -0.95],
+      { id: "sleep",    name: "Wind down",
         blurb: "For bedtime, people often choose myrcene and linalool with an indica lean." },
-      { id: "appetite", name: "Appetite",    pos: [0.9, -0.12, 0.05],
+      { id: "appetite", name: "Appetite",
         blurb: "Myrcene and limonene together are a common pick for people who want an appetite nudge." },
     ],
   },

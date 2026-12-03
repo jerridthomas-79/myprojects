@@ -17,30 +17,30 @@ js/journey.config.js   ALL editable copy, questions, answers, weights, shelves
 js/products.js         shelf rules, product cards, formatting
 js/store.js            SVG store + storefront drawing, zones, pan/zoom, walk path
 js/journey.js          question flow + scoring engine
-js/flavormap.js        the 3D Flavor Map (canvas)
+js/flavormap.js        the 3D Flavor Orbits (canvas)
 js/app.js              screen routing: gate → landing → store → journey → results
 data/flower.json       menu snapshot (135 products, pulled 2026-12-03)
 assets/                put the client's logo here
 ```
 
-## Flavor Map
+## Flavor Orbits
 
-A second way to explore the menu. A glowing, brain-shaped point cloud sits in the middle with six
-effect regions on it (Focus, Uplifted, Ease stress, Body ease, Wind down, Appetite). Every flower on
-the menu is a light around it, coloured by its top terpene, beaming into the effect it fits best
-(and faintly into a second one when it's close).
+A second way to explore the menu, drawn in 3D on a canvas. A glowing wireframe core sits inside six
+tilted orbit rings, one per effect (Focus, Uplifted, Ease stress, Body ease, Wind down, Appetite).
+Every flower on the menu is a bead circling its ring, trailing the colour of its top terpene.
 
-- Drag to spin, pinch or scroll to zoom. Zooming in homes in on the flower nearest your finger or
-  cursor; zoom all the way in and its card opens with flavor notes written from the lab data.
-- Tap an effect (or its chip at the bottom) to see every flower beaming there.
-- ‹ › on a flower card steps through the other flowers in the same effect.
+- Drag to spin, pinch or scroll to zoom. Zooming in homes in on the bead nearest your finger or
+  cursor; the orbits slow to a stop and its card opens with flavor notes written from the lab data.
+- Tap a ring (or its chip at the bottom) to swing it face-on with every flower on it labelled.
+- ‹ › on a flower card steps through the other flowers on the same ring.
 - The reset button (⟲), "Zoom out", or Escape returns to the full view.
-- After Find Your Flavor, "See them on the Flavor Map" lights up just your picks (★ My picks).
+- After Find Your Flavor, "See them in orbit" lights up just your picks (★ My picks).
 
-How flowers are assigned: each one is scored with the weights of the matching answer to the
-journey's first question ("What are you hoping for today?"), then scores are compared within each
-effect, so editing those weights in the config moves the beams too. Effect names, blurbs and
-positions on the brain are in `flavorMap` in the config.
+How flowers are placed: each one is scored with the weights of the matching answer to the
+journey's first question, then compared within each effect. With `balance: true` (in
+`flavorMap` in the config) every ring gets an even share: the best fits are placed first, and a
+flower whose favourite ring is already full goes to its next-best ring, with its favourite shown
+on its card as "also fits". Set `balance: false` to let every flower sit on its single best fit.
 
 ## Try it locally
 

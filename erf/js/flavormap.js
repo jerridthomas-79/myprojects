@@ -1,7 +1,8 @@
-/* Flavor Map: a 3D "flavor mind". A brain-shaped nebula of points, with glowing effect
- * regions on its surface. Every flower on the menu floats around it and beams into the
- * effect its terpenes + type fit best. Drag to spin, zoom all the way into a flower to
- * open its card. Drawn on a 2D canvas with a small hand-rolled 3D projection. */
+/* Flavor Orbits: a 3D vector "atom" of flavor. A glowing wireframe core sits inside six
+ * tilted orbit rings, one per effect. Every flower on the menu is a bead circling the ring
+ * of the effect it fits, trailing its terpene colour. Tap a ring to swing it face-on with
+ * every flower labelled; pinch into a bead and the orbits slow to a stop and its card opens.
+ * Drawn on a 2D canvas with a small hand-rolled 3D projection. */
 (function () {
   "use strict";
   const FYF = window.FYF;
@@ -19,6 +20,7 @@
   const norm = (a) => mul(a, 1 / (len(a) || 1));
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const TAU = Math.PI * 2;
   function rng(seed) {
     return function () {
       seed |= 0;
@@ -28,12 +30,6 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  const fib = (i, n) => {
-    const y = 1 - (2 * (i + 0.5)) / n;
-    const r = Math.sqrt(1 - y * y);
-    const th = i * 2.399963229728653;
-    return [Math.cos(th) * r, y, Math.sin(th) * r];
-  };
   function hexToRgb(h) {
     const n = parseInt(h.replace("#", ""), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -48,120 +44,103 @@
   let host, canvas, ctx, ui = {};
   let W = 0, H = 0, DPR = 1, F = 1;
   let built = false, running = false, raf = 0, last = 0, time = 0, idle = 0;
-  let brain = [], links = [], dust = [], effects = [], flowers = [], sparks = [];
-  const DEFAULT = { yaw: 0.55, pitch: 0.24, d: 4.7 };
+  let rings = [], flowers = [], stars = [];
+  let speed = 1; // orbit speed multiplier, eases toward speedTarget
+  const DEFAULT = { yaw: 0.5, pitch: 0.42, d: 6.5 };
   const cam = { yaw: DEFAULT.yaw, pitch: DEFAULT.pitch, d: DEFAULT.d, T: [0, 0, 0] };
   const tgt = { yaw: DEFAULT.yaw, pitch: DEFAULT.pitch, d: DEFAULT.d, T: [0, 0, 0] };
-  let basis = null;
   const view = { cx: 0, cy: 0 };
-  let focus = null, effectSel = null, hover = null, picksOn = false;
+  let basis = null;
+  let focus = null, ringSel = null, hover = null, picksOn = false;
   let picks = new Set(), myGoals = new Set();
-  let cardMode = null; // "flower" | "effect" | null
+  let cardMode = null;
 
-  /* ---------- build the scene ---------- */
-  function buildBrain() {
-    const r = rng(11);
-    const pts = [];
-    const hemi = (side, n) => {
-      for (let i = 0; i < n; i++) {
-        const [x, y, z] = fib(i, n);
-        const th = Math.atan2(z, x);
-        // folds (gyri): a couple of crossing waves pushed in and out of the surface
-        const w = 1 + 0.06 * Math.sin(8 * th + 6 * y) * Math.cos(9 * y + 2 * th) + 0.03 * Math.sin(17 * th - 11 * y);
-        let px = 0.58 * x * w + side * 0.34;
-        let py = 0.68 * y * w;
-        let pz = 0.98 * z * w;
-        if (side * px < 0.03) px = side * (0.03 + r() * 0.02); // flat inner wall: leaves the centre groove
-        if (py < -0.32) py = -0.32 + (py + 0.32) * 0.45; // flatter underside
-        if (pz > 0.55) py *= 0.96; // slightly lower frontal lobe
-        pts.push({ p: [px, py, pz], a: 0.55 + r() * 0.45 });
-      }
-    };
-    hemi(-1, 430);
-    hemi(1, 430);
-    // cerebellum: a striped little bun at the back, underneath
-    for (let i = 0; i < 140; i++) {
-      const [x, y, z] = fib(i, 140);
-      const stripe = 1 + 0.08 * Math.sin(y * 22);
-      pts.push({ p: [x * 0.52 * stripe, -0.47 + y * 0.22, -0.6 + z * 0.3 * stripe], a: 0.5 + r() * 0.4 });
-    }
-    // brain stem
-    for (let i = 0; i < 36; i++) {
-      const t = i / 35;
-      const a = r() * Math.PI * 2;
-      pts.push({ p: [Math.cos(a) * 0.09, lerp(-0.45, -1.05, t), lerp(-0.25, -0.42, t) + Math.sin(a) * 0.09], a: 0.5 });
-    }
-    brain = pts;
-    // connect near neighbours (neural mesh)
-    const seen = new Set();
-    for (let i = 0; i < pts.length; i++) {
-      const near = [];
-      for (let j = 0; j < pts.length; j++) {
-        if (i === j) continue;
-        const dd = len(sub(pts[i].p, pts[j].p));
-        if (dd < 0.21) near.push([dd, j]);
-      }
-      near.sort((a, b) => a[0] - b[0]);
-      near.slice(0, 2).forEach(([, j]) => {
-        const k = i < j ? i + "," + j : j + "," + i;
-        if (!seen.has(k)) {
-          seen.add(k);
-          links.push([i, j]);
-        }
-      });
-    }
-    // drifting nebula dust
-    for (let i = 0; i < 280; i++) {
-      const dir = norm([r() * 2 - 1, r() * 2 - 1, r() * 2 - 1]);
-      dust.push({ p: mul(dir, 2.6 + r() * 5), a: 0.15 + r() * 0.35, tw: r() * 6.28 });
-    }
-  }
-
-  function buildEffects() {
+  /* ---------- build ---------- */
+  function buildRings() {
     const goalQ = CFG.journey.questions.find((q) => q.id === "goal");
     const list = M.effects.filter((e) => goalQ.answers.some((a) => a.id === e.id));
-    effects = list.map((e, i) => {
-      const pos = e.pos ? norm(e.pos) : fib(i, list.length);
-      // sit just outside the brain surface
-      const surf = [pos[0] * 0.98, pos[1] * 0.78, pos[2] * 1.04];
-      return { id: e.id, name: e.name, blurb: e.blurb, goal: goalQ.answers.find((a) => a.id === e.id), pos: surf, dir: norm(pos), count: 0 };
+    // ring tilts: normals spread over the upper hemisphere, like an atom model
+    const n = list.length;
+    rings = list.map((e, i) => {
+      const az = (i / n) * TAU + 0.3;
+      const tilt = 0.35 + (i % 2) * 0.55; // alternate shallow / steep
+      const normal = norm([Math.sin(tilt) * Math.cos(az), Math.cos(tilt), Math.sin(tilt) * Math.sin(az)]);
+      const a = norm(cross(normal, Math.abs(normal[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+      const b = cross(normal, a);
+      const R = 1.35 + i * 0.24;
+      return {
+        id: e.id, name: e.name, blurb: e.blurb,
+        goal: goalQ.answers.find((x) => x.id === e.id),
+        normal, a, b, R,
+        omega: (0.42 / Math.pow(R, 1.2)) * (i % 2 ? -1 : 1), // inner rings faster, alternate direction
+        phase: i * 1.1,
+        members: [],
+      };
     });
   }
+  const ringPoint = (r, th, rad) => add(mul(r.a, Math.cos(th) * (rad || r.R)), mul(r.b, Math.sin(th) * (rad || r.R)));
 
   function buildFlowers() {
     const P = FYF.products;
-    // score every product for every effect, then z-score per effect so each gets a fair share
-    const raw = effects.map((e) => P.map((p) => FYF.scoreProduct(p, [e.goal]).score));
+    // score every product for every effect, z-score per effect
+    const raw = rings.map((r) => P.map((p) => FYF.scoreProduct(p, [r.goal]).score));
     const stats = raw.map((row) => {
       const mean = row.reduce((s, v) => s + v, 0) / row.length;
       const sd = Math.sqrt(row.reduce((s, v) => s + (v - mean) * (v - mean), 0) / row.length) || 1;
       return { mean, sd };
     });
-    const r = rng(29);
+    const z = (k, i) => (raw[k][i] - stats[k].mean) / stats[k].sd;
+
+    // balanced assignment: best fits are placed first, each ring holds an even share
+    const cap = M.balance === false ? Infinity : Math.ceil(P.length / rings.length);
+    const pairs = [];
+    P.forEach((_, i) => rings.forEach((_, k) => pairs.push([z(k, i), i, k])));
+    pairs.sort((x, y) => y[0] - x[0]);
+    const assigned = new Array(P.length).fill(-1);
+    const counts = rings.map(() => 0);
+    pairs.forEach(([zz, i, k]) => {
+      if (assigned[i] === -1 && counts[k] < cap) {
+        assigned[i] = k;
+        counts[k]++;
+      }
+    });
+
     flowers = P.map((p, i) => {
-      const zs = effects.map((e, k) => ({ k, z: (raw[k][i] - stats[k].mean) / stats[k].sd }));
-      zs.sort((a, b) => b.z - a.z);
-      const prim = effects[zs[0].k];
-      const second = zs[1].z > 0.5 && zs[0].z - zs[1].z < 0.55 ? effects[zs[1].k] : null;
-      prim.count++;
-      const dir = norm(add(mul(prim.dir, 1.2), mul(fib(i, P.length), 0.85)));
-      const radius = 1.75 + r() * 0.6;
+      const k = assigned[i];
+      const ring = rings[k];
+      // the best other fit (this is its top fit if the ring it liked most was full)
+      let alt = null, altZ = -Infinity;
+      rings.forEach((r, kk) => {
+        if (kk !== k && z(kk, i) > altZ) {
+          altZ = z(kk, i);
+          alt = r;
+        }
+      });
       const color = p.hasTerps ? FYF.TERP_COLORS[p.dominant] || NOTERP : NOTERP;
       return {
-        p, i,
-        home: mul(dir, radius),
-        pos: mul(dir, radius),
-        prim, second,
-        strength: clamp((zs[0].z + 1.2) / 3, 0.3, 1),
+        p, i, ring,
+        also: altZ > 0.4 ? alt : null,
+        strength: clamp((z(k, i) + 1.2) / 3, 0.25, 1),
         color, rgb: hexToRgb(color),
-        size: 0.035 + Math.min(p.total || 0.8, 3.6) * 0.012,
-        phase: r() * 6.283,
-        speed: 0.22 + r() * 0.18,
+        size: 0.045 + Math.min(p.total || 0.8, 3.6) * 0.012,
+        th0: 0,
+        pos: [0, 0, 0],
       };
     });
+    // spread each ring's members evenly, strongest fits first
+    rings.forEach((r) => {
+      r.members = flowers.filter((f) => f.ring === r).sort((a, b) => b.strength - a.strength);
+      r.members.forEach((f, j) => (f.th0 = (j / r.members.length) * TAU));
+    });
+
+    const rr = rng(5);
+    for (let i = 0; i < 320; i++) {
+      const dir = norm([rr() * 2 - 1, rr() * 2 - 1, rr() * 2 - 1]);
+      stars.push({ p: mul(dir, 6 + rr() * 8), a: 0.2 + rr() * 0.5, tw: rr() * TAU });
+    }
   }
 
-  /* glow sprites, one per colour */
+  /* glow sprites */
   const sprites = {};
   function sprite(rgb) {
     const key = rgb.join(",");
@@ -171,8 +150,8 @@
     const g = c.getContext("2d");
     const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     grd.addColorStop(0, `rgba(${key},1)`);
-    grd.addColorStop(0.18, `rgba(${key},0.75)`);
-    grd.addColorStop(0.45, `rgba(${key},0.18)`);
+    grd.addColorStop(0.2, `rgba(${key},0.7)`);
+    grd.addColorStop(0.5, `rgba(${key},0.15)`);
     grd.addColorStop(1, `rgba(${key},0)`);
     g.fillStyle = grd;
     g.fillRect(0, 0, 64, 64);
@@ -197,12 +176,12 @@
     return [view.cx + dot(v, basis.r) * s, view.cy - dot(v, basis.u) * s, z, s];
   }
   const angDiff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-
   function lookFrom(dir, d) {
-    tgt.yaw = Math.atan2(dir[0], dir[2]);
-    tgt.pitch = clamp(Math.asin(clamp(dir[1], -1, 1)), -1.15, 1.15);
+    tgt.yaw = cam.yaw + angDiff(cam.yaw, Math.atan2(dir[0], dir[2]));
+    tgt.pitch = clamp(Math.asin(clamp(dir[1], -1, 1)), -1.3, 1.3);
     if (d != null) tgt.d = d;
   }
+  const nearFade = (q) => (q ? clamp((q[2] - 0.25) / 0.6, 0, 1) : 0);
 
   /* ---------- frame ---------- */
   function frame(now) {
@@ -213,14 +192,20 @@
     if (!reduce()) time += dt;
     idle += dt;
 
-    // camera easing
     const k = reduce() ? 1 : 1 - Math.pow(0.0025, dt);
-    if (!focus && !effectSel && !dragging && idle > 2.5 && !reduce()) tgt.yaw += dt * 0.09;
+    const speedTarget = reduce() ? 0 : focus ? 0 : ringSel ? 0.25 : 1;
+    speed = lerp(speed, speedTarget, 1 - Math.pow(0.05, dt));
+    rings.forEach((r) => (r.phase += r.omega * speed * dt));
+    if (!focus && !ringSel && !dragging && idle > 2.5 && !reduce()) tgt.yaw += dt * 0.07;
+
     cam.yaw += angDiff(cam.yaw, tgt.yaw) * k;
     cam.pitch = lerp(cam.pitch, tgt.pitch, k);
     cam.d = lerp(cam.d, tgt.d, k);
+    flowers.forEach((f) => (f.pos = ringPoint(f.ring, f.th0 + f.ring.phase)));
+    if (focus) tgt.T = focus.pos;
     cam.T = [lerp(cam.T[0], tgt.T[0], k), lerp(cam.T[1], tgt.T[1], k), lerp(cam.T[2], tgt.T[2], k)];
     updateBasis();
+
     const open = !ui.card.hidden;
     const mobile = W < 760;
     const vx = open && !mobile ? (W - Math.min(380, W * 0.4) - 68) / 2 : W / 2;
@@ -228,16 +213,7 @@
     view.cx = lerp(view.cx || vx, vx, k);
     view.cy = lerp(view.cy || vy, vy, k);
 
-    // flowers drift a little around their home
-    flowers.forEach((fl) => {
-      const t = time * fl.speed + fl.phase;
-      fl.pos = add(fl.home, [Math.sin(t) * 0.04, Math.cos(t * 1.3) * 0.05, Math.sin(t * 0.7) * 0.04]);
-    });
-    if (focus) tgt.T = focus.pos;
-
     draw();
-
-    // show the flower card once we're properly zoomed in
     if (focus && cam.d < 1.7 && cardMode !== "flower") openFlowerCard(focus);
   }
 
@@ -246,168 +222,177 @@
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = 1;
-    const bg = g.createRadialGradient(W / 2, H * 0.48, 0, W / 2, H * 0.48, Math.max(W, H) * 0.75);
-    bg.addColorStop(0, "#14241c");
-    bg.addColorStop(0.55, "#0e1512");
-    bg.addColorStop(1, "#090e0c");
+    const bg = g.createRadialGradient(view.cx, view.cy, 0, view.cx, view.cy, Math.max(W, H) * 0.8);
+    bg.addColorStop(0, "#132219");
+    bg.addColorStop(0.5, "#0d1511");
+    bg.addColorStop(1, "#080c0a");
     g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = "lighter";
+    const dimAll = !!(focus || ringSel || picksOn);
 
-    const dimAll = focus || effectSel || picksOn;
-
-    // dust
-    dust.forEach((d) => {
-      const q = project(d.p);
+    // stars
+    g.fillStyle = "rgb(190,230,210)";
+    stars.forEach((s) => {
+      const q = project(s.p);
       if (!q) return;
-      g.globalAlpha = d.a * (0.6 + 0.4 * Math.sin(time * 1.3 + d.tw));
-      g.fillStyle = "rgb(150,220,190)";
-      const s = Math.max(0.6, q[3] * 0.008);
-      g.fillRect(q[0], q[1], s, s);
+      g.globalAlpha = s.a * (0.55 + 0.45 * Math.sin(time * 1.1 + s.tw));
+      g.fillRect(q[0], q[1], 1.2, 1.2);
     });
 
-    // soft glow behind the brain
-    const core = project([0, 0, 0]);
-    if (core) {
-      const cs = core[3] * 1.5;
-      g.globalAlpha = dimAll ? 0.12 : 0.22;
-      g.drawImage(sprite(MINT), core[0] - cs, core[1] - cs, cs * 2, cs * 2);
-    }
-    // brain
-    const bp = brain.map((b) => project(b.p));
-    g.globalAlpha = dimAll ? 0.1 : 0.2;
-    g.strokeStyle = `rgb(${MINT})`;
-    g.lineWidth = 1;
-    g.beginPath();
-    links.forEach(([i, j]) => {
-      const a = bp[i], b = bp[j];
-      if (a && b) {
-        g.moveTo(a[0], a[1]);
-        g.lineTo(b[0], b[1]);
+    drawCore(g, dimAll);
+
+    // rings (back halves dimmer, front halves brighter)
+    rings.forEach((r) => {
+      const on = ringOn(r);
+      const base = on ? (ringSel === r ? 0.95 : dimAll ? 0.75 : 0.55) : 0.1;
+      const N = 120;
+      let prev = null;
+      g.lineWidth = ringSel === r ? 2 : 1.25;
+      for (let i = 0; i <= N; i++) {
+        const q = project(ringPoint(r, (i / N) * TAU));
+        if (prev && q) {
+          const depth = clamp(1.4 - (q[2] - cam.d + 2) * 0.32, 0.25, 1);
+          g.globalAlpha = base * depth * nearFade(q);
+          g.strokeStyle = `rgb(${GOLD})`;
+          g.beginPath();
+          g.moveTo(prev[0], prev[1]);
+          g.lineTo(q[0], q[1]);
+          g.stroke();
+        }
+        prev = q;
       }
-    });
-    g.stroke();
-    g.fillStyle = `rgb(${MINT})`;
-    brain.forEach((b, i) => {
-      const q = bp[i];
-      if (!q) return;
-      const depth = clamp(1.25 - (q[2] - cam.d + 1.2) * 0.45, 0.25, 1);
-      g.globalAlpha = b.a * depth * (dimAll ? 0.45 : 0.9);
-      const s = Math.max(1, q[3] * 0.013);
-      g.fillRect(q[0] - s / 2, q[1] - s / 2, s, s);
-    });
-
-    // synapse sparks: random links flash gold
-    if (!reduce() && Math.random() < 0.35) sparks.push({ l: links[(Math.random() * links.length) | 0], t: 0 });
-    g.strokeStyle = `rgb(${GOLD})`;
-    g.lineWidth = 1.4;
-    sparks = sparks.filter((s) => (s.t += 0.016) < 0.7);
-    sparks.forEach((s) => {
-      const a = bp[s.l[0]], b = bp[s.l[1]];
-      if (!a || !b) return;
-      g.globalAlpha = Math.sin((s.t / 0.7) * Math.PI) * 0.8;
+      // fine inner guide ring with tick marks: the "instrument" look
+      g.globalAlpha = base * 0.35;
+      g.strokeStyle = `rgb(${MINT})`;
+      g.lineWidth = 1;
       g.beginPath();
-      g.moveTo(a[0], a[1]);
-      g.lineTo(b[0], b[1]);
+      for (let i = 0; i < 48; i++) {
+        const th = (i / 48) * TAU;
+        const a = project(ringPoint(r, th, r.R - 0.05));
+        const b = project(ringPoint(r, th, r.R - (i % 4 ? 0.09 : 0.16)));
+        if (a && b) {
+          g.moveTo(a[0], a[1]);
+          g.lineTo(b[0], b[1]);
+        }
+      }
       g.stroke();
     });
 
-    // effect nodes (project now, draw after beams)
-    effects.forEach((e) => (e.q = project(e.pos)));
-
-    // beams
-    flowers.forEach((fl) => {
-      fl.q = project(fl.pos);
-      fl.vis = visibility(fl);
+    // beads with comet trails, far to near
+    flowers.forEach((f) => {
+      f.q = project(f.pos);
+      f.vis = visibility(f);
     });
-    g.lineWidth = 1;
-    flowers.forEach((fl) => {
-      if (!fl.q) return;
-      [fl.prim, fl.second].forEach((e, n) => {
-        if (!e || !e.q) return;
-        const ev = effectSel ? (effectSel === e ? 1 : 0.15) : 1;
-        const a = fl.vis * ev * (n ? 0.28 : dimAll ? 0.75 : 0.42) * fl.strength * nearFade(fl.q);
-        if (a < 0.02) return;
-        const grd = g.createLinearGradient(fl.q[0], fl.q[1], e.q[0], e.q[1]);
-        grd.addColorStop(0, `rgba(${fl.rgb},${a})`);
-        grd.addColorStop(1, `rgba(${GOLD},${a * 0.5})`);
-        g.globalAlpha = 1;
-        g.strokeStyle = grd;
-        g.lineWidth = fl === focus || fl === hover ? 2 : 1;
-        g.beginPath();
-        g.moveTo(fl.q[0], fl.q[1]);
-        g.lineTo(e.q[0], e.q[1]);
-        g.stroke();
-        // light pulse travelling down the beam into the effect
-        if (!reduce() && a > 0.08) {
-          const t = (time * (0.35 + fl.speed * 0.5) + fl.phase + n * 0.5) % 1;
-          const q = project([lerp(fl.pos[0], e.pos[0], t), lerp(fl.pos[1], e.pos[1], t), lerp(fl.pos[2], e.pos[2], t)]);
-          if (q) {
-            const s = Math.max(4, q[3] * 0.05);
-            g.globalAlpha = Math.min(1, a * 1.6) * Math.sin(t * Math.PI);
-            g.drawImage(sprite(fl.rgb), q[0] - s, q[1] - s, s * 2, s * 2);
-          }
-        }
-      });
-    });
-
-    // effect nodes
-    effects.forEach((e) => {
-      if (!e.q) return;
-      const on = effectSel ? effectSel === e : focus ? focus.prim === e || focus.second === e : picksOn ? myGoals.has(e.id) : true;
-      const pulse = reduce() ? 1 : 1 + 0.12 * Math.sin(time * 2.2 + e.pos[0] * 3);
-      const s = Math.max(14, e.q[3] * 0.2) * pulse * (on ? 1 : 0.7);
-      g.globalAlpha = on ? 0.95 : 0.35;
-      g.drawImage(sprite(GOLD), e.q[0] - s, e.q[1] - s, s * 2, s * 2);
-      g.globalAlpha = on ? 1 : 0.5;
-      g.fillStyle = "#fff6dc";
-      g.beginPath();
-      g.arc(e.q[0], e.q[1], Math.max(2.5, e.q[3] * 0.018), 0, 6.283);
-      g.fill();
-    });
-
-    // flowers, far to near
     const order = flowers.filter((f) => f.q).sort((a, b) => b.q[2] - a.q[2]);
-    order.forEach((fl) => {
-      const q = fl.q;
-      const nf = fl === focus ? 1 : nearFade(q);
+    order.forEach((f) => {
+      const q = f.q;
+      const nf = f === focus ? 1 : nearFade(q);
       if (nf < 0.02) return;
-      const s = clamp(q[3] * fl.size * 3.2, 5, fl === focus ? 120 : 70);
-      g.globalAlpha = fl.vis * nf;
-      g.drawImage(sprite(fl.rgb), q[0] - s, q[1] - s, s * 2, s * 2);
-      g.globalAlpha = Math.min(1, fl.vis + 0.1) * nf;
+      const a = f.vis * nf;
+      // trail
+      if (speed > 0.05) {
+        const dir = Math.sign(f.ring.omega);
+        let prev = q;
+        for (let s = 1; s <= 7; s++) {
+          const t = project(ringPoint(f.ring, f.th0 + f.ring.phase - dir * s * 0.035));
+          if (!t) break;
+          g.globalAlpha = a * (1 - s / 8) * 0.7 * Math.min(1, speed);
+          g.strokeStyle = `rgb(${f.rgb})`;
+          g.lineWidth = Math.max(1, q[3] * f.size * 0.5 * (1 - s / 9));
+          g.beginPath();
+          g.moveTo(prev[0], prev[1]);
+          g.lineTo(t[0], t[1]);
+          g.stroke();
+          prev = t;
+        }
+      }
+      const s = clamp(q[3] * f.size * 3, 5, f === focus ? 130 : 70);
+      g.globalAlpha = a;
+      g.drawImage(sprite(f.rgb), q[0] - s, q[1] - s, s * 2, s * 2);
       g.fillStyle = "#ffffff";
       g.beginPath();
-      g.arc(q[0], q[1], clamp(q[3] * fl.size * 0.38, 1.4, 14), 0, 6.283);
+      g.arc(q[0], q[1], clamp(q[3] * f.size * 0.35, 1.5, 14), 0, TAU);
       g.fill();
-      if (picks.has(fl.p.id) && (picksOn || !dimAll)) ring(g, q, s * 0.75, GOLD, 0.9);
-      if (fl === focus || fl === hover) ring(g, q, s * 0.8, [255, 255, 255], 0.9);
+      if (picks.has(f.p.id) && (picksOn || !dimAll)) ring(g, q, s * 0.7, GOLD, 0.95 * nf);
+      if (f === focus || f === hover) ring(g, q, s * 0.75, [255, 255, 255], 0.9);
     });
 
-    // labels (normal blending), nudged so they don't overlap
+    // labels
     g.globalCompositeOperation = "source-over";
     placed = [];
-    effects.forEach((e) => {
-      if (!e.q) return;
-      const on = effectSel ? effectSel === e : focus ? focus.prim === e || focus.second === e : true;
-      label(g, e.q[0], e.q[1] - Math.max(16, e.q[3] * 0.08), e.name, on ? 1 : 0.45, true);
+    rings.forEach((r) => {
+      // put the ring's label at its highest point on screen
+      let best = null;
+      for (let i = 0; i < 36; i++) {
+        const q = project(ringPoint(r, (i / 36) * TAU));
+        if (q && (!best || q[1] < best[1])) best = q;
+      }
+      r.q = best;
+      if (best) label(g, best[0], best[1] - 14, `${r.name}`, ringOn(r) ? 1 : 0.35, true);
     });
     const named = order.filter(
-      (fl) => fl === focus || fl === hover || (picksOn && picks.has(fl.p.id)) || (effectSel && fl.prim === effectSel && fl.q[3] > F / 3.4)
+      (f) => f === focus || f === hover || (picksOn && picks.has(f.p.id)) || (ringSel && f.ring === ringSel)
     );
-    named.slice(-14).forEach((fl) => label(g, fl.q[0], fl.q[1] + Math.max(14, fl.q[3] * fl.size * 1.6) + 6, fl.p.name, fl.vis, false));
+    named.slice(-28).forEach((f) => label(g, f.q[0], f.q[1] + clamp(f.q[3] * f.size * 1.5, 10, 40) + 8, f.p.name, f.vis * nearFade(f.q) || 1, false));
   }
 
-  // things very close to the camera fade out instead of filling the screen
-  function nearFade(q) {
-    return q ? clamp((q[2] - 0.25) / 0.6, 0, 1) : 0;
+  function drawCore(g, dim) {
+    const c = project([0, 0, 0]);
+    if (!c) return;
+    // glow
+    const gs = c[3] * 1.1;
+    g.globalAlpha = dim ? 0.18 : 0.3;
+    g.drawImage(sprite(MINT), c[0] - gs, c[1] - gs, gs * 2, gs * 2);
+    // wireframe sphere: latitude + longitude lines, slowly turning
+    const R = 0.62, spin = time * 0.25;
+    g.strokeStyle = `rgb(${MINT})`;
+    g.lineWidth = 1;
+    g.globalAlpha = dim ? 0.25 : 0.5;
+    g.beginPath();
+    for (let lat = -2; lat <= 2; lat++) {
+      const y = (lat / 3) * R;
+      const rr = Math.sqrt(R * R - y * y);
+      let first = true;
+      for (let i = 0; i <= 40; i++) {
+        const th = (i / 40) * TAU;
+        const q = project([Math.cos(th) * rr, y, Math.sin(th) * rr]);
+        if (!q) { first = true; continue; }
+        if (first) g.moveTo(q[0], q[1]);
+        else g.lineTo(q[0], q[1]);
+        first = false;
+      }
+    }
+    for (let lon = 0; lon < 8; lon++) {
+      const ph = (lon / 8) * Math.PI + spin;
+      let first = true;
+      for (let i = 0; i <= 40; i++) {
+        const th = (i / 40) * TAU;
+        const q = project([Math.cos(ph) * Math.sin(th) * R, Math.cos(th) * R, Math.sin(ph) * Math.sin(th) * R]);
+        if (!q) { first = true; continue; }
+        if (first) g.moveTo(q[0], q[1]);
+        else g.lineTo(q[0], q[1]);
+        first = false;
+      }
+    }
+    g.stroke();
+    // bright heart
+    const hs = c[3] * 0.22 * (1 + 0.08 * Math.sin(time * 2));
+    g.globalAlpha = dim ? 0.5 : 0.9;
+    g.drawImage(sprite(GOLD), c[0] - hs, c[1] - hs, hs * 2, hs * 2);
   }
 
-  function visibility(fl) {
-    if (focus) return fl === focus ? 1 : fl.prim === focus.prim ? 0.35 : 0.14;
-    if (effectSel) return fl.prim === effectSel ? 1 : fl.second === effectSel ? 0.7 : 0.1;
-    if (picksOn) return picks.has(fl.p.id) ? 1 : 0.12;
-    return 0.85;
+  function ringOn(r) {
+    if (ringSel) return ringSel === r;
+    if (focus) return focus.ring === r || focus.also === r;
+    if (picksOn && myGoals.size) return myGoals.has(r.id);
+    return true;
+  }
+  function visibility(f) {
+    if (focus) return f === focus ? 1 : f.ring === focus.ring ? 0.45 : 0.15;
+    if (ringSel) return f.ring === ringSel ? 1 : 0.08;
+    if (picksOn) return picks.has(f.p.id) ? 1 : 0.12;
+    return 0.9;
   }
 
   function ring(g, q, r, rgb, a) {
@@ -417,7 +402,7 @@
     g.strokeStyle = `rgb(${rgb})`;
     g.lineWidth = 1.5;
     g.beginPath();
-    g.arc(q[0], q[1], Math.max(7, r), 0, 6.283);
+    g.arc(q[0], q[1], Math.max(7, r), 0, TAU);
     g.stroke();
     g.globalCompositeOperation = prev;
   }
@@ -452,78 +437,92 @@
   /* ---------- picking ---------- */
   function pick(sx, sy, radius) {
     let best = null, bd = radius || 26;
-    effects.forEach((e) => {
-      if (!e.q) return;
-      const d = Math.hypot(e.q[0] - sx, e.q[1] - sy);
-      if (d < Math.max(bd, 22)) {
-        bd = d;
-        best = { e };
-      }
-    });
-    flowers.forEach((fl) => {
-      if (!fl.q || fl.vis < 0.12) return;
-      const d = Math.hypot(fl.q[0] - sx, fl.q[1] - sy);
+    flowers.forEach((f) => {
+      if (!f.q || f.vis < 0.12 || nearFade(f.q) < 0.3) return;
+      const d = Math.hypot(f.q[0] - sx, f.q[1] - sy);
       if (d < bd) {
         bd = d;
-        best = { fl };
+        best = { fl: f };
       }
     });
-    return best;
+    if (best) return best;
+    // otherwise: a ring label, or the ring line itself
+    rings.forEach((r) => {
+      if (r.q && Math.hypot(r.q[0] - sx, r.q[1] - 14 - sy) < 40) best = best || { r };
+    });
+    if (best) return best;
+    let rb = null, rd = 14;
+    rings.forEach((r) => {
+      for (let i = 0; i < 72; i++) {
+        const q = project(ringPoint(r, (i / 72) * TAU));
+        if (!q) continue;
+        const d = Math.hypot(q[0] - sx, q[1] - sy);
+        if (d < rd) {
+          rd = d;
+          rb = r;
+        }
+      }
+    });
+    return rb ? { r: rb } : null;
   }
   function nearestFlower(sx, sy, maxPx) {
     let best = null, bd = maxPx;
-    flowers.forEach((fl) => {
-      if (!fl.q || fl.vis < 0.12) return;
-      const d = Math.hypot(fl.q[0] - sx, fl.q[1] - sy);
+    flowers.forEach((f) => {
+      if (!f.q || f.vis < 0.12) return;
+      const d = Math.hypot(f.q[0] - sx, f.q[1] - sy);
       if (d < bd) {
         bd = d;
-        best = fl;
+        best = f;
       }
     });
     return best;
   }
 
   /* ---------- actions ---------- */
-  function focusFlower(fl, fly) {
-    focus = fl;
+  function focusFlower(f, fly) {
+    focus = f;
+    ringSel = null;
+    syncChips();
     hover = null;
-    tgt.T = fl.pos;
-    lookFrom(norm(fl.home), fly === false ? null : 0.95);
+    tgt.T = f.pos;
+    lookFrom(norm(add(norm(f.pos), [0, 0.35, 0])), fly === false ? null : 0.95);
     idle = 0;
-    if (fly !== false) closeCard(true);
-    announce(`${fl.p.name}. Beams into ${fl.prim.name}.`);
+    if (fly !== false) closeCard();
+    announce(`${f.p.name}, on the ${f.ring.name} orbit.`);
   }
-  function selectEffect(e) {
+  function selectRing(r) {
     focus = null;
-    effectSel = e;
+    ringSel = r;
     picksOn = false;
-    tgt.T = mul(e.pos, 0.45);
-    lookFrom(norm(add(e.dir, [0, 0.25, 0])), 4.0);
-    openEffectCard(e);
+    tgt.T = [0, 0, 0];
+    // look straight down the ring's axis (from whichever side we're nearer) so it's a clean circle
+    const camDir = norm(sub(basis ? basis.C : [0, 0, 1], cam.T));
+    const n = dot(camDir, r.normal) >= 0 ? r.normal : mul(r.normal, -1);
+    lookFrom(norm(add(n, mul(camDir, 0.15))), r.R * 2.9 + 0.6);
+    openRingCard(r);
     syncChips();
   }
   function reset() {
     focus = null;
-    effectSel = null;
+    ringSel = null;
     hover = null;
     tgt.T = [0, 0, 0];
     tgt.d = DEFAULT.d;
     tgt.pitch = DEFAULT.pitch;
     closeCard();
     syncChips();
-    announce("Showing the whole Flavor Map.");
+    announce("Showing all the Flavor Orbits.");
   }
   function zoom(factor, sx, sy) {
     idle = 0;
-    tgt.d = clamp(tgt.d * factor, 0.8, 11);
-    if (factor < 1 && !focus && tgt.d < 3.4) {
-      // zooming in: home in on the flower nearest the pointer
-      const fl = nearestFlower(sx == null ? W / 2 : sx, sy == null ? H / 2 : sy, 200) || nearestFlower(W / 2, H / 2, 9999);
-      if (fl) focusFlower(fl, false);
+    tgt.d = clamp(tgt.d * factor, 0.8, 13);
+    if (factor < 1 && !focus && tgt.d < 3.6) {
+      const f = nearestFlower(sx == null ? view.cx : sx, sy == null ? view.cy : sy, 200) || nearestFlower(view.cx, view.cy, 9999);
+      if (f) focusFlower(f, false);
     }
-    if (factor > 1 && focus && tgt.d > 3.2) {
+    if (factor > 1 && focus && tgt.d > 3.4) {
       focus = null;
-      tgt.T = effectSel ? mul(effectSel.pos, 0.45) : [0, 0, 0];
+      tgt.T = [0, 0, 0];
       if (cardMode === "flower") closeCard();
     }
   }
@@ -532,7 +531,7 @@
   function flavorNotes(p) {
     const T = CFG.terpeneInfo;
     if (!p.hasTerps)
-      return `The lab didn't list terpenes for this one, so its beam comes from its type (${p.type}) and THC. Ask to smell the jar at the counter.`;
+      return `The lab didn't list terpenes for this one, so its orbit comes from its type (${p.type}) and THC. Ask to smell the jar at the counter.`;
     const [a, b] = p.terps;
     const ia = T[a[0]] || {}, ib = (b && T[b[0]]) || {};
     let s = `Expect ${ia.smell || a[0].toLowerCase()} up front`;
@@ -544,31 +543,27 @@
     return s;
   }
 
-  function siblings(fl) {
-    return flowers.filter((x) => x.prim === fl.prim).sort((a, b) => b.strength - a.strength);
-  }
-
-  function openFlowerCard(fl) {
+  function openFlowerCard(f) {
     cardMode = "flower";
-    const p = fl.p;
-    const sib = siblings(fl);
-    const idx = sib.indexOf(fl);
+    const p = f.p;
+    const sib = f.ring.members;
+    const idx = sib.indexOf(f);
     const zones = FYF.zonesOf(p);
-    const beams = [fl.prim, fl.second]
+    const chips = [f.ring, f.also]
       .filter(Boolean)
-      .map((e, n) => `<button type="button" class="beam-chip${n ? " weak" : ""}" data-effect="${esc(e.id)}">${n ? "also " : ""}${esc(e.name)}</button>`)
+      .map((r, n) => `<button type="button" class="beam-chip${n ? " weak" : ""}" data-effect="${esc(r.id)}">${n ? "also fits " : ""}${esc(r.name)}</button>`)
       .join("");
     ui.card.innerHTML = `
       <div class="mc-head">
-        <p class="eyebrow">${picks.has(p.id) ? "★ One of your picks · " : ""}Beams into</p>
-        <div class="beams">${beams}</div>
+        <p class="eyebrow">${picks.has(p.id) ? "★ One of your picks · " : ""}Orbits in</p>
+        <div class="beams">${chips}</div>
       </div>
       ${FYF.cardHtml(p)}
       <div class="notes"><h3>${esc(M.notesLabel)}</h3><p>${esc(flavorNotes(p))}</p><p class="muted small">${esc(M.notesFine)}</p></div>
       <div class="mc-actions">
-        <button type="button" class="btn btn-ghost btn-sm" data-m="prev" aria-label="Previous flower in ${esc(fl.prim.name)}">‹</button>
-        <span class="muted small">${idx + 1} of ${sib.length} in ${esc(fl.prim.name)}</span>
-        <button type="button" class="btn btn-ghost btn-sm" data-m="next" aria-label="Next flower in ${esc(fl.prim.name)}">›</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-m="prev" aria-label="Previous flower on ${esc(f.ring.name)}">‹</button>
+        <span class="muted small">${idx + 1} of ${sib.length} on ${esc(f.ring.name)}</span>
+        <button type="button" class="btn btn-ghost btn-sm" data-m="next" aria-label="Next flower on ${esc(f.ring.name)}">›</button>
       </div>
       <div class="mc-actions">
         ${zones.length ? `<button type="button" class="btn btn-gold btn-sm" data-m="store" data-zone="${esc(zones[0])}">Find it in the store</button>` : ""}
@@ -578,16 +573,15 @@
     showCard();
   }
 
-  function openEffectCard(e) {
-    cardMode = "effect";
-    const list = flowers.filter((f) => f.prim === e).sort((a, b) => b.strength - a.strength);
-    const also = flowers.filter((f) => f.second === e).length;
+  function openRingCard(r) {
+    cardMode = "ring";
+    const also = flowers.filter((f) => f.also === r).length;
     ui.card.innerHTML = `
-      <p class="eyebrow">Effect</p>
-      <h2 class="mc-title">${esc(e.name)}</h2>
-      <p>${esc(e.blurb)}</p>
-      <p class="muted small">${list.length} flowers beam here${also ? `, ${also} more beam here faintly` : ""}. Strongest fit first.</p>
-      <ul class="mc-list">${list
+      <p class="eyebrow">Orbit</p>
+      <h2 class="mc-title">${esc(r.name)}</h2>
+      <p>${esc(r.blurb)}</p>
+      <p class="muted small">${r.members.length} flowers orbit here${also ? ` (${also} more also fit)` : ""}. Strongest fit first.</p>
+      <ul class="mc-list">${r.members
         .map(
           (f) => `<li><button type="button" data-flower="${f.i}"><i style="background:${f.color}"></i><span>${esc(f.p.name)}</span><small>${esc(
             f.p.type
@@ -603,36 +597,31 @@
     ui.card.scrollTop = 0;
     requestAnimationFrame(() => ui.card.classList.add("open"));
   }
-  function closeCard(keepMode) {
+  function closeCard() {
     ui.card.classList.remove("open");
     ui.card.hidden = true;
-    if (!keepMode) cardMode = null;
-    else cardMode = null;
+    cardMode = null;
   }
-
   function announce(t) {
     if (ui.live) ui.live.textContent = t;
   }
-
   function syncChips() {
-    ui.chips.querySelectorAll("[data-effect]").forEach((b) => b.setAttribute("aria-pressed", String(!!effectSel && effectSel.id === b.dataset.effect)));
+    ui.chips.querySelectorAll("[data-effect]").forEach((b) => b.setAttribute("aria-pressed", String(!!ringSel && ringSel.id === b.dataset.effect)));
     const pb = ui.chips.querySelector("[data-m=picks]");
     if (pb) pb.setAttribute("aria-pressed", String(picksOn));
   }
-
   function renderChips() {
     ui.chips.innerHTML =
       (picks.size ? `<button type="button" class="map-chip mine" data-m="picks" aria-pressed="${picksOn}">★ My picks</button>` : "") +
-      effects
-        .map((e) => `<button type="button" class="map-chip" data-effect="${esc(e.id)}" aria-pressed="false">${esc(e.name)} <small>${e.count}</small></button>`)
+      rings
+        .map((r) => `<button type="button" class="map-chip" data-effect="${esc(r.id)}" aria-pressed="false">${esc(r.name)} <small>${r.members.length}</small></button>`)
         .join("");
     syncChips();
   }
 
   /* ---------- input ---------- */
-  let dragging = false, down = null, moved = false;
+  let dragging = false, down = null, moved = false, lastPinch = 0;
   const ptrs = new Map();
-  let lastPinch = 0;
 
   function bindInput() {
     canvas.addEventListener("pointerdown", (e) => {
@@ -648,7 +637,6 @@
     canvas.addEventListener("pointermove", (e) => {
       const rect = canvas.getBoundingClientRect();
       if (!ptrs.has(e.pointerId)) {
-        // hover (mouse)
         const h = pick(e.clientX - rect.left, e.clientY - rect.top, 18);
         hover = h && h.fl ? h.fl : null;
         canvas.style.cursor = h ? "pointer" : "grab";
@@ -671,9 +659,8 @@
         if (lastPinch) zoom(lastPinch / dist, (a[0] + b[0]) / 2 - rect.left, (a[1] + b[1]) / 2 - rect.top);
         lastPinch = dist;
       } else {
-        const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
-        tgt.yaw -= dx * 0.006;
-        tgt.pitch = clamp(tgt.pitch + dy * 0.005, -1.2, 1.2);
+        tgt.yaw -= (e.clientX - prev[0]) * 0.006;
+        tgt.pitch = clamp(tgt.pitch + (e.clientY - prev[1]) * 0.005, -1.3, 1.3);
         cam.yaw = tgt.yaw;
         cam.pitch = tgt.pitch;
       }
@@ -687,7 +674,7 @@
         const rect = canvas.getBoundingClientRect();
         const h = pick(e.clientX - rect.left, e.clientY - rect.top, e.pointerType === "touch" ? 30 : 20);
         if (h && h.fl) focusFlower(h.fl);
-        else if (h && h.e) selectEffect(h.e);
+        else if (h && h.r) selectRing(h.r);
       }
     };
     canvas.addEventListener("pointerup", up);
@@ -706,8 +693,8 @@
       const k = e.key;
       if (k === "ArrowLeft") tgt.yaw += 0.2;
       else if (k === "ArrowRight") tgt.yaw -= 0.2;
-      else if (k === "ArrowUp") tgt.pitch = clamp(tgt.pitch + 0.15, -1.2, 1.2);
-      else if (k === "ArrowDown") tgt.pitch = clamp(tgt.pitch - 0.15, -1.2, 1.2);
+      else if (k === "ArrowUp") tgt.pitch = clamp(tgt.pitch + 0.15, -1.3, 1.3);
+      else if (k === "ArrowDown") tgt.pitch = clamp(tgt.pitch - 0.15, -1.3, 1.3);
       else if (k === "+" || k === "=") zoom(1 / 1.4);
       else if (k === "-" || k === "_") zoom(1.4);
       else return;
@@ -715,14 +702,13 @@
       e.preventDefault();
     });
 
-    // overlay UI (chips, card, controls)
     host.addEventListener("click", (e) => {
       const t = e.target.closest("[data-effect],[data-flower],[data-m]");
       if (!t || t === canvas) return;
       if (t.dataset.effect) {
-        const ef = effects.find((x) => x.id === t.dataset.effect);
-        if (effectSel === ef && t.classList.contains("map-chip")) return reset();
-        return selectEffect(ef);
+        const r = rings.find((x) => x.id === t.dataset.effect);
+        if (ringSel === r && t.classList.contains("map-chip")) return reset();
+        return selectRing(r);
       }
       if (t.dataset.flower) return focusFlower(flowers[+t.dataset.flower]);
       const m = t.dataset.m;
@@ -732,17 +718,15 @@
       else if (m === "picks") {
         picksOn = !picksOn;
         focus = null;
-        effectSel = null;
+        ringSel = null;
         closeCard();
         tgt.T = [0, 0, 0];
         tgt.d = DEFAULT.d;
         syncChips();
       } else if (m === "prev" || m === "next") {
-        const sib = siblings(focus);
+        const sib = focus.ring.members;
         const i = sib.indexOf(focus);
-        const n = sib[(i + (m === "next" ? 1 : -1) + sib.length) % sib.length];
-        cardMode = null;
-        focusFlower(n);
+        focusFlower(sib[(i + (m === "next" ? 1 : -1) + sib.length) % sib.length]);
       } else if (m === "store") {
         FYF.map.onStore && FYF.map.onStore(t.dataset.zone);
       }
@@ -758,7 +742,7 @@
     canvas.height = Math.round(H * DPR);
     canvas.style.width = W + "px";
     canvas.style.height = H + "px";
-    F = Math.min(W, H * 1.15) * 0.95;
+    F = Math.min(W, H * 1.1) * 0.95;
   }
 
   /* ---------- public ---------- */
@@ -769,13 +753,13 @@
       host = el;
       host.innerHTML = `
         <canvas class="map-canvas" tabindex="0" role="img"
-          aria-label="Flavor Map: a 3D cloud shaped like a brain with six glowing effect regions. Each menu flower is a light beaming into the effect it fits best. Use the effect buttons below to explore with a keyboard or screen reader."></canvas>
+          aria-label="Flavor Orbits: six glowing orbit rings around a core, one per effect. Each menu flower is a bead circling the ring it fits. Use the effect buttons below to explore with a keyboard or screen reader."></canvas>
         <div class="map-top">
           <h1 class="map-title">${esc(M.title)}</h1>
           <p class="map-intro">${esc(M.intro)}</p>
           <p class="map-hint">${esc(M.hint)}</p>
         </div>
-        <div class="map-ctrls" role="group" aria-label="Map view">
+        <div class="map-ctrls" role="group" aria-label="View">
           <button type="button" class="btn btn-icon" data-m="in" aria-label="Zoom in">+</button>
           <button type="button" class="btn btn-icon" data-m="out" aria-label="Zoom out">−</button>
           <button type="button" class="btn btn-icon" data-m="reset" aria-label="Reset view">⟲</button>
@@ -793,8 +777,7 @@
       ui.card = host.querySelector(".map-card");
       ui.chips = host.querySelector(".map-chips");
       ui.live = host.querySelector(".sr-only");
-      buildBrain();
-      buildEffects();
+      buildRings();
       buildFlowers();
       renderChips();
       bindInput();
@@ -813,19 +796,16 @@
       running = false;
       cancelAnimationFrame(raf);
     },
-    /* highlight the journey results: picks + chosen goals */
     setPicks(result, goals) {
       picks = new Set(result.top.map((t) => t.p.id).concat(result.flip ? [result.flip.p.id] : []));
       myGoals = new Set(goals || []);
-      if (built) {
-        picksOn = true;
-        renderChips();
-      } else picksOn = true;
+      picksOn = true;
+      if (built) renderChips();
     },
     showPicks() {
       picksOn = picks.size > 0;
       focus = null;
-      effectSel = null;
+      ringSel = null;
       if (built) {
         closeCard();
         renderChips();

@@ -372,6 +372,7 @@ a { color: var(--gold); }
   background: linear-gradient(90deg, var(--text), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .map-intro { font-size: 0.88rem; color: var(--muted); margin: 0; text-shadow: 0 1px 8px #0b110e; }
+.map:has(.map-card.open) .map-intro, .map:has(.map-card.open) .map-hint { display: none; }
 .map-hint { font-size: 0.75rem; color: var(--mint); margin: 6px 0 0; opacity: 0.85; }
 .map-ctrls { position: absolute; right: 12px; top: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 3; }
 .map-legend {
