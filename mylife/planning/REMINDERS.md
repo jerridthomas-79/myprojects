@@ -24,5 +24,5 @@ Each topic comes with two choices: **Let's discuss now** or **Remind me tomorrow
 
 ## Waiting on the owner
 
-- Does **Save** now work for pasted Google Maps links and share messages (fixed in `3414c8d`)? If not, note what was pasted and the exact message.
+- Answered Dec 03: Save did nothing for a bare `maps.app.goo.gl` link. Short links hide the location behind a redirect browsers can't follow, so Save now opens Place on map (`eb2e597`). Possible later: a US Census geocoder fallback for addresses Nominatim misses (untested: its host was blocked in the build sandbox).
 - Does the **115 ft terrain threshold** feel right on a real hilly address?
