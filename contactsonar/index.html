@@ -94,6 +94,14 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 .menu a.deck small{font:500 11px Inter,sans-serif;color:#86a9c8}
 .menu a.deck:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 .menu p{margin:4px 4px 0;font-size:12px;line-height:1.4;color:#86a9c8}
+#demo{position:absolute;z-index:6;top:calc(var(--tb,70px) + 6px);left:12px;max-width:min(290px,calc(100vw - 24px))}
+#demoBtn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;
+ color:#ffe08a;background:#1c1503e6;border:1px solid #ffcf4a;box-shadow:0 0 12px #ffcf4a55;cursor:pointer}
+#demoBtn i{width:7px;height:7px;border-radius:50%;background:#ffcf4a;box-shadow:0 0 8px #ffcf4a;animation:demopulse 1.6s ease-in-out infinite}
+@keyframes demopulse{50%{opacity:.3}}
+#demoTip{margin-top:6px;padding:10px 12px;border-radius:10px;background:#08101cf2;border:1px solid #ffcf4a88;color:#dbe8f5;font-size:13px;line-height:1.4;box-shadow:0 6px 24px #000a}
+#demoTip b{color:#ffe08a}#demoTip .btn{display:flex;width:100%;justify-content:center;margin-top:9px;border-color:#ffcf4a;color:#fff}
+@media (prefers-reduced-motion:reduce){#demoBtn i{animation:none}}
 #toast{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 70px);padding:10px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--glow);font-size:14px;box-shadow:0 0 14px #22b8ff55}
 #toast[hidden]{display:none}
 .adr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 10px 8px 66px}
@@ -154,6 +162,8 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
   <button id="ppl" type="button" aria-expanded="false">People <span id="cnt">0</span></button>
   <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
+<div id="demo" hidden><button id="demoBtn" type="button" aria-expanded="true" aria-controls="demoTip"><i aria-hidden="true"></i>Demo mode</button>
+  <div id="demoTip" role="note"><b>These are sample contacts.</b> Load your own contacts to exit demo mode. They stay on this device.<button id="demoLoad" class="btn" type="button">Load contacts</button></div></div>
 <div class="menu" id="menu" hidden>
   <button id="mShare" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span id="mShareT">Share this map view</span></button>
   <button id="mOne" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span id="mOneT">Export contact (.vcf)</span></button>
@@ -173,7 +183,7 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 <div class="status" id="status"><div id="msg"></div><div class="bar"><i id="barI"></i></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="moods.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="moods.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
