@@ -108,6 +108,12 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 .vb.ok{color:#2fe37a;filter:drop-shadow(0 0 4px #2fe37a88)}
 .vb.man{color:#ff9a2e;filter:drop-shadow(0 0 4px #ff9a2e88)}
 .item.flash{animation:flash 1.6s ease-out}@keyframes flash{0%,30%{background:#22b8ff33}100%{background:transparent}}
+.tag{position:absolute;left:0;top:0;visibility:hidden;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;will-change:transform;
+ padding:2px 4px 3px;white-space:nowrap;text-align:center;line-height:1.1;text-shadow:0 0 3px #000,0 0 8px #000,0 0 12px #000}
+.tag b{display:block;font:600 14px "Chakra Petch",sans-serif;color:#fff;letter-spacing:.02em}
+.tag small{display:block;font:600 9.5px Inter,sans-serif;letter-spacing:-.03em;color:var(--pc,#22b8ff)}
+.tag:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.tag.hl{animation:taghl .9s ease-out}@keyframes taghl{0%{filter:drop-shadow(0 0 10px var(--pc))}100%{filter:none}}
 .maplibregl-ctrl-attrib{background:#000a!important;color:#5a8!important}.maplibregl-ctrl-attrib a{color:#7cb!important}
 .maplibregl-ctrl-group{background:var(--panel)!important;border:1px solid var(--dim)}.maplibregl-ctrl-group button{min-height:0;border-radius:0;filter:invert(1) hue-rotate(180deg)}
 @media(max-width:600px){h1{flex:1 1 100%;margin-bottom:2px}.top button,.top .btn{flex:1;padding:0 6px;font-size:13px;white-space:nowrap;justify-content:center}}
@@ -142,7 +148,7 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 <div class="status" id="status"><div id="msg"></div><div class="bar"><i id="barI"></i></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="moods.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="moods.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

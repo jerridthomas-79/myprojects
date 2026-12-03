@@ -185,7 +185,7 @@ function updatePins(){
  if(!ready)return;
  map.getSource('pins').setData(FC(shown().map(p=>({type:'Feature',properties:{id:p.id,name:p.name,c:tempColor(tempOf(p)),s:sel&&sel.id===p.id?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))));
  sonarLook='';
- updateBeams();renderLegend();
+ updateBeams();renderLegend();calcOvZoom();
 }
 function updateBeams(){
  if(!ready)return;
@@ -200,19 +200,28 @@ let beamQ=0;map.on('zoom',()=>{if(!beamQ)beamQ=requestAnimationFrame(()=>{beamQ=
 const STATE_NAME=Object.fromEntries(Object.entries(ST).map(([n,a])=>[a,n.replace(/\b\w/g,c=>c.toUpperCase())]));
 function stateOf(p){const r=(p.a&&p.a.region||'').trim();if(!r)return p.a&&p.a.country||'';
  return STATE_NAME[r.toUpperCase()]||r.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+// Two looks for the tag on each beam tip: a licence plate when zoomed out past the Overview, and plain
+// "First name · State" text from the Overview zoom inward.
 const plates=new Map();
-function plateEl(p){
- let el=plates.get(p.id);
- if(!el){el=document.createElement('div');el.className='plate';el.tabIndex=0;el.setAttribute('role','button');
-  el.innerHTML='<i></i><s></s><s></s><b></b><small></small>';
-  el.querySelector('b').textContent=p.name;el.querySelector('small').textContent=stateOf(p);
+function plateEl(p,txt){
+ const key=(txt?'t|':'p|')+p.id;let el=plates.get(key);
+ if(!el){el=document.createElement('div');el.className=txt?'tag':'plate';el.tabIndex=0;el.setAttribute('role','button');
+  const st=stateOf(p);
+  if(txt){el.innerHTML='<b></b><small></small>';el.querySelector('b').textContent=p.name.trim().split(/\s+/)[0];el.querySelector('small').textContent=st;if(!st)el.querySelector('small').remove()}
+  else{el.innerHTML='<i></i><s></s><s></s><b></b><small></small>';el.querySelector('b').textContent=p.name;el.querySelector('small').textContent=st}
   el.setAttribute('aria-label',p.name+'. Tap to zoom in, double tap for street view');
   el.addEventListener('click',e=>{e.stopPropagation();tap(p)});
   el.addEventListener('keydown',e=>{if(e.key==='Enter')fly(p);else if(e.key===' '){e.preventDefault();approach(p)}});
-  $('plates').appendChild(el);el._w=el.offsetWidth;el._h=el.offsetHeight;plates.set(p.id,el)}
+  $('plates').appendChild(el);el._w=el.offsetWidth;el._h=el.offsetHeight;plates.set(key,el)}
  el.style.setProperty('--pc',tempColor(tempOf(p)));
  return el;
 }
+// Zoom the Overview button frames everyone at (kept in step with overview()).
+let ovZoom=3;
+function calcOvZoom(){const v=shown();if(!v.length||!ready){ovZoom=3;return}
+ const b=new maplibregl.LngLatBounds();v.forEach(p=>b.extend([p.lon,p.lat]));
+ const cam=map.cameraForBounds(b,{padding:{top:170,bottom:90,left:90,right:90},maxZoom:11});ovZoom=cam?Math.max(cam.zoom-.7,1.5):3}
+addEventListener('resize',()=>calcOvZoom());
 function placePlates(){
  if(!ready)return;
  const tr=map.transform,z=map.getZoom(),cv=map.getCanvas(),Wd=cv.clientWidth,Ht=cv.clientHeight,top=$('top').offsetHeight;
@@ -224,14 +233,14 @@ function placePlates(){
   items.push({p,t,g});
  }
  items.sort((a,b)=>(sel&&b.p.id===sel.id)-(sel&&a.p.id===sel.id)||b.g.y-a.g.y); // selected first, then nearest
- const boxes=[],on=new Set();
+ const boxes=[],on=new Set(),txt=z>=ovZoom-.15;
  for(const{p,t}of items){
-  const el=plateEl(p),w=el._w,hh=el._h,x=t.x-w/2,y=t.y-hh-2;
+  const el=plateEl(p,txt),w=el._w,hh=el._h,x=t.x-w/2,y=t.y-hh-2;
   if(boxes.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+hh>b[1]))continue; // overlapping plate: let the nearer one win
-  boxes.push([x-4,y-4,x+w+4,y+hh+4]);on.add(p.id);
+  boxes.push([x-4,y-4,x+w+4,y+hh+4]);on.add((txt?'t|':'p|')+p.id);
   el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.visibility='visible';
  }
- for(const[id,el]of plates)if(!on.has(id))el.style.visibility='hidden';
+ for(const[k,el]of plates)if(!on.has(k))el.style.visibility='hidden';
 }
 map.on('render',placePlates);
 function dropPlates(){for(const el of plates.values())el.remove();plates.clear()}
@@ -247,7 +256,7 @@ function approach(p){
  if(sel)clearSel();
  const z=Math.min(Math.max(map.getZoom()+3,6),12.5);
  map.flyTo({center:[p.lon,p.lat],zoom:z,pitch:Math.max(map.getPitch(),50),duration:calm?0:2200,essential:true});
- const el=plates.get(p.id);if(el){el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}
+ const el=plates.get('p|'+p.id)||plates.get('t|'+p.id);if(el){el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}
 }
 
 // ---------- animation: pin pings + sonar wave from the selected beam's base ----------
@@ -310,6 +319,7 @@ function overview(){
  if(!v.length){map.flyTo({center:US,zoom:innerWidth<600?1.8:2.7,pitch:35,bearing:0,duration:2500});return}
  const b=new maplibregl.LngLatBounds();v.forEach(p=>b.extend([p.lon,p.lat]));
  const cam=map.cameraForBounds(b,{padding:{top:170,bottom:90,left:90,right:90},maxZoom:11});
+ if(cam)ovZoom=Math.max(cam.zoom-.7,1.5);
  // pull back a little: the 40° tilt and the plates above each pin need extra room
  map.flyTo({...(cam||{center:US}),zoom:cam?Math.max(cam.zoom-.7,1.5):2.7,pitch:40,bearing:0,duration:2500});
 }
