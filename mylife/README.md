@@ -21,6 +21,7 @@ sonar theme on a dark vector globe, with no servers and the data kept on your de
 - [`planning/REMINDERS.md`](planning/REMINDERS.md): open reminders and their schedule.
 - [`planning/ROADMAP.md`](planning/ROADMAP.md): ideas for the suite and for Contact Sonar.
 - [`CLAUDE.md`](CLAUDE.md): working memory for Claude sessions on this project.
+- [`.claude/skills/pitch-presentation/`](.claude/skills/pitch-presentation/): the **Pitch Presentation** skill, which builds decks in the style of the Contact Sonar build story. It loads automatically in Claude Code sessions opened on this repo.
 
 ## Suite conventions
 

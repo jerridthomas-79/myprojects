@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- PITCH PRESENTATION TEMPLATE · edit the parts marked EDIT; leave the engine alone unless you mean to change behavior -->
+<title>EDIT: Deck Title</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== EDIT: theme tokens. --glow is the accent everything keys off; --gold is the suite/second accent. ===== */
+:root{--bg:#000;--panel:rgba(2,9,20,.82);--ink:#cfeeff;--mute:#7fa3c2;--dim:#0e4a78;--line:#0b2a45;--glow:#22b8ff;--glow-rgb:34,184,255;--gold:#ffcf4a;--warm:#ff9a2e;--ok:#3ddc84;--head:#eaf7ff;--body:#b9d7ee}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(120% 90% at 75% 40%,#03101f 0%,#000 60%)}
+#stage{position:fixed;inset:0;display:grid;grid-template-columns:minmax(340px,42%) 1fr;grid-template-rows:1fr auto}
+#scene{grid-column:2;grid-row:1;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#text{grid-column:1;grid-row:1;position:relative;padding:28px 18px 18px 44px;display:flex;flex-direction:column;overflow:hidden}
+.brand{display:flex;align-items:center;gap:12px;height:44px;flex:none}
+.brand img{height:40px;width:auto;filter:drop-shadow(0 2px 10px rgba(var(--glow-rgb),.27))}
+.brand .wordmark{font:700 22px "Chakra Petch",sans-serif;color:var(--head);letter-spacing:.01em}
+.brand .wordmark em{font-style:normal;color:var(--glow)}
+.brand span.tag{font:600 11px "Chakra Petch",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);border-left:1px solid var(--dim);padding-left:12px}
+#slides{position:relative;flex:1;margin-top:18px}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:4px 18px 24px 0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1);scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide.out{transform:translateY(-14px)}
+/* ----- slide vocabulary ----- */
+.when{display:inline-flex;align-items:center;gap:8px;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--glow)}
+.when i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.when b{color:var(--mute);font-weight:500}
+.suite{display:inline-flex;align-items:center;gap:10px;padding:6px 12px 6px 10px;border:1px solid #1a4f7a;border-radius:999px;background:linear-gradient(90deg,#0a2540,#02060e);font:600 12px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.suite i{width:4px;height:4px;border-radius:50%;background:#3f6d93}
+.suite b{font-weight:600;color:var(--glow);border-left:1px solid #1a4f7a;padding-left:10px}
+.gradtext{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:none;background:linear-gradient(90deg,var(--gold),var(--glow));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2{font-family:"Chakra Petch",sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;color:var(--head);text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,58px);margin:14px 0 16px}
+h2{font-size:clamp(26px,2.9vw,38px);margin:10px 0 14px}
+h1 em,h2 em{font-style:normal;color:var(--glow);text-shadow:0 0 18px rgba(var(--glow-rgb),.4)}
+p{color:var(--body);max-width:56ch;margin:0 0 12px}
+p.lead{font-size:18px;color:#d6ecfb}
+blockquote{margin:6px 0 16px;padding:12px 16px;border-left:2px solid var(--glow);background:linear-gradient(90deg,rgba(var(--glow-rgb),.08),transparent);color:#e6f5ff;font-size:15px;max-width:58ch;border-radius:0 8px 8px 0}
+blockquote small{display:block;margin-top:6px;color:var(--mute);font:500 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+ul{list-style:none;max-width:58ch;margin:4px 0 14px}
+li{position:relative;padding:5px 0 5px 22px;color:#c4def2;font-size:15px}
+li::before{content:"";position:absolute;left:2px;top:13px;width:8px;height:2px;background:var(--glow);box-shadow:0 0 6px var(--glow)}
+li b{color:var(--head);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chip{font:500 12px "Chakra Petch",sans-serif;letter-spacing:.04em;padding:4px 9px;border:1px solid var(--dim);border-radius:999px;color:#9cc6e6;background:#04101e}
+.chip.warn{border-color:#7a4a1a;color:#ffc58a}
+.chip.ok{border-color:#1d6b45;color:#8ff0bf}
+.chip.gold{border-color:#5c4a14;color:#ffdf8a}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:60ch;margin:6px 0 14px}
+.card{border:1px solid #0e3a5e;border-radius:10px;padding:11px 13px;background:#030d19}
+.card h3{font:600 13px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--glow);margin-bottom:4px}
+.card p{font-size:14px;margin:0;color:#a9c9e2}
+.stat{display:flex;gap:22px;flex-wrap:wrap;margin:8px 0 16px}
+.stat div{display:flex;flex-direction:column}
+.stat b{font:700 34px/1 "Chakra Petch",sans-serif;color:var(--head);text-shadow:0 0 18px rgba(var(--glow-rgb),.35)}
+.stat span{font:500 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#9fe3ff}
+/* ----- bottom bar ----- */
+#bar{grid-column:1/3;grid-row:2;display:flex;align-items:center;gap:14px;padding:10px 18px calc(10px + env(safe-area-inset-bottom)) 44px;border-top:1px solid var(--line);background:linear-gradient(#000c,#000)}
+#bar button{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:#04101e;border:1px solid var(--dim);border-radius:8px;height:36px;min-width:36px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#bar button:hover{border-color:var(--glow);box-shadow:0 0 12px rgba(var(--glow-rgb),.27)}
+#bar button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+#bar svg{width:16px;height:16px}
+#track{position:relative;flex:1;height:36px;cursor:pointer}
+#track .line{position:absolute;left:0;right:0;top:17px;height:2px;background:var(--line);border-radius:2px}
+#track .fill{position:absolute;left:0;top:17px;height:2px;background:var(--glow);box-shadow:0 0 10px var(--glow);border-radius:2px;transition:width .5s}
+#track .tick{position:absolute;top:12px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:1.5px solid #1a5684;background:#000;transition:transform .3s,background .3s,border-color .3s}
+#track .tick.past{background:#0f6aa8;border-color:var(--glow)}
+#track .tick.cur{transform:scale(1.35);background:var(--glow);border-color:#bfeaff;box-shadow:0 0 14px var(--glow)}
+#track .tick:hover::after{content:attr(data-t);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 11px "Chakra Petch",sans-serif;color:var(--ink);background:#02101f;border:1px solid var(--dim);padding:3px 7px;border-radius:6px}
+#read{position:absolute;top:30px;height:2px;left:0;background:#bfeaff;opacity:.7;width:0}
+#count{font:600 13px "Chakra Petch",sans-serif;color:var(--mute);min-width:54px;text-align:right}
+#hint{position:absolute;right:16px;top:14px;font:500 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#3f6d93;pointer-events:none}
+.mlogo{display:none;position:absolute;top:10px;left:16px;height:28px;z-index:2}
+@media (max-width:820px){
+ #stage{grid-template-columns:1fr;grid-template-rows:44vh 1fr auto}
+ #scene{grid-column:1;grid-row:1}
+ #text{grid-column:1;grid-row:2;padding:12px 16px 8px}
+ #text .brand{display:none}#scene .mlogo{display:block}
+ #slides{margin-top:0}
+ #bar{grid-column:1;grid-row:3;padding-left:16px;padding-right:16px;gap:8px}
+ #track .tick{width:8px;height:8px;margin-left:-4px;top:14px}
+ #hint{display:none}
+ h1{font-size:32px;margin:8px 0 10px}h2{font-size:25px;margin:6px 0 10px}
+ p.lead{font-size:16px}
+ .grid2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.slide{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="scene"><canvas id="c" aria-label="EDIT: one sentence describing what the animated 3D picture shows"></canvas>
+  <!-- EDIT: small logo for phones (remove if there is no logo) --><img class="mlogo" src="__LOGO__" alt="EDIT: product name">
+  <div id="hint">← → or swipe · space to play</div></div>
+ <div id="text">
+  <!-- EDIT: brand row. Use the logo <img>, or a text wordmark like <div class="wordmark">Product <em>Name</em></div> -->
+  <div class="brand"><img src="__LOGO__" alt="EDIT: product name"><span class="tag">EDIT: tagline · Month 2026</span></div>
+  <div id="slides">
+<!-- ===================== EDIT: SLIDES =====================
+ One <section class="slide"> per step. Required: data-k (1–2 word dial label, shown in CAPS) and data-when (date/time or phase).
+ Optional: data-scene='{"...":...}' (JSON keyframe for the 3D scene; see the scene block below for the keys it understands),
+           data-accent="#ff4fd8" (constellation scene: tints this step's node).
+ Vocabulary: .when kicker · h1/h2 with <em> accent · p.lead · blockquote + <small> attribution · ul/li with <b> · .chips/.chip(.warn|.ok|.gold)
+             · .grid2 > .card(h3+p) · .stat > div(b+span) · .suite badge · .gradtext · .mono
+-->
+
+<section class="slide" data-k="Start" data-when="The story">
+ <div class="suite"><span class="gradtext">Suite</span><i></i><span>Series</span><b>Product 01</b></div>
+ <h1>Product <em>Name</em></h1>
+ <div class="when"><i></i>A one-line promise in caps</div>
+ <p class="lead" style="margin-top:14px">One or two sentences: what this is and why it matters.</p>
+ <p>How to read the deck: each slide is a step, and the 3D picture rebuilds as the story goes. Press play to let it read itself.</p>
+ <div class="chips"><span class="chip gold">Suite name</span><span class="chip">12 releases</span><span class="chip">~10 hours</span></div>
+</section>
+
+<section class="slide" data-k="Idea" data-when="Day 1 · 09:00">
+ <div class="when"><i></i>Day 1 · 09:00 <b>· The idea</b></div>
+ <h2>A headline that states the <em>insight</em></h2>
+ <blockquote>“A short, real quote from the person who asked for it.”<small>Who said it, or when</small></blockquote>
+ <ul><li><b>What was built:</b> one line.</li><li>Another concrete detail.</li></ul>
+</section>
+
+<section class="slide" data-k="Proof" data-when="Day 2 · 14:30">
+ <div class="when"><i></i>Day 2 · 14:30 <b>· Traction</b></div>
+ <h2>Numbers that <em>matter</em></h2>
+ <div class="stat"><div><b>16</b><span>Releases</span></div><div><b>0</b><span>Servers</span></div><div><b>4.8★</b><span>Rating</span></div></div>
+ <div class="grid2"><div class="card"><h3>Problem</h3><p>One sentence.</p></div><div class="card"><h3>Answer</h3><p>One sentence.</p></div></div>
+</section>
+
+<section class="slide" data-k="Next" data-when="Coming up">
+ <div class="when"><i></i>Coming up</div>
+ <h2>What happens <em>next</em></h2>
+ <ul><li><b>Next:</b> the very next step.</li><li><b>Then:</b> the one after.</li></ul>
+ <div class="chips"><span class="chip ok">Ready</span><span class="chip warn">Needs a decision</span></div>
+</section>
+
+<!-- =================== /EDIT: SLIDES =================== -->
+  </div>
+ </div>
+ <div id="bar">
+  <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+  <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div id="track" role="slider" aria-label="Timeline" tabindex="0"><div class="line"></div><div class="fill"></div><div id="read"></div></div>
+  <div id="count">1 / 1</div>
+ </div>
+</div>
+
+<!-- ===================== ENGINE (shared: 3D math, slides, dial, scrubber, play) ===================== -->
+<script>
+window.Deck=(()=>{
+const $=s=>document.querySelector(s);
+const slides=[...document.querySelectorAll('.slide')],N=slides.length;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=getComputedStyle(document.documentElement);
+const GLOW=css.getPropertyValue('--glow-rgb').split(',').map(Number);
+const D=Math.PI/180;
+// vector helpers
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/(Math.hypot(...a)||1)),lerp=(a,b,t)=>a+(b-a)*t;
+const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const hex=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0;
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);
+// camera: look from eye at target; project world points to screen
+let cam=null;
+function look(eye,target,fov=1.05,cyFrac){const f=norm(sub(target,eye)),r=norm(cross(f,[0,1,0])),u=cross(r,f);
+ cam={eye,f,r,u,F:Math.min(W,H*1.15)*fov,cx:W/2,cy:H*(cyFrac??(W<700?.5:.44))}}
+function pr(p){const v=sub(p,cam.eye),z=dot(v,cam.f);if(z<.02)return null;return[cam.cx+dot(v,cam.r)/z*cam.F,cam.cy-dot(v,cam.u)/z*cam.F,z]}
+function poly(pts,close){g.beginPath();let on=false;for(const p of pts){const q=p&&pr(p);if(!q){on=false;continue}if(on)g.lineTo(q[0],q[1]);else{g.moveTo(q[0],q[1]);on=true}}if(close)g.closePath()}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
+const api={slides,N,calm,GLOW,D,add,sub,mul,dot,cross,norm,lerp,rgba,mix,hex,g,look,pr,poly,rr,get W(){return W},get H(){return H},get cam(){return cam},get cur(){return cur},dialTop:()=>H-Math.min(110,H*.2)-ayOf()};
+let cur=0,playing=false,readT=0,readDur=1;
+
+// ---------- the timeline dial: a tilted ring of milestones that turns with the story ----------
+let dialPos=0;const hits=[];
+const ayOf=()=>Math.min(46,H*.08);
+function drawDial(t){
+ const cx=W/2,cy=H-Math.min(110,H*.2),ax=Math.min(W*.44,430),ay=ayOf(),step=Math.PI*2/(N+5),GL=GLOW;
+ hits.length=0;
+ g.strokeStyle=rgba(GL,.18);g.lineWidth=1;g.beginPath();g.ellipse(cx,cy,ax,ay,0,0,Math.PI*2);g.stroke();
+ const nodes=[];
+ for(let i=0;i<N;i++){const th=(i-dialPos)*step;if(Math.cos(th)<-.35)continue;nodes.push({i,x:cx+Math.sin(th)*ax,y:cy+Math.cos(th)*ay,d:(Math.cos(th)+1)/2,th})}
+ nodes.sort((a,b)=>a.d-b.d);
+ g.lineWidth=2;g.strokeStyle=rgba(GL,.65);g.shadowColor=rgba(GL,1);g.shadowBlur=8;g.beginPath();let st=false;
+ for(let a=-dialPos*step;a<=0.0001;a+=.02){if(Math.cos(a)<-.35){st=false;continue}const x=cx+Math.sin(a)*ax,y=cy+Math.cos(a)*ay;if(st)g.lineTo(x,y);else{g.moveTo(x,y);st=true}}g.stroke();g.shadowBlur=0;
+ for(const n of nodes){const isCur=n.i===cur,past=n.i<cur,s=.55+.55*n.d,al=Math.max(0,Math.min(1,(Math.cos(n.th)+.35)/.6));
+  g.globalAlpha=al;const r=(isCur?7:4.5)*s;
+  if(isCur){const ph=calm?.5:(t/1400%1);g.strokeStyle=rgba(GL,(1-ph)*.8);g.lineWidth=1.2;g.beginPath();g.arc(n.x,n.y,r+ph*16,0,7);g.stroke();
+   if(playing){g.strokeStyle='#bfeaff';g.lineWidth=2;g.beginPath();g.arc(n.x,n.y,r+5,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,readT/readDur));g.stroke()}}
+  g.fillStyle=isCur?rgba(GL,1):past?rgba(mix(GL,[0,0,0],.45),1):'#000';g.strokeStyle=isCur?'#d8f3ff':rgba(GL,1);g.lineWidth=1.3;g.shadowColor=rgba(GL,1);g.shadowBlur=isCur?16:past?6:0;
+  g.beginPath();g.arc(n.x,n.y,r,0,7);g.fill();g.stroke();g.shadowBlur=0;
+  if(isCur||(W<700?Math.abs(n.i-cur)===1||n.d>.97:n.d>.55)){g.textAlign='center';g.font=`600 ${Math.round(10+3*n.d)}px "Chakra Petch",sans-serif`;g.fillStyle=isCur?'#eaf7ff':'rgba(160,200,230,.8)';
+   g.fillText((slides[n.i].dataset.k||'').toUpperCase(),n.x,n.y-r-9)}
+  if(isCur){g.font='500 10px "Chakra Petch",sans-serif';g.fillStyle='rgba(127,163,194,.9)';g.fillText(slides[n.i].dataset.when||'',n.x,n.y+r+16)}
+  g.globalAlpha=1;hits.push({i:n.i,x:n.x,y:n.y,r:r+10})}
+}
+const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cv.addEventListener('click',e=>{const[x,y]=at(e);for(const h of hits)if(Math.hypot(x-h.x,y-h.y)<h.r){go(h.i);return}});
+cv.addEventListener('mousemove',e=>{const[x,y]=at(e);cv.style.cursor=hits.some(h=>Math.hypot(x-h.x,y-h.y)<h.r)?'pointer':''});
+
+// ---------- slides, scrubber, play ----------
+const track=$('#track');
+slides.forEach((s,i)=>{const d=document.createElement('div');d.className='tick';d.style.left=(N>1?i/(N-1)*100:0)+'%';d.dataset.t=(s.dataset.k||'')+' · '+(s.dataset.when||'');d.onclick=e=>{e.stopPropagation();go(i)};track.appendChild(d)});
+const ticks=[...track.querySelectorAll('.tick')];
+track.addEventListener('click',e=>{const b=track.getBoundingClientRect();go(Math.round((e.clientX-b.left)/b.width*(N-1)))});
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const words=s=>s.innerText.split(/\s+/).length;
+function go(i){
+ i=Math.max(0,Math.min(N-1,i));
+ slides.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('out',j<i)});
+ cur=i;slides[i].scrollTop=0;
+ ticks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('cur',j===i)});
+ track.querySelector('.fill').style.width=(N>1?i/(N-1)*100:0)+'%';
+ $('#count').textContent=(i+1)+' / '+N;
+ readT=0;readDur=Math.max(7000,words(slides[i])/3.4*1000); // ~200 words a minute
+ try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+}
+const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'};
+function setPlay(p){playing=p;$('#play').innerHTML=p?ICON.pause:ICON.play;$('#play').setAttribute('aria-label',p?'Pause':'Play');if(p&&cur===N-1)go(0)}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);$('#play').onclick=()=>setPlay(!playing);
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,[role=slider]')&&e.key===' ')return;
+ if(['ArrowRight','PageDown'].includes(e.key)){go(cur+1);e.preventDefault()}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){go(cur-1);e.preventDefault()}
+ else if(e.key===' '){setPlay(!playing);e.preventDefault()}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1)});
+let sx=null,sy=0;
+addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)go(cur+(dx<0?1:-1));sx=null},{passive:true});
+
+// ---------- keyframes: each slide's data-scene JSON, eased every frame into A ----------
+const A={};let KEYS=[],TG=[];
+function start(scene){
+ KEYS=scene.keys;
+ TG=slides.map((s,i)=>{let j={};try{j=JSON.parse(s.dataset.scene||'{}')}catch(e){console.warn('Bad data-scene on slide',i+1)}const o={};for(const k of KEYS)o[k]=0;Object.assign(o,scene.defaults?scene.defaults(i,s):{},j);return o});
+ resize();
+ const h=parseInt(location.hash.slice(1));go(h>=1&&h<=N?h-1:0);
+ for(const k of KEYS)A[k]=+TG[cur][k]||0;dialPos=cur;
+ scene.init&&scene.init(api);
+ let last=performance.now();
+ function frame(t){
+  const raw=Math.max(0,t-last),dt=Math.min(64,raw);last=t;
+  const k=calm?1:1-Math.pow(.0025,dt/1000);
+  for(const key of KEYS)A[key]+=((+TG[cur][key]||0)-A[key])*k;
+  dialPos+=(cur-dialPos)*(calm?1:1-Math.pow(.004,dt/1000));
+  if(playing){readT+=Math.min(raw,1000);$('#read').style.left=(cur/(N-1||1)*100)+'%';$('#read').style.width=(Math.min(1,readT/readDur)/(N-1||1)*100)+'%';
+   if(readT>=readDur){if(cur<N-1)go(cur+1);else setPlay(false)}}
+  else $('#read').style.width='0';
+  g.clearRect(0,0,W,H);scene.draw(t,A,api);drawDial(t);
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+}
+return{start,api,go};
+})();
+</script>
+
+<!-- ===================== SCENE =====================
+ Default: "constellation" — works for any story. Each slide is a star on a rising 3D spiral around a wireframe core;
+ the path lights up to the current step, the camera glides to it, and it pings like sonar.
+ data-scene keys: {"spin":0..1 (extra orbit), "zoom":-1..1 (pull back / push in), "burst":0..1 (radiating rays on this step)}
+ To use the GLOBE scene instead (places, maps, travel, customers by city), replace this whole <script> with
+ assets/scene-globe.js from the skill.
+-->
+<script>
+Deck.start({
+ keys:['spin','zoom','burst','ar','ag','ab','cur'],
+ defaults:(i,s)=>{const c=s.dataset.accent?Deck.api.hex(s.dataset.accent):Deck.api.GLOW;return{ar:c[0],ag:c[1],ab:c[2],cur:i}},
+ init(api){
+  // a fixed starfield, so the scene has depth without changing between loads
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  this.stars=Array.from({length:260},()=>{const u=rnd()*2-1,a=rnd()*Math.PI*2,r=4+rnd()*5,s=Math.sqrt(1-u*u);return[[r*s*Math.cos(a),r*u,r*s*Math.sin(a)],rnd()]});
+  this.node=i=>{const N=api.N,t=N>1?i/(N-1):0,a=i*0.95;return[Math.cos(a)*1.35,(t-.5)*2.1,Math.sin(a)*1.35]};
+ },
+ draw(t,A,api){
+  const{g,W,H,N,calm,add,sub,mul,norm,rgba,mix,pr,poly}=api,GL=api.GLOW,acc=[A.ar,A.ag,A.ab],cf=A.cur;
+  const i0=Math.max(0,Math.min(N-1,Math.floor(cf))),i1=Math.min(N-1,i0+1),f=cf-i0;
+  const P=this.node,pc=mix(P(i0),P(i1),f);
+  // camera: outside the spiral, looking at the current node, drifting slowly
+  const ang=cf*0.95+.55+(calm?0:Math.sin(t/7000)*.12)+A.spin*(t/9000),dist=3.4-1.1*Math.max(0,A.zoom)+2*Math.max(0,-A.zoom);
+  const tgt=mix([0,pc[1]*.85,0],pc,.75),eye=add(tgt,[Math.cos(ang)*dist,.55+.25*Math.sin(t/9000),Math.sin(ang)*dist]);
+  api.look(eye,tgt,1.0);
+  // stars
+  for(const[p,b]of this.stars){const q=pr(p);if(!q)continue;g.fillStyle=rgba(mix(GL,[255,255,255],.5),.15+.35*b);g.fillRect(q[0],q[1],1.3,1.3)}
+  // wireframe core
+  const rot=calm?0:t/12000;g.lineWidth=.7;
+  for(let la=-60;la<=60;la+=30){const pts=[];for(let lo=0;lo<=360;lo+=8){const a=la*api.D,b=lo*api.D+rot;pts.push([.55*Math.cos(a)*Math.cos(b),.55*Math.sin(a)+pc[1]*.0,.55*Math.cos(a)*Math.sin(b)])}g.strokeStyle=rgba(GL,.14);poly(pts);g.stroke()}
+  for(let lo=0;lo<180;lo+=30){const pts=[];for(let la=-90;la<=90;la+=8){const a=la*api.D,b=lo*api.D+rot;pts.push([.55*Math.cos(a)*Math.cos(b),.55*Math.sin(a),.55*Math.cos(a)*Math.sin(b)])}poly(pts);g.stroke()}
+  // the path: lit up to the current step, faint after
+  const seg=(a,b,lit)=>{const pts=[];for(let k=0;k<=12;k++){const tt=k/12,ang2=(a+(b-a)*tt)*0.95,y=((a+(b-a)*tt)/(N-1||1)-.5)*2.1;pts.push([Math.cos(ang2)*1.35,y,Math.sin(ang2)*1.35])}
+   g.strokeStyle=lit?rgba(acc,.85):rgba(GL,.18);g.lineWidth=lit?2:1;g.setLineDash(lit?[]:[3,5]);g.shadowColor=rgba(acc,1);g.shadowBlur=lit?10:0;poly(pts);g.stroke();g.setLineDash([]);g.shadowBlur=0};
+  for(let i=0;i<N-1;i++){if(i+1<=cf)seg(i,i+1,true);else if(i<cf){seg(i,cf,true);seg(cf,i+1,false)}else seg(i,i+1,false)}
+  // nodes, far to near
+  const L=[];for(let i=0;i<N;i++){const q=pr(P(i));if(q)L.push([i,q])}
+  L.sort((a,b)=>b[1][2]-a[1][2]);
+  for(const[i,q]of L){const isCur=i===api.cur,past=i<api.cur,s=Math.max(.5,Math.min(1.6,3.2/q[2])),r=(isCur?6:3.6)*s,c=isCur?acc:GL;
+   if(isCur&&!calm)for(let k=0;k<3;k++){const ph=((t/2200)+k/3)%1;g.strokeStyle=rgba(acc,(1-ph)*.7);g.lineWidth=1.2;g.beginPath();g.ellipse(q[0],q[1],r+ph*46*s,(r+ph*46*s)*.45,0,0,7);g.stroke()}
+   if(isCur&&A.burst>.02)for(let k=0;k<12;k++){const a=k/12*Math.PI*2+t/3000,l=(30+20*Math.sin(t/400+k))*s*A.burst;g.strokeStyle=rgba(acc,.5*A.burst);g.beginPath();g.moveTo(q[0]+Math.cos(a)*r*1.6,q[1]+Math.sin(a)*r*1.6);g.lineTo(q[0]+Math.cos(a)*(r*1.6+l),q[1]+Math.sin(a)*(r*1.6+l));g.stroke()}
+   g.fillStyle=isCur?rgba(acc,1):past?rgba(mix(GL,[0,0,0],.4),1):'#000';g.strokeStyle=rgba(c,past||isCur?1:.5);g.lineWidth=1.4;g.shadowColor=rgba(c,1);g.shadowBlur=isCur?18:past?8:0;
+   g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.stroke();g.shadowBlur=0;
+   if(Math.abs(i-api.cur)<=1&&q[1]<api.dialTop()-10){g.textAlign='center';g.font=`600 ${isCur?14:11}px "Chakra Petch",sans-serif`;g.fillStyle=isCur?'#fff':'rgba(160,200,230,.75)';g.shadowColor='#000';g.shadowBlur=6;
+    g.fillText(api.slides[i].dataset.k||'',q[0],q[1]-r-10);g.shadowBlur=0}}
+ }
+});
+</script>
+</body>
+</html>
