@@ -758,35 +758,72 @@
       e.preventDefault();
     });
 
-    // swipe on the card itself (it's a bottom sheet on phones, so that's where thumbs are)
-    let cs = null;
-    ui.card.addEventListener("pointerdown", (e) => {
-      if (cardMode !== "flower" || e.pointerType === "mouse" || e.target.closest("button,a")) return (cs = null);
-      cs = { x: e.clientX, y: e.clientY, id: e.pointerId, body: ui.card.querySelector(".mc-body") };
-    });
-    ui.card.addEventListener("pointermove", (e) => {
-      if (!cs || e.pointerId !== cs.id || !cs.body) return;
-      const dx = e.clientX - cs.x, dy = e.clientY - cs.y;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        cs.body.style.transition = "none";
-        cs.body.style.transform = `translateX(${dx * 0.35}px)`;
-        cs.body.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 400));
-      }
-    });
-    const cardUp = (e) => {
-      if (!cs || e.pointerId !== cs.id) return;
-      const dx = e.clientX - cs.x, dy = e.clientY - cs.y;
-      const b = cs.body;
-      cs = null;
-      if (e.type === "pointerup" && isSwipe(dx, dy)) return step(dx < 0 ? 1 : -1);
-      if (b) {
-        b.style.transition = "";
-        b.style.transform = "";
-        b.style.opacity = "";
-      }
+    // swipe anywhere on the card (it's a bottom sheet on phones, so that's where thumbs are).
+    // Touch events + an axis lock: iOS cancels pointer events as soon as the card starts to
+    // scroll, so a slightly diagonal swipe used to die. Once a gesture reads as sideways we
+    // own it (no scroll); if it reads as up/down, the card scrolls as normal.
+    let cs = null, swallowClick = false;
+    const resetBody = (b) => {
+      if (!b) return;
+      b.style.transition = "";
+      b.style.transform = "";
+      b.style.opacity = "";
     };
-    ui.card.addEventListener("pointerup", cardUp);
-    ui.card.addEventListener("pointercancel", cardUp);
+    ui.card.addEventListener(
+      "touchstart",
+      (e) => {
+        if (cardMode !== "flower" || e.touches.length !== 1) return (cs = null);
+        const t = e.touches[0];
+        cs = { x: t.clientX, y: t.clientY, t: performance.now(), axis: null, dx: 0, dy: 0, body: ui.card.querySelector(".mc-body") };
+      },
+      { passive: true }
+    );
+    ui.card.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!cs) return;
+        if (e.touches.length !== 1) {
+          resetBody(cs.body);
+          return (cs = null);
+        }
+        const t = e.touches[0];
+        cs.dx = t.clientX - cs.x;
+        cs.dy = t.clientY - cs.y;
+        if (!cs.axis && Math.hypot(cs.dx, cs.dy) > 8) cs.axis = Math.abs(cs.dx) > Math.abs(cs.dy) * 0.8 ? "x" : "y";
+        if (cs.axis !== "x") return;
+        if (e.cancelable) e.preventDefault(); // keep the card still while we swipe
+        if (cs.body) {
+          cs.body.style.transition = "none";
+          cs.body.style.transform = `translateX(${cs.dx * 0.4}px)`;
+          cs.body.style.opacity = String(1 - Math.min(0.5, Math.abs(cs.dx) / 400));
+        }
+      },
+      { passive: false }
+    );
+    const cardEnd = (e) => {
+      if (!cs) return;
+      const g = cs;
+      cs = null;
+      if (g.axis !== "x") return resetBody(g.body);
+      swallowClick = true;
+      setTimeout(() => (swallowClick = false), 350);
+      const fast = Math.abs(g.dx) > 25 && performance.now() - g.t < 300; // a quick flick counts too
+      if (e.type === "touchend" && (Math.abs(g.dx) > 45 || fast)) return step(g.dx < 0 ? 1 : -1);
+      resetBody(g.body);
+    };
+    ui.card.addEventListener("touchend", cardEnd);
+    ui.card.addEventListener("touchcancel", cardEnd);
+    // a swipe that starts on a button shouldn't also press it
+    ui.card.addEventListener(
+      "click",
+      (e) => {
+        if (swallowClick) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      },
+      true
+    );
 
     host.addEventListener("click", (e) => {
       const t = e.target.closest("[data-effect],[data-flower],[data-m]");
