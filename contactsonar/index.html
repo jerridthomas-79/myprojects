@@ -103,6 +103,8 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
  padding:2px 4px 3px;white-space:nowrap;text-align:center;line-height:1.1;text-shadow:0 0 3px #000,0 0 8px #000,0 0 12px #000}
 .tag b{display:block;font:600 14px "Chakra Petch",sans-serif;color:#fff;letter-spacing:.02em}
 .tag small{display:block;font:600 9.5px Inter,sans-serif;letter-spacing:-.03em;color:var(--pc,#22b8ff)}
+.tag.hasm{display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:center;text-align:left}
+.tag em{grid-row:1/3;display:flex;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 6px currentColor)}.tag em svg{width:20px;height:20px}
 .tag:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
 .tag.hl{animation:taghl .9s ease-out}@keyframes taghl{0%{filter:drop-shadow(0 0 10px var(--pc))}100%{filter:none}}
 .maplibregl-ctrl-attrib{background:#000a!important;color:#5a8!important}.maplibregl-ctrl-attrib a{color:#7cb!important}
@@ -139,7 +141,7 @@ h1 img{display:block;height:46px;width:auto;filter:drop-shadow(0 2px 8px #000c)}
 <div class="status" id="status"><div id="msg"></div><div class="bar"><i id="barI"></i></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="moods.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="moods.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

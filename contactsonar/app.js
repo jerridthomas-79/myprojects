@@ -49,6 +49,11 @@ const map=new maplibregl.Map({container:'map',style,center:US,zoom:innerWidth<60
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
 map.doubleClickZoom.disable(); // double tap is reserved for "street view" on a pin or name tag
 let ready=false;
+// Furthest zoom-out: the lower 48 just fills the screen edge to edge, so moods and tags stay readable.
+const USB=[[-124.8,24.5],[-66.9,49.4]];
+function fitMinZoom(){const c=map.getContainer(),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+ const cam=map.cameraForBounds(USB,{padding:0,pitch:0,bearing:0});if(cam)map.setMinZoom(Math.max(0,cam.zoom))}
+fitMinZoom();addEventListener('resize',()=>setTimeout(fitMinZoom,50));
 
 // ---------- addresses typed into a contact's Notes ----------
 // Only counts as an address if it has a house number + street type AND a city/state or ZIP, so it can be placed precisely.
@@ -212,6 +217,11 @@ function plateEl(p){
   el.addEventListener('keydown',e=>{if(e.key==='Enter')fly(p);else if(e.key===' '){e.preventDefault();approach(p)}});
   $('plates').appendChild(el);el._w=el.offsetWidth;el._h=el.offsetHeight;plates.set(p.id,el)}
  el.style.setProperty('--pc',tempColor(tempOf(p)));
+ // the selected contact shows its mood in the sonar; everyone else gets the mood icon beside the name
+ const mk=sel===p?'':moodOf(p)||'';
+ if(el._mk!==mk){el._mk=mk;let ic=el.querySelector('em');const m=MOODS.list[mk];
+  if(m){if(!ic){ic=document.createElement('em');el.prepend(ic)}ic.innerHTML=m.icon;ic.style.color=m.color;ic.title=m.label}else if(ic)ic.remove();
+  el.classList.toggle('hasm',!!m);el._w=el.offsetWidth;el._h=el.offsetHeight}
  return el;
 }
 function placePlates(){
@@ -275,18 +285,18 @@ function frame(t){
 // expanding (or, for Shy, retreating) disks filled with the mood's animated texture and edged in its colour.
 let sonarBusy=false,sonarLook='';
 function drawSonar(t){
- const z=map.getZoom(),m=mpp(sel.lat,z),r0=Math.max(1.6*m,1.1),mood=moodOn()?moodOf(sel):null,st=mood&&MOODS.STYLE[mood],f=[];
+ const z=map.getZoom(),m=mpp(sel.lat,z),r0=Math.max(1.6*m,1.1),mood=moodOf(sel)||null,st=mood&&MOODS.STYLE[mood],f=[];
  const look=mood||'plain';
  if(look!==sonarLook){sonarLook=look;
   map.setPaintProperty('sonar','line-color',st?st.edge:tempColor(tempOf(sel)));
   map.setPaintProperty('sonar','line-width',st?st.width:2.2);
   map.setPaintProperty('sonar','line-dasharray',st&&st.dash?st.dash:undefined)}
  if(st){
-  const ph=calm?.35:(t%1000)/1000,R=170*m;
+  const ph=calm?.35:(t%1000)/1000,R=Math.min(170*m,450000);
   if(!calm)map.updateImage('mood-'+mood,MOODS.tile(mood,ph));
-  f.push({type:'Feature',properties:{pat:'mood-'+mood,o:.85},geometry:{type:'Polygon',coordinates:[circle(sel.lon,sel.lat,r0+6*m,32)]}});
+  f.push({type:'Feature',properties:{pat:'mood-'+mood,o:1},geometry:{type:'Polygon',coordinates:[circle(sel.lon,sel.lat,r0+6*m,32)]}});
   for(let k=0;k<st.waves;k++){let q=(ph+k/st.waves)%1;if(st.dir<0)q=1-q;
-   const rad=r0+6*m+q*R,inner=Math.max(rad-Math.max(rad*st.band,8*m),r0+6*m),o=st.op*(st.dir<0?Math.sin(Math.PI*q):1-q);
+   const rad=r0+6*m+q*R,inner=Math.max(rad-Math.max(rad*st.band,8*m),r0+6*m),o=Math.min(1,st.op*1.15)*Math.sqrt(st.dir<0?Math.sin(Math.PI*q):1-q);
    f.push({type:'Feature',properties:{pat:'mood-'+mood,o},geometry:{type:'Polygon',coordinates:[circle(sel.lon,sel.lat,rad,64),circle(sel.lon,sel.lat,inner,64).reverse()]}});
    f.push({type:'Feature',properties:{o},geometry:{type:'LineString',coordinates:circle(sel.lon,sel.lat,rad,64)}})}
  }else{
