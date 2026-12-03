@@ -382,21 +382,27 @@ function addressFromLink(raw){
 }
 const SHORT_LINK=/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|maps\.apple\/p\/|apple\.co\/)/i;
 async function geocodeText(t){return look('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(t.slice(0,200)))}
+// Text with links removed, lines joined: what's left of a pasted share message ("Place name / 123 Main St… / link").
+const withoutLinks=t=>String(t||'').replace(/(?:https?:\/\/|www\.)\S+/gi,' ').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).join(', ').slice(0,300);
+const looksLikeAddress=t=>/\d/.test(t)&&/[a-z]{3}/i.test(t)&&t.split(/\s+/).length>=2&&t.length<=220;
 async function placeFromText(p,text,err){
  text=String(text||'');
+ const say=t=>{err.textContent=t};
+ // 1. coordinates anywhere in the text or link
  const ll=parseLocation(text);
  if(ll){setManual(p,ll.lat,ll.lon);return}
+ // 2. an address written inside a long Google/Apple link
  const fromLink=addressFromLink(text);
- if(fromLink){err.textContent='Looking up '+fromLink+'…';const r=await geocodeText(fromLink);
+ if(fromLink){say('Looking up '+fromLink+'…');const r=await geocodeText(fromLink);if(r){setManual(p,r.lat,r.lon);return}}
+ // 3. an address in the text itself (share messages put it next to a short link)
+ const rest=withoutLinks(text),a=noteAddrs(rest)[0];
+ if(a){say('Looking up '+a.street+'…');const r=await geocode({a});if(r){setManual(p,r.lat,r.lon);return}}
+ if(looksLikeAddress(rest)){say('Looking up '+rest+'…');let r=await geocodeText(rest);
+  // share messages often start with a place name: retry without the first line
+  const parts=rest.split(', ');if(!r&&parts.length>=2)r=await geocodeText(parts.slice(1).join(', '));
   if(r){setManual(p,r.lat,r.lon);return}}
- if(SHORT_LINK.test(text)){err.textContent="That's a short share link, and it doesn't contain the location. In Google Maps, open the place and copy its address, or long-press the exact spot to drop a pin and copy the coordinates it shows (like 40.7128, -74.0060). Then paste that here.";return}
- const a=noteAddrs(text.slice(0,600))[0];
- if(a){err.textContent='Looking up '+a.street+'…';const r=await geocode({a});if(r){setManual(p,r.lat,r.lon);return}}
- // last try: something that reads like a street address ("123 Main St Springfield"), but never a pasted link or long text
- const plain=text.replace(/\s+/g,' ').trim();
- if(!/https?:|www\./i.test(plain)&&/^\d+\w*\s+\S+/.test(plain)&&/[a-z]{3}/i.test(plain)&&plain.length<160){
-  err.textContent='Looking up '+plain+'…';const r=await geocodeText(plain);if(r){setManual(p,r.lat,r.lon);return}}
- err.textContent=fromLink||a?"Couldn't find that address on the map. Try coordinates, or Place on map.":'Nothing usable found. Use coordinates with 3+ decimals (40.7128, -74.0060), a full Google or Apple Maps link, or a full street address.';
+ if(SHORT_LINK.test(text)&&!rest){say("That's a short share link, and it doesn't contain the location. In Google Maps, open the place and copy its address, or long-press the exact spot to drop a pin and copy the coordinates it shows (like 40.7128, -74.0060). Then paste that here.");return}
+ say(fromLink||a||looksLikeAddress(rest)?"Couldn't find that address on the map. Try coordinates (long-press the spot in Google Maps and copy the numbers it shows), or Place on map.":'Nothing usable found. Paste coordinates (40.7128, -74.0060), a full map link, or a street address with city and state.');
 }
 
 // ---------- legend + people list ----------
@@ -476,7 +482,7 @@ function rowOff(p){
   const f=el('div','fix'),ta=el('textarea');ta.maxLength=4000;ta.value=drafts[p.id]||'';ta.rows=2;ta.placeholder='Paste coordinates (40.7128, -74.0060), a Google or Apple Maps link, or a full address';ta.setAttribute('aria-label','Location for '+p.name);
   const err=el('div','err'),sv=el('button','sm','Save');sv.type='button';
   const go=()=>placeFromText(p,ta.value,err);sv.onclick=go;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};
-  ta.oninput=()=>{drafts[p.id]=ta.value;const ll=parseLocation(ta.value),ad=!ll&&addressFromLink(ta.value);err.textContent=ll?`Found ${ll.lat}, ${ll.lon}`:ad?`Found address: ${ad}`:SHORT_LINK.test(ta.value)?'Short share links don’t include the location; see Save for help.':''};
+  ta.oninput=()=>{drafts[p.id]=ta.value;const ll=parseLocation(ta.value),ad=!ll&&addressFromLink(ta.value);const rest=!ll&&!ad&&withoutLinks(ta.value);err.textContent=ll?`Found ${ll.lat}, ${ll.lon}`:ad?`Found address: ${ad}`:rest&&looksLikeAddress(rest)?`Will look up: ${rest}`:SHORT_LINK.test(ta.value)?'Short share links don’t include the location. Paste the address or coordinates instead.':''};
   f.append(ta,sv,err);box.appendChild(f);if(ta.value)ta.oninput();else setTimeout(()=>ta.focus(),0)}
  return box;
 }
