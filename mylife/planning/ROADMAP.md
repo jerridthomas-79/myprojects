@@ -9,6 +9,16 @@
 - **Shared shell:** one header and menu across products, with a product switcher ("MyLife ▸ Contact Sonar").
 - **Shared storage:** one place to keep people and places, so products can cross-reference them (who lives near a place you visited).
 
+## The owner's vision (from the narration, Dec 03)
+
+- One visualization that holds the social side of life: contacts, people's photos, vacation photos, states and countries visited,
+  places to eat that you haven't tried yet, "whatever you want".
+- **Customizable layers:** tap the temperature legend to expand it into a layer switcher (contacts, photos, places, wish list…),
+  and switch between MyLife products from there.
+- **AI-first updates:** talk to your phone or agent and it updates the map. Little manual work, then visualize it.
+- **Share buttons** to the owner's other socials.
+- New logo: the current one feels like "a kitchen appliance". Redo it.
+
 ## Legends (brainstorm)
 
 - Temperature (today).

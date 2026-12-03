@@ -87,4 +87,12 @@ They were written as throwaway checks, so expect to adjust paths before reuse.
   `/root/whisper-base.en`. Fetch them with curl, because the hub API rate-limits shared IPs. The audio is decoded with ffmpeg, which
   avoids faster-whisper's PyAV version pin.
 - **Network:** the cloud environment **MyLife** allows `huggingface.co`, `cdn-lfs.huggingface.co`, `cas-bridge.xethub.hf.co` and `us.aws.cdn.hf.co` for the model download.
-- **Playback (to build when the real take arrives):** Play plays `narration.m4a` and switches slides at the cues, with mute, volume and speed.
+- **Takes:** raw recordings are kept in `contactSonar/audio/takes/`. The processed `narration.m4a`/`.json` (plus a `words.json` cache)
+  are in `contactSonar/audio/` and are copied to the live repo's `narration/` folder. Rebuild with
+  `python3 contactSonar/tools/narration.py contactSonar/audio/takes/<take>.json contactSonar/audio --cue-word mark`. The owner says
+  **"mark"** at slide changes. The tool snaps each tap to the nearest "mark" (-6…+3 s) and cuts it out. A tap with no "mark" that lands mid-sentence moves to the
+  nearest pause. Loudness is normalised to -18 LUFS.
+- **Playback:** the deck fetches `narration/narration.json` (then `audio/`). If it exists, the bar shows mute, volume (hidden on phones) and speed, and Play
+  plays the voice. The frame loop advances when `currentTime` passes the slide's end, and manual navigation seeks the voice to that slide's start.
+  Volume goes through a Web Audio gain node, because iPhone Safari ignores `audio.volume`. Settings persist in localStorage (`deck.vol/mute/spd`).
+  A local copy with no narration folder keeps reading-speed Play. Seeking needs HTTP range requests (GitHub Pages has them).

@@ -43,6 +43,7 @@ public and GitHub Pages switched on.
 | Dec 03 ~09:55 | `eb2e597` | Pasting a bare short share link (maps.app.goo.gl) and tapping Save now opens Place on map at the contact's area; any Save message scrolls into view | Phone screenshot: "When I click save, nothing happens" |
 | Dec 03 ~16:00 | `fc575b9` | Deck: an "Open the app" button in the bottom bar (house icon only on phones), and the logo links back to the map | "Add link from presentation to go back to the main page" |
 | Dec 03 ~17:00 | `0e511f3` | Hidden narration recorder: open `deck.html?record`, press Rec, talk and move the slides yourself; it saves one file with the audio and every slide-change time. `tools/narration.py` turns it into `narration.m4a` plus per-slide transcripts | "want to make when the presentation moves to the next slide for each myself" · "I don't want [others doing a voiceover]" |
+| Dec 03 ~17:40 | `bb41f15` | The owner's own narration (8½ min, one take at 11:23 local) plays in the deck: slides switch on their cues, the spoken cue word "mark" is cut out (24 times), one early tap moved to the end of its sentence; mute, volume, speed (1×/1.25×/1.5×/0.75×) | The uploaded take |
 
 ## Decisions worth remembering
 
