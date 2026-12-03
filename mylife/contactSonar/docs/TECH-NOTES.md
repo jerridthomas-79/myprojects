@@ -74,3 +74,17 @@ from disk, Nominatim and Open-Meteo answer with canned data, vector tiles are ab
 `make-dem-tiles.py` (hills) or `flat.png`. The scripts take a working directory as their only argument. It must hold
 `sample-contacts.vcf` (as `test.vcf`), the unpacked `maplibre-gl` npm package under `ml/package`, and the DEM tiles.
 They were written as throwaway checks, so expect to adjust paths before reuse.
+
+## Deck narration
+
+- **Recording:** `deck.html?record` shows a Rec button, hidden otherwise (`[hidden]{display:none!important}` beats the bar's button style).
+  Rec starts at slide 1 and records the mic with `MediaRecorder` (`audio/mp4` on iPhone). Every `go()` while recording adds
+  `{slide, t}` to the cues. Stop shows a preview. Save shares or downloads one `narration-YYYYMMDD-HHMM.json` holding
+  `kind: "pitch-narration"`, the cues, slide keys, mime and the base64 audio. Nothing is uploaded, so another visitor can only record to their own device.
+- **Processing:** `python3 contactSonar/tools/narration.py narration-….json OUT_DIR` writes `narration.m4a` (mono AAC, 64 kbps) and
+  `narration.json` (cues plus each slide's transcript). Transcripts use faster-whisper `base.en`: the model files come from
+  `huggingface.co/Systran/faster-whisper-base.en/resolve/main/{config.json,tokenizer.json,vocabulary.txt,model.bin}` into
+  `/root/whisper-base.en`. Fetch them with curl, because the hub API rate-limits shared IPs. The audio is decoded with ffmpeg, which
+  avoids faster-whisper's PyAV version pin.
+- **Network:** the cloud environment **MyLife** allows `huggingface.co`, `cdn-lfs.huggingface.co`, `cas-bridge.xethub.hf.co` and `us.aws.cdn.hf.co` for the model download.
+- **Playback (to build when the real take arrives):** Play plays `narration.m4a` and switches slides at the cues, with mute, volume and speed.
