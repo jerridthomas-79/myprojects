@@ -34,8 +34,11 @@ const style={version:8,projection:{type:'globe'},
   // contact layers: drawn by the map itself, so they stay locked to their coordinates while you pan, tilt and rotate.
   // Pin colour ('c') = average annual temperature at the address.
   {id:'guess',type:'line',source:'guess',paint:{'line-color':'#ff9a2e','line-width':2.5,'line-dasharray':[2,1.5],'line-opacity':.9}},
-  {id:'sonar-disk',type:'fill',source:'sonar',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-pattern':['get','pat'],'fill-opacity':['get','o']}},
-  {id:'sonar',type:'line',source:'sonar',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':G,'line-width':2.2,'line-blur':1.2,'line-opacity':['get','o']}},
+  {id:'sweep-trail',type:'fill',source:'sonar',filter:['==',['get','k'],'trail'],paint:{'fill-color':G,'fill-opacity':['get','o'],'fill-antialias':false}},
+  {id:'sonar-disk',type:'fill',source:'sonar',filter:['all',['==',['geometry-type'],'Polygon'],['has','pat']],paint:{'fill-pattern':['get','pat'],'fill-opacity':['get','o']}},
+  {id:'sweep',type:'line',source:'sonar',filter:['==',['get','k'],'beam'],layout:{'line-cap':'round'},paint:{'line-color':G,'line-width':2.6,'line-blur':.8,'line-opacity':.95}},
+  {id:'sweep-glow',type:'line',source:'sonar',filter:['==',['get','k'],'beam'],layout:{'line-cap':'round'},paint:{'line-color':G,'line-width':9,'line-blur':7,'line-opacity':.45}},
+  {id:'sonar',type:'line',source:'sonar',filter:['all',['==',['geometry-type'],'LineString'],['!',['has','k']]],paint:{'line-color':G,'line-width':2.2,'line-blur':1.2,'line-opacity':['get','o']}},
   {id:'pin-ping',type:'circle',source:'pins',paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':10,'circle-stroke-color':['get','c'],'circle-stroke-width':1.5,'circle-stroke-opacity':.5,'circle-pitch-alignment':'map'}},
   {id:'beam',type:'fill-extrusion',source:'beams',filter:['!=',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.7,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
   {id:'beam-sel',type:'fill-extrusion',source:'beams',filter:['==',['get','s'],1],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-opacity':.95,'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-vertical-gradient':false}},
@@ -338,7 +341,8 @@ function drawSonar(t){
  if(look!==sonarLook){sonarLook=look;
   map.setPaintProperty('sonar','line-color',st?st.edge:tempColor(tempOf(sel)));
   map.setPaintProperty('sonar','line-width',st?st.width:2.2);
-  map.setPaintProperty('sonar','line-dasharray',st&&st.dash?st.dash:undefined)}
+  map.setPaintProperty('sonar','line-dasharray',st&&st.dash?st.dash:undefined);
+  const sc=st?st.edge:tempColor(tempOf(sel));for(const[l,pr]of[['sweep','line-color'],['sweep-glow','line-color'],['sweep-trail','fill-color']])map.setPaintProperty(l,pr,sc)}
  if(st){
   const ph=calm?.35:(t%1000)/1000,R=Math.min(170*m,450000);
   if(!calm)map.updateImage('mood-'+mood,MOODS.tile(mood,ph));
@@ -352,8 +356,21 @@ function drawSonar(t){
   for(let k=0;k<3;k++){const ph=calm?(k+1)/4:((t/2600)+k/3)%1;
    f.push({type:'Feature',properties:{o:(1-ph)*.9},geometry:{type:'LineString',coordinates:circle(sel.lon,sel.lat,r0+ph*R)}})}
  }
+ sweep(f,t,st?r0+6*m+Math.min(170*m,450000):r0+Math.min(260*m,400000));
  // one update in flight at a time, so frames never pile up in the GeoJSON worker
  if(!sonarBusy){sonarBusy=true;Promise.resolve(map.getSource('sonar').setData(FC(f),true)).catch(()=>{}).finally(()=>{sonarBusy=false})}
+}
+// Doppler/lidar sweep: a laser line from the beam's base out to the outermost ring, turning like a radar,
+// with a fan-shaped afterglow behind it that fades to nothing.
+const SWEEP_MS=3200,TRAIL_DEG=75,TRAIL_N=15;
+function sweep(f,t,R){
+ const a0=calm?40:(t%SWEEP_MS)/SWEEP_MS*360,lat=sel.lat,lon=sel.lon,k=Math.cos(lat*Math.PI/180);
+ const at=(a,r)=>{const b=a*Math.PI/180;return[lon+r*Math.sin(b)/(111320*k),lat+r*Math.cos(b)/111320]};
+ f.push({type:'Feature',properties:{k:'beam'},geometry:{type:'LineString',coordinates:[[lon,lat],at(a0,R)]}});
+ const step=TRAIL_DEG/TRAIL_N;
+ for(let i=0;i<TRAIL_N;i++){const a=a0-i*step,b=a-step,arc=[];
+  for(let j=0;j<=4;j++)arc.push(at(a-j*step/4,R));
+  f.push({type:'Feature',properties:{k:'trail',o:.32*Math.pow(1-i/TRAIL_N,1.6)},geometry:{type:'Polygon',coordinates:[[[lon,lat],...arc,[lon,lat]]]}})}
 }
 function clearSel(){sel=null;sonarLook='';if(ready)map.getSource('sonar').setData(FC([]));updatePins()}
 
