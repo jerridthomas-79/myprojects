@@ -365,6 +365,11 @@ function setManual(p,lat,lon){
  delete drafts[p.id];if(openFix===p.id)openFix=null;
  p.lat=lat;p.lon=lon;p.miss=false;p.manual=true;stopPlacing();
  store.set('pins',pins);updatePins();renderList();loadTemps();approach(p);
+ // it now sits with the plotted contacts: bring its row into view and flash it
+ flashId=p.id;flashUntil=performance.now()+1600;renderList();
+ const row=$('list').querySelector(`[data-id="${CSS.escape(p.id)}"]`);
+ if(row&&$('sheet').classList.contains('open'))row.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
+ toast(p.name+' is on the map');
 }
 // An address written inside a map link: google.com/maps/place/123+Main+St,+Town…  or  ?q=123 Main St…
 function addressFromLink(raw){
@@ -396,7 +401,7 @@ async function placeFromText(p,text,err){
 
 // ---------- legend + people list ----------
 function renderLegend(){$('legend').hidden=!shown().some(p=>tempOf(p)!=null)}
-let openMood=null,openFix=null;const drafts={}; // unsaved location text survives list refreshes
+let openMood=null,openFix=null,flashId=null,flashUntil=0;const drafts={}; // unsaved location text survives list refreshes
 const byName=(a,b)=>a.name.localeCompare(b.name);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 function renderList(){
@@ -420,6 +425,8 @@ const gmapsUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURICo
 async function copyText(t){
  try{await navigator.clipboard.writeText(t)}catch(e){const ta=el('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}
 }
+const ICON_OK='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#04140c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_MANUAL='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 15s-5-4.6-5-8.4a5 5 0 0 1 10 0C13 10.4 8 15 8 15z" fill="currentColor"/><path d="M6.2 8.9l.3-1.5 2.6-2.6 1.2 1.2-2.6 2.6z" fill="#2a1400"/></svg>';
 const ICON_COPY='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 const ICON_MAP='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>';
 function addrTools(p,extraBtn){
@@ -430,10 +437,12 @@ function addrTools(p,extraBtn){
  d.append(c,g);if(extraBtn)d.appendChild(extraBtn);return d;
 }
 function rowOn(p){
- const box=el('div','item'),row=el('div','row'),t=tempOf(p),off=hidden.has(p.id);
+ const box=el('div','item'),row=el('div','row'),t=tempOf(p),off=hidden.has(p.id);box.dataset.id=p.id;if(flashId===p.id&&performance.now()<flashUntil)box.classList.add('flash');
  row.innerHTML='<label class="sw"><input type="checkbox"><span></span></label><button class="nm" type="button"><span class="n"><i class="td"></i><span></span></span><small></small></button>';
  const cb=row.querySelector('input'),nm=row.querySelector('.nm');
  row.querySelector('.n span').textContent=p.name+(p.tag?' ('+p.tag+')':'');
+ if(p.lat!=null){const v=el('i','vb '+(p.manual?'man':'ok'));v.innerHTML=p.manual?ICON_MANUAL:ICON_OK;
+  v.title=p.manual?'Placed by you':'Address verified on the map';v.setAttribute('role','img');v.setAttribute('aria-label',v.title);row.querySelector('.n').appendChild(v)}
  row.querySelector('.td').style.background=tempColor(t);
  row.querySelector('small').textContent=p.lat==null?'Locating…':(t!=null?Math.round(t)+'°F avg · ':'')+(p.manual?'placed by you · ':'')+p.q;
  cb.checked=!off;cb.setAttribute('aria-label','Show '+p.name);
