@@ -118,8 +118,56 @@
   }
 
   /* ---------- landing → store ---------- */
+  /* the "whoosh" of automatic sliding doors, made on the fly with Web Audio (no sound file) */
+  let actx = null;
+  function doorWhoosh() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === "suspended") actx.resume();
+      const t = actx.currentTime, dur = 0.95, rate = actx.sampleRate;
+      // air: filtered noise that sweeps up as the doors part, then settles
+      const buf = actx.createBuffer(1, Math.floor(rate * dur), rate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const noise = actx.createBufferSource();
+      noise.buffer = buf;
+      const bp = actx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.value = 0.8;
+      bp.frequency.setValueAtTime(300, t);
+      bp.frequency.exponentialRampToValueAtTime(1900, t + 0.38);
+      bp.frequency.exponentialRampToValueAtTime(500, t + dur);
+      const ng = actx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.exponentialRampToValueAtTime(0.28, t + 0.2);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      noise.connect(bp).connect(ng).connect(actx.destination);
+      // motor: a soft low hum under it
+      const hum = actx.createOscillator();
+      hum.type = "sawtooth";
+      hum.frequency.setValueAtTime(70, t);
+      hum.frequency.linearRampToValueAtTime(95, t + 0.4);
+      const lp = actx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 220;
+      const hg = actx.createGain();
+      hg.gain.setValueAtTime(0.0001, t);
+      hg.gain.exponentialRampToValueAtTime(0.06, t + 0.1);
+      hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      hum.connect(lp).connect(hg).connect(actx.destination);
+      noise.start(t);
+      noise.stop(t + dur);
+      hum.start(t);
+      hum.stop(t + 0.75);
+    } catch (e) {}
+  }
+
   function enterStore(openCounter) {
     const land = $("#landing");
+    if (land.classList.contains("entering")) return; // already on the way in
+    doorWhoosh();
     const go = () => {
       land.classList.remove("entering", "zooming");
       show("store");
@@ -540,6 +588,16 @@
   function wire() {
     $("#btn-enter").addEventListener("click", () => enterStore(true));
     $("#btn-browse").addEventListener("click", () => enterStore(false));
+    // the storefront's doors work too
+    $("#front").addEventListener("click", (e) => {
+      if (e.target.closest(".door-hit")) enterStore(true);
+    });
+    $("#front").addEventListener("keydown", (e) => {
+      if (e.target.closest(".door-hit") && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        enterStore(true);
+      }
+    });
     $("#btn-find").addEventListener("click", startJourney);
     $("#btn-map").addEventListener("click", () => openMap(false));
     $("#btn-maplink").addEventListener("click", () => openMap(false));

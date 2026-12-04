@@ -200,11 +200,14 @@ a { color: var(--accent); }
 .front-svg .plant, .front-svg .planter { --zc: var(--z-mellow); }
 .front-svg .building { --zc: var(--z-building, var(--store-line)); }
 
-/* doors: swing in */
-.door { transform-box: fill-box; transition: transform 0.6s var(--ease); }
-.door-l { transform-origin: 0% 50%; }
-.door-r { transform-origin: 100% 50%; }
-.landing.entering .door { transform: scaleX(0.12); }
+/* automatic doors: tap to slide them open (they part a crack on hover) */
+.door-hit { cursor: pointer; outline: none; }
+.door-hit:focus-visible .door-frame { stroke: var(--accent) !important; stroke-width: 3 !important; }
+.door { transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.door-hit:hover .door-l, .door-hit:focus-visible .door-l { transform: translateX(-4px); }
+.door-hit:hover .door-r, .door-hit:focus-visible .door-r { transform: translateX(4px); }
+.landing.entering .door-l { transform: translateX(-54px); }
+.landing.entering .door-r { transform: translateX(54px); }
 .landing.entering .door-glow { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
 
 /* ---------- store ---------- */

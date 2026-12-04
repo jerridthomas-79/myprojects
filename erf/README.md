@@ -178,6 +178,7 @@ Each theme also reshapes the store and the storefront (see `SHOP` in `js/store.j
 | Classic | the original | dots | none | the original |
 
 - **Staff:** the two people behind the Consult Counter can be tapped. Each has their own help menu (config `staff`: PLACEHOLDER names Riley and Sam).
+- **Front doors:** tap the storefront doors (or press Step Inside) and they slide apart with an automatic-door "whoosh". The sound is made in the browser with Web Audio (`doorWhoosh` in `js/app.js`), so there is no audio file. A phone on silent mode won't play it.
 - **EXIT sign:** a glowing sign by the entrance takes you back out to the storefront. "Exit to the front door" is also in the Zones menu.
 - **Refreshment Stand:** config `zones.refresh` (placeholder copy; delete the block to remove the stand).
 - **Easter eggs:** tap the 4:20 clock, the shop cat napping on the counter, the potted plant, and (in Neon) the lava lamp. The lines are in config `eggs`.

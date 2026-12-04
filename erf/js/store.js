@@ -1089,7 +1089,7 @@
     const s = el("svg", {
       class: "front-svg",
       viewBox: "-330 -130 700 500",
-      role: "img",
+      role: "group",
       "aria-label": `Drawing of the ${CFG.brand.name} storefront at ${CFG.brand.address}, with glass doors.`,
     });
     host.appendChild(s);
@@ -1122,12 +1122,15 @@
     text(fw, 1.2 * U, 1.9 * U, CFG.brand.address, "window-text");
     text(fw, 1.2 * U, 2.25 * U, CFG.brand.city, "window-text dim");
     text(fw, 8.4 * U, 2.25 * U, "MEDICAL · OPEN", "window-text dim");
-    // doors (two leaves that swing in)
-    const dw = faceX(g, 5.2, 5, 3.2);
+    // automatic sliding doors: tap them to walk in (app.js listens for .door-hit)
+    const dw = el("g", { class: "door-hit", role: "button", tabindex: "0", "aria-label": "Open the doors and step inside" }, faceX(g, 5.2, 5, 3.2));
+    const clip = el("clipPath", { id: "door-clip" }, el("defs", {}, s));
+    el("rect", { x: 0, y: 0, width: 2.6 * U, height: 3.2 * U }, clip);
     el("rect", { x: 0, y: 0, width: 2.6 * U, height: 3.2 * U, class: "door-frame" }, dw);
     el("rect", { x: 3, y: 3, width: 2.6 * U - 6, height: 3.2 * U - 6, class: "door-glow" }, dw);
+    const leaves = el("g", { "clip-path": "url(#door-clip)" }, dw);
     [0, 1].forEach((i) => {
-      const leaf = el("g", { class: "door door-" + (i ? "r" : "l") }, dw);
+      const leaf = el("g", { class: "door door-" + (i ? "r" : "l") }, leaves);
       el("rect", { x: i * 1.3 * U + 3, y: 3, width: 1.3 * U - 6, height: 3.2 * U - 6, class: "glass solid-leaf" }, leaf);
       el("line", { x1: i ? 1.3 * U + 10 : 1.3 * U - 10, y1: 1.4 * U, x2: i ? 1.3 * U + 10 : 1.3 * U - 10, y2: 1.9 * U, class: "handle" }, leaf);
     });
