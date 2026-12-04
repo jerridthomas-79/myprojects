@@ -926,6 +926,11 @@
       else window.addEventListener("resize", resize);
       resize();
     },
+    // line up one effect ring by id (focus, uplift, stress, pain, sleep, appetite)
+    showRing(id) {
+      const r = rings.find((x) => x.id === id);
+      if (r) selectRing(r);
+    },
     start() {
       if (running) return;
       readTheme();

@@ -513,3 +513,131 @@ a { color: var(--accent); }
 .theme-link .icon circle { fill: currentColor; stroke: none; }
 /* on phones the top-bar Theme button is just the palette icon: give it a little color so it reads as a button */
 @media (max-width: 760px) { .btn-theme { border-color: var(--accent); } }
+
+/* ---------- Questions? board in the store ---------- */
+.store-svg .board-frame { fill: #8a5a33 !important; stroke: color-mix(in srgb, #5c3a1e 80%, var(--store-ink)) !important; }
+.store-svg .board-cork { fill: #c99a62 !important; stroke: none !important; }
+.store-svg .board-head { fill: #3b2614 !important; font-size: 9px; letter-spacing: 0.16em; }
+.store-svg .board-note rect { fill: #fffdf6 !important; stroke: rgba(35, 32, 31, 0.35) !important; stroke-width: 0.8 !important; }
+.store-svg .board-note.n1 rect { fill: color-mix(in srgb, var(--z-bright) 45%, #fffdf6) !important; }
+.store-svg .board-note.n2 rect { fill: color-mix(in srgb, var(--z-calm) 45%, #fffdf6) !important; }
+.store-svg .board-note.n3 rect { fill: color-mix(in srgb, var(--z-clear) 45%, #fffdf6) !important; }
+.store-svg .board-note.n4 rect { fill: color-mix(in srgb, var(--z-spark) 45%, #fffdf6) !important; }
+.store-svg .board-note.n5 rect { fill: color-mix(in srgb, var(--z-mellow) 45%, #fffdf6) !important; }
+.store-svg .board-note line { stroke: rgba(35, 32, 31, 0.4) !important; stroke-width: 0.8 !important; }
+.store-svg .board-pin { fill: #e5484d !important; stroke: none !important; }
+.store-svg .q-badge circle { fill: var(--accent) !important; stroke: var(--bg) !important; stroke-width: 2 !important; }
+.store-svg .q-mark { fill: var(--on-accent); stroke: none; font-family: var(--font-head); font-weight: 800; font-size: 17px; }
+/* the "?" breathes in and out so it reads as "tap me" without shouting */
+.q-badge { animation: q-breathe 2.8s ease-in-out infinite; }
+@keyframes q-breathe { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* ---------- Questions? board screen ---------- */
+.board { overflow-y: auto; padding: 16px 14px 28px; display: flex; justify-content: center; }
+.board-wrap { width: min(980px, 100%); }
+.board-top { text-align: center; margin-bottom: 14px; }
+.board-top .btn { margin-bottom: 8px; }
+.board-top h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); margin: 0 0 4px; outline: none; }
+.board-sub { color: var(--muted); margin: 0; }
+.cork {
+  border-radius: 18px; padding: clamp(16px, 4vw, 30px);
+  background-color: #c99a62;
+  background-image:
+    radial-gradient(rgba(60, 35, 15, 0.16) 1px, transparent 1.6px),
+    radial-gradient(rgba(255, 240, 210, 0.16) 1px, transparent 1.6px);
+  background-size: 13px 13px, 9px 9px; background-position: 0 0, 4px 6px;
+  border: 10px solid #8a5a33;
+  box-shadow: inset 0 2px 12px rgba(60, 35, 15, 0.35), 0 14px 30px color-mix(in srgb, var(--shadow) 25%, transparent);
+}
+.board-notes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: clamp(14px, 3vw, 26px); }
+@media (min-width: 761px) { .board-notes { grid-template-columns: repeat(3, 1fr); } }
+.board-notes li { animation: note-sway 7s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s); transform-origin: 50% 6px; }
+@keyframes note-sway { 0%, 100% { transform: rotate(-0.7deg); } 50% { transform: rotate(0.7deg); } }
+.note {
+  position: relative; width: 100%; min-height: 168px; padding: 18px 12px 14px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+  font: inherit; color: #23201f; cursor: pointer; border: 0; border-radius: 4px 4px 14px 4px;
+  background: color-mix(in srgb, var(--nc) 38%, #fffdf6);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.06), 0 6px 12px rgba(40, 25, 10, 0.28);
+  transform: rotate(var(--rot));
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.note:hover, .note:focus-visible { transform: translateY(-8px) rotate(0deg) scale(1.04); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.05), 0 18px 26px rgba(40, 25, 10, 0.35); }
+.note:focus-visible { outline: 3px solid #23201f; outline-offset: 3px; }
+.note.pulling { transform: translateY(-16px) rotate(0deg) scale(1.1); box-shadow: 0 24px 34px rgba(40, 25, 10, 0.4); }
+.note .pin {
+  position: absolute; top: 6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a8d, #d33a3f 60%, #9e2226); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.note-art { width: 92px; height: 74px; margin: 4px 0 2px; }
+.note strong { font-family: var(--font-head); font-size: 1.05rem; line-height: 1.2; }
+.note small { font-size: 0.82rem; color: #4a4540; line-height: 1.3; }
+.board-notes.arrive .note { animation: pin-on 0.5s var(--ease) backwards; animation-delay: calc(var(--i) * 90ms); }
+@keyframes pin-on { from { opacity: 0; transform: translateY(-26px) rotate(calc(var(--rot) * 3)) scale(0.92); } to { opacity: 1; transform: rotate(var(--rot)); } }
+.board-fine { font-size: 0.78rem; color: var(--muted); text-align: center; margin: 14px auto 0; max-width: 40rem; }
+
+/* the info sheet a note opens into */
+.note-sheet {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, #000 45%, transparent);
+  opacity: 0; transition: opacity 0.2s var(--ease);
+}
+.note-sheet.open { opacity: 1; }
+.ns-card {
+  position: relative; width: min(540px, 100%); max-height: min(86vh, 760px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 22px 22px 18px; border-radius: 6px 6px 22px 6px; color: #23201f;
+  background: color-mix(in srgb, var(--nc) 26%, #fffdf6);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  transform: translateY(18px) rotate(-1.5deg) scale(0.94); transition: transform 0.3s var(--ease);
+}
+.note-sheet.open .ns-card { transform: none; }
+.ns-close { position: absolute; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.7); color: #23201f; border-color: rgba(35, 32, 31, 0.25); }
+.ns-art { display: block; width: 130px; height: 104px; margin: 0 auto 4px; }
+.ns-card h2 { text-align: center; font-size: 1.6rem; color: #23201f; outline: none; margin-bottom: 10px; }
+.ns-intro { text-align: center; color: #4a4540; }
+.ns-points { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.ns-points li { position: relative; padding: 10px 12px 10px 38px; background: rgba(255, 255, 255, 0.65); border-radius: 12px; line-height: 1.4; }
+.ns-points li::before {
+  content: ""; position: absolute; left: 13px; top: 15px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--nc); box-shadow: 0 0 0 2px #23201f;
+}
+.ns-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 14px; }
+.ns-card .chip { min-height: 44px; padding: 8px 14px; color: #23201f; background: rgba(255, 255, 255, 0.7); border-color: rgba(35, 32, 31, 0.3); font-size: 0.95rem; }
+.ns-card .chip[aria-pressed="true"] { background: #23201f; color: #fffdf6; border-color: #23201f; }
+.ns-card .chip[aria-pressed="true"]::before { content: "✓ "; }
+.ns-ail h3 { font-size: 1.15rem; margin: 6px 0 8px; }
+.ns-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.ns-card .btn-ghost { color: #23201f; border-color: rgba(35, 32, 31, 0.35); }
+.ns-card .btn-gold { background: #23201f; border-color: #23201f; color: #fffdf6; }
+.ns-fine { font-size: 0.78rem; color: #5a544e; margin: 6px 0 10px; }
+.ns-back { width: 100%; }
+@media (max-width: 760px) {
+  .note-sheet { place-items: end stretch; padding: 0; }
+  .ns-card { width: 100%; max-height: 90%; border-radius: 22px 22px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-badge, .board-notes li, .board-notes.arrive .note { animation: none !important; }
+  .q-badge { opacity: 1; }
+}
+
+/* phones: keep the top bar on one line, even in the store where Zones shows too */
+@media (max-width: 760px) {
+  .topbar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .top-actions { gap: 5px; }
+  .top-actions .btn-sm { padding: 0.3em 0.7em; font-size: 0.85rem; min-height: 38px; }
+  .top-actions .btn-theme { width: 38px; padding: 0; }
+  .wordmark.small img { height: 30px; }
+}
+@media (max-width: 440px) {
+  /* in the store the Zones menu also offers "Change the look", so the palette steps aside */
+  .app:has(#btn-zones:not([hidden])) .btn-theme { display: none; }
+}
+@media (max-width: 380px) {
+  .app:has(#btn-zones:not([hidden])) #btn-map { display: none; }
+  .top-actions .btn-sm { padding: 0.3em 0.55em; font-size: 0.8rem; }
+  .wordmark.small img { height: 26px; }
+}
+@media (max-width: 340px) { #btn-map { display: none; } }
+.zones-menu .zm-theme { border-top: 1px solid var(--line-soft); margin-top: 4px; padding-top: 4px; }
+.zones-menu .zm-theme .icon { color: var(--accent); }
+.zones-menu .zm-theme .icon circle { fill: currentColor; stroke: none; }

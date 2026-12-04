@@ -23,6 +23,14 @@ data/flower.json       menu snapshot (135 products, pulled 2026-12-03)
 assets/                put the client's logo here
 ```
 
+## Questions? bulletin board
+
+A cork board by the store entrance with a softly pulsing "?". Tapping it walks up to the board and opens it full screen: sticky notes (I'm new here, Help for what ails me, Vaporizers 101, Ways to take it, Reading the label, Safety & storage), each with a cartoon drawing, that lift when you hover or tap and open a short info sheet. "Help for what ails me" lets people pick an ailment and jump to the matching Flavor Orbit.
+
+- All the wording is in `board` in `js/journey.config.js` (draft: please review, ideally with your medical lead). Keep each point to a line or two.
+- The drawings are in `js/board.js`; a note's `art` picks one and `color` picks which store-section color its paper uses.
+- It's also in the Zones menu as "Questions? Bulletin Board".
+
 ## Themes
 
 Visitors pick a look from the **Theme** button (palette icon) in the top bar; their phone remembers it (a display preference saved on the device, nothing sent anywhere).

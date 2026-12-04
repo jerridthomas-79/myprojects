@@ -116,11 +116,181 @@ window.FYF_CONFIG = {
       title: "Lab Board",
       body: "What are terpenes? They're the natural compounds that give each strain its smell and taste. Every number on our cards comes from lab testing.",
     },
+    board: {
+      title: "Questions? Bulletin Board",
+      body: "Quick, plain-language reads for anyone new or curious.",
+    },
     order: {
       title: "Order Window",
       body: "Ready? Place your order online and pick it up at the counter. Bring your medical card and ID.",
       cta: "Order online",
     },
+  },
+
+  /* ---------- Questions? bulletin board ----------
+   * The freestanding board by the store entrance with the pulsing "?". Each note opens a short
+   * info sheet: keep every point one or two lines. DRAFT copy for the owner (and, ideally, your
+   * pharmacist or medical lead) to review before launch.
+   * art: newbie | ailment | vape | methods | label | safety (cartoon drawings in js/board.js)
+   * color: which store-section color the sticky note uses (mellow, bright, calm, clear, spark, shake)
+   * An "ailments" list turns a note into a picker; each ailment's ring links to that Flavor Orbit
+   * (focus, uplift, stress, pain, sleep, appetite).
+   */
+  board: {
+    title: "Questions? Start here.",
+    sub: "Tap a note for the quick hits. Our staff are happy to go deeper.",
+    fine: "General information, not medical advice. Talk with our staff or your healthcare provider, especially if you take other medications.",
+    notes: [
+      {
+        id: "new",
+        title: "I'm new here",
+        teaser: "The basics before your first visit",
+        art: "newbie",
+        color: "mellow",
+        points: [
+          "Bring your South Dakota medical card and a photo ID every visit.",
+          "Tell us how you want to feel, not what to buy. Helping you choose is our job.",
+          "Start low, go slow: take a little, then wait before taking more.",
+          "Smoking or vaping works in minutes. Edibles can take 30 minutes to 2 hours.",
+          "Don't drive or run machinery after using.",
+          "Keep it locked up, away from kids and pets.",
+        ],
+      },
+      {
+        id: "ailment",
+        title: "Help for what ails me",
+        teaser: "Pick what you're dealing with",
+        art: "ailment",
+        color: "spark",
+        intro: "What do you want help with? These are general patterns people report, not promises.",
+        ailments: [
+          {
+            id: "pain",
+            name: "Aches & pain",
+            ring: "pain",
+            points: [
+              "Many patients look for relaxing, myrcene-forward flower (our Mellow shelf).",
+              "Topicals (lotions, balms) go right on one sore spot and usually don't make you high.",
+              "Edibles last longer (4 to 8 hours), which some like for all-day aches.",
+              "Ask us about balanced THC:CBD options if you want relief with less buzz.",
+            ],
+          },
+          {
+            id: "sleep",
+            name: "Sleep",
+            ring: "sleep",
+            points: [
+              "People often reach for indica-leaning flower in the evening.",
+              "Linalool (Calm shelf) and myrcene (Mellow shelf) are common bedtime picks.",
+              "An edible taken 1 to 2 hours before bed lasts through more of the night.",
+              "Keep it consistent: same time, same small amount, then adjust slowly.",
+            ],
+          },
+          {
+            id: "stress",
+            name: "Stress & anxiety",
+            ring: "stress",
+            points: [
+              "Go easy: too much THC can make anxiety worse, not better.",
+              "Lower-THC or CBD-rich products are a gentle place to start.",
+              "Linalool (Calm shelf) has a soft, floral, relaxed reputation.",
+              "If a racing heart or worry shows up, stop, breathe, and wait it out. It passes.",
+            ],
+          },
+          {
+            id: "appetite",
+            name: "Nausea & appetite",
+            ring: "appetite",
+            points: [
+              "Inhaling (smoke or vape) works fastest when nausea hits.",
+              "A small amount is often enough; you can always add a little more.",
+              "Have easy snacks nearby before you start.",
+              "Ask us which flower patients choose when they want their appetite back.",
+            ],
+          },
+          {
+            id: "mood",
+            name: "Low mood & energy",
+            ring: "uplift",
+            points: [
+              "Limonene-forward flower (our Bright shelf) has a sunny, citrus reputation.",
+              "Sativa-leaning, daytime picks are popular for getting up and going.",
+              "Stay with small amounts; more isn't more uplifting.",
+            ],
+          },
+          {
+            id: "focus",
+            name: "Focus",
+            ring: "focus",
+            points: [
+              "Pinene-forward flower (our Clear shelf) smells like pine and is often chosen for clear-headed days.",
+              "Lower THC tends to feel clearer than high THC.",
+              "Try it on a day off first to see how it suits you.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "vape",
+        title: "Vaporizers 101",
+        teaser: "Carts, batteries and how to puff",
+        art: "vape",
+        color: "calm",
+        points: [
+          "Two kinds: cartridges (oil on a battery) and dry-herb vaporizers (heat flower without burning it).",
+          "Most carts screw onto a standard \"510\" battery.",
+          "Take a short, gentle puff (2 to 3 seconds), then wait 10 to 15 minutes before another.",
+          "Lower heat tastes better and feels gentler; higher heat hits harder.",
+          "Store carts upright and out of hot cars.",
+          "Only buy carts from a licensed dispensary.",
+        ],
+      },
+      {
+        id: "methods",
+        title: "Ways to take it",
+        teaser: "Smoke, vape, edibles and more",
+        art: "methods",
+        color: "bright",
+        points: [
+          "Flower (smoke): works in minutes, lasts about 1 to 3 hours.",
+          "Vape: works in minutes, lasts about 1 to 3 hours, no smoke.",
+          "Edibles: 30 minutes to 2 hours to start, lasts 4 to 8 hours. Don't take more early.",
+          "Tinctures (drops under the tongue): usually 15 to 45 minutes.",
+          "Topicals: on the skin for one spot, usually no high.",
+          "Concentrates: very strong. Not a beginner's choice.",
+          "Ask what we carry today; it changes.",
+        ],
+      },
+      {
+        id: "label",
+        title: "Reading the label",
+        teaser: "THC, terpenes and those numbers",
+        art: "label",
+        color: "clear",
+        points: [
+          "THC % is strength. Higher isn't always better, especially when you're new.",
+          "Terpene % is aroma and character. About 2% or more is a loud, aromatic jar.",
+          "Indica, sativa and hybrid are loose guides, not guarantees.",
+          "Check the package date: fresher flower smells and tastes better.",
+          "Our Lab Board explains each terpene in plain words.",
+        ],
+        link: { zone: "lab", label: "Open the Lab Board" },
+      },
+      {
+        id: "safety",
+        title: "Safety & storage",
+        teaser: "Keep it safe at home",
+        art: "safety",
+        color: "shake",
+        points: [
+          "Store it locked, cool and dark, in its child-resistant package.",
+          "Edibles look like candy. Label them and lock them up.",
+          "Took too much? Stay calm, drink water, rest somewhere safe. It passes.",
+          "If a child or pet eats some, call Poison Control at 1-800-222-1222. For an emergency, call 911.",
+          "Don't mix with alcohol, and don't take it across state lines.",
+        ],
+      },
+    ],
   },
 
   /* ---------- Flavor Orbits (the 3D view) ----------

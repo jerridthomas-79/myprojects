@@ -87,7 +87,8 @@
       { id: "shake", label: CFG.zones.shake.title, walk: [6.2, 7.5], anchor: [6.2, 8.7, 1.9] },
       { id: "sale", label: CFG.zones.sale.title, walk: [2.5, 6.25], anchor: [2.5, 5.3, 3.4] },
       { id: "lab", label: CFG.zones.lab.title, walk: [1.1, 3], anchor: [0, 3, 4.6] },
-      { id: "order", label: CFG.zones.order.title, walk: [1.2, 7.65], anchor: [0, 7.65, 3.9] }
+      { id: "order", label: CFG.zones.order.title, walk: [1.2, 7.65], anchor: [0, 7.65, 3.9] },
+      { id: "board", label: CFG.zones.board.title, walk: [10.4, 7.7], anchor: [10.4, 8.7, 3.55] }
     );
     return ZONES;
   }
@@ -205,6 +206,30 @@
     box(g, 0, 6.4, 0, 0.55, 8.95, 1.05);
   }
 
+  // the Questions bulletin board: a freestanding cork board by the entrance with a pulsing "?"
+  function drawBoard(g) {
+    const x0 = 9.3, y = 8.7, top = 2.9;
+    line(g, [x0 + 0.25, y, 0], [x0 + 0.25, y, top - 1.7]);
+    line(g, [x0 + 1.95, y, 0], [x0 + 1.95, y, top - 1.7]);
+    const f = faceX(g, x0, y, top);
+    const w = 2.2 * U, h = 1.75 * U;
+    el("rect", { x: 0, y: 0, width: w, height: h, rx: 6, class: "board-frame" }, f);
+    el("rect", { x: 5, y: 5, width: w - 10, height: h - 10, rx: 3, class: "board-cork" }, f);
+    text(f, 10, 19, "QUESTIONS?", "wall-text board-head");
+    // a few pinned notes
+    [[10, 26, -6, "n1"], [40, 24, 4, "n2"], [68, 28, -3, "n3"], [22, 50, 5, "n4"], [54, 52, -5, "n5"]].forEach(([nx, ny, rot, c]) => {
+      const n = el("g", { transform: `rotate(${rot} ${nx + 11} ${ny + 9})`, class: "board-note " + c }, f);
+      el("rect", { x: nx, y: ny, width: 22, height: 18, rx: 1.5 }, n);
+      el("line", { x1: nx + 4, y1: ny + 7, x2: nx + 18, y2: ny + 7 }, n);
+      el("line", { x1: nx + 4, y1: ny + 12, x2: nx + 14, y2: ny + 12 }, n);
+      el("circle", { cx: nx + 11, cy: ny + 2, r: 1.8, class: "board-pin" }, n);
+    });
+    // the "?" badge, pinned to the top corner; it gently fades in and out (CSS)
+    const q = el("g", { class: "q-badge" }, f);
+    el("circle", { cx: w - 4, cy: 2, r: 13 }, q);
+    text(q, w - 4, 7, "?", "q-mark", { "text-anchor": "middle" });
+  }
+
   /* ---------- build store SVG ---------- */
   let svg, world, labelG, walkG, built = false;
   const view = { x: 0, y: 0, w: 900, h: 780 };
@@ -250,7 +275,7 @@
     text(ent, 1.2 * U, 18, "ENTRANCE", "wall-text small", { "text-anchor": "middle" });
 
     // zones, roughly back-to-front so solids overlap correctly
-    const order = ["lab", ...CFG.shelves.map((s) => s.id), "counter", "value", "order", "shake", "sale"];
+    const order = ["lab", ...CFG.shelves.map((s) => s.id), "counter", "value", "order", "shake", "sale", "board"];
     const defsZ = zoneDefs();
     order.forEach((id) => {
       const z = defsZ.find((d) => d.id === id);
@@ -269,6 +294,7 @@
       else if (id === "sale") drawSale(g);
       else if (id === "lab") drawLab(g);
       else if (id === "order") drawOrder(g);
+      else if (id === "board") drawBoard(g);
       z.g = g;
     });
 
@@ -493,6 +519,14 @@
       z.g.classList.toggle("is-active", z.id === id);
       z.label$.classList.toggle("pin", z.id === id);
     });
+  };
+  // glide the camera in close to one zone (used before opening the bulletin board)
+  FYF.store.zoomToZone = function (id) {
+    const z = zoneDefs().find((d) => d.id === id);
+    if (!z || !z.g) return;
+    const b = z.g.getBBox();
+    FYF.store.fit({ x: b.x - 24, y: b.y - 24, w: b.width + 48, h: b.height + 48 }, true);
+    FYF.store.setActive(id);
   };
   FYF.store.focusZone = function (id) {
     const z = zoneDefs().find((d) => d.id === id);

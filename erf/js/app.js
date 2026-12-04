@@ -97,7 +97,7 @@
   /* ---------- screens ---------- */
   let current = null;
   function show(name) {
-    ["landing", "store", "journey", "map"].forEach((id) => ($("#" + id).hidden = id !== name));
+    ["landing", "store", "journey", "map", "board"].forEach((id) => ($("#" + id).hidden = id !== name));
     if (name === "map") {
       FYF.map.build($("#map"));
       FYF.map.start();
@@ -267,8 +267,27 @@
       <p class="muted small">${esc(CFG.brand.name)} · ${esc(CFG.brand.address)}, ${esc(CFG.brand.city)}</p>`;
   }
 
+  /* ---------- Questions? bulletin board ---------- */
+  function openBoard() {
+    if (!ready) return;
+    if (current !== "store") show("store");
+    closePanelNow();
+    FYF.store.zoomToZone("board"); // walk up to the board, then look at it
+    setTimeout(() => {
+      FYF.store.setActive(null);
+      show("board");
+      FYF.board.open();
+    }, FYF.reduceMotion() ? 0 : 600);
+  }
+  function leaveBoard() {
+    show("store");
+    FYF.store.fit(null, true);
+    FYF.store.focusZone("board");
+  }
+
   function openZone(id, fromEl) {
     if (!ready) return;
+    if (id === "board") return openBoard();
     if (current !== "store") show("store");
     FYF.store.clearWalk();
     let html;
@@ -401,10 +420,11 @@
       return `<li><button type="button" data-zone="${esc(z.id)}">${s ? FYF.iconSvg(s.icon, 16) : ""}${esc(label)}</button></li>`;
     });
     // counter first, then flavor wall, then the rest
-    const order = ["counter", ...CFG.shelves.map((s) => s.id), "value", "shake", "sale", "lab", "order"];
+    const order = ["counter", "board", ...CFG.shelves.map((s) => s.id), "value", "shake", "sale", "lab", "order"];
     const byId = {};
     FYF.zoneList().forEach((z, i) => (byId[z.id] = items[i]));
-    m.innerHTML = `<ul>${order.map((id) => byId[id]).join("")}</ul>`;
+    const palette = $("#btn-theme svg").outerHTML;
+    m.innerHTML = `<ul>${order.map((id) => byId[id]).join("")}<li class="zm-theme"><button type="button" data-open-theme>${palette}Change the look</button></li></ul>`;
   }
   function toggleZonesMenu() {
     const m = $("#zones-menu");
@@ -484,6 +504,10 @@
       $(`#theme-menu [data-theme-id="${CSS.escape(b.dataset.themeId)}"]`).focus();
     });
     $("#zones-menu").addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-theme]")) {
+        closeZonesMenu();
+        return toggleThemeMenu();
+      }
       const b = e.target.closest("[data-zone]");
       if (!b) return;
       closeZonesMenu();
@@ -526,12 +550,28 @@
         closeThemeMenu();
         return $("#btn-theme").focus();
       }
+      if (current === "board") {
+        if (!FYF.board.closeSheet()) leaveBoard();
+        return;
+      }
       if (!panel().hidden) closePanel();
       else if (current === "map") FYF.map.reset();
     });
     document.addEventListener("pointerdown", (e) => {
       if (!e.target.closest("#zones-menu, #btn-zones")) closeZonesMenu();
-      if (!e.target.closest("#theme-menu, #btn-theme, #btn-themelink")) closeThemeMenu();
+      if (!e.target.closest("#theme-menu, #btn-theme, #btn-themelink, [data-open-theme]")) closeThemeMenu();
+    });
+    FYF.board.mount($("#board"), {
+      onBack: leaveBoard,
+      onZone: (z) => {
+        show("store");
+        openZone(z);
+      },
+      onRing: (ring) => {
+        openMap(false);
+        FYF.map.showRing(ring);
+      },
+      onJourney: startJourney,
     });
     FYF.journey.mount($("#journey"), {
       done: (result, state) => {
