@@ -2,8 +2,8 @@
 
 ## Scheduled
 
-**When:** Dec 04, 2026 · 06:37 UTC. It's a one-time reminder that resumes the Claude Code session that built Contact Sonar.
-**Scheduled task id:** `trig_018FmRiGd5DXhs6apUP87aRs`
+**When:** Dec 05, 2026 · 06:37 UTC (re-scheduled: on Dec 04 the owner chose "Remind me tomorrow" for both MyLife and Legends).
+**Scheduled task id:** `trig_017ZGgGz95mdCFnwtCi8Zqfv` (the Dec 04 one, `trig_018FmRiGd5DXhs6apUP87aRs`, has fired)
 
 Each topic comes with two choices: **Let's discuss now** or **Remind me tomorrow**.
 
