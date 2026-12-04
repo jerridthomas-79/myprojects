@@ -401,10 +401,11 @@
       }
     }
     g.stroke();
-    // bright heart
+    // bright heart (a touch softer now that the badge sits in front of it)
     const hs = c[3] * 0.22 * (1 + 0.08 * Math.sin(time * 2));
-    g.globalAlpha = dim ? 0.5 : 0.9;
+    g.globalAlpha = dim ? 0.35 : 0.6;
     g.drawImage(sprite(GOLD), c[0] - hs, c[1] - hs, hs * 2, hs * 2);
+    drawBadge(g, spin, dim);
   }
 
   function ringOn(r) {
@@ -422,10 +423,10 @@
 
   /* A seven-point fan leaf, built once in unit size: leaflets fan out from (0,0), tips up,
    * with little serrated edges. About 1 unit tall. */
-  let LEAF = null;
-  function leafPath() {
-    if (LEAF) return LEAF;
-    const p = new Path2D();
+  let LEAF = null, LEAF_PTS = null;
+  function leafOutlines() {
+    if (LEAF_PTS) return LEAF_PTS;
+    const out = [];
     const fan = [[-88, 0.42], [-58, 0.66], [-29, 0.88], [0, 1], [29, 0.88], [58, 0.66], [88, 0.42]];
     fan.forEach(([deg, L]) => {
       const a = (deg * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
@@ -438,14 +439,91 @@
       // local (along, across) → rotated so "along" points up at this leaflet's angle
       const xy = ([u, v]) => [u * sa + v * ca, -u * ca + v * sa];
       const pts = [...side.map(([u, v]) => xy([u, v])), ...side.reverse().map(([u, v]) => xy([u, -v]))];
-      p.moveTo(pts[0][0], pts[0][1]);
-      pts.forEach(([x, y]) => p.lineTo(x, y));
-      p.closePath();
+      pts.push(pts[0]);
+      out.push(pts);
     });
-    p.moveTo(0, 0);
-    p.lineTo(0, 0.28); // stem
+    out.push([[0, 0], [0, 0.28]]); // stem
+    LEAF_PTS = out;
+    return out;
+  }
+  function leafPath() {
+    if (LEAF) return LEAF;
+    const p = new Path2D();
+    leafOutlines().forEach((pts) => {
+      p.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(([x, y]) => p.lineTo(x, y));
+    });
     LEAF = p;
     return p;
+  }
+
+  /* The medical-cannabis badge inside the core sphere: a wireframe cross with a little depth, a ring,
+   * and a leaf. It spins with the sphere's longitude lines, about the same (world-up) axis. */
+  let BADGE = null;
+  function badgeShapes() {
+    if (BADGE) return BADGE;
+    const a = 0.15, b = 0.41; // cross arm half-width, arm reach
+    const cross = [[-a, b], [a, b], [a, a], [b, a], [b, -a], [a, -a], [a, -b], [-a, -b], [-a, -a], [-b, -a], [-b, a], [-a, a], [-a, b]];
+    const ring = [];
+    for (let i = 0; i <= 48; i++) ring.push([Math.cos((i / 48) * TAU) * 0.5, Math.sin((i / 48) * TAU) * 0.5]);
+    // leaf: unit outlines (y down) → badge plane (v up), scaled and lifted to sit in the cross
+    const k = 0.36, lift = -0.12;
+    const leaf = leafOutlines().map((pts) => pts.map(([x, y]) => [x * k, -y * k + lift]));
+    BADGE = { cross, ring, leaf };
+    return BADGE;
+  }
+  function drawBadge(g, spin, dim) {
+    const { cross, ring, leaf } = badgeShapes();
+    const cs = Math.cos(spin), sn = Math.sin(spin);
+    // local (u along the face, v up, w through the face) → world
+    const P3 = (u, v, w) => project([u * cs - w * sn, v, u * sn + w * cs]);
+    const path = (pts, w) => {
+      let first = true;
+      pts.forEach(([u, v]) => {
+        const q = P3(u, v, w);
+        if (!q) return (first = true);
+        if (first) g.moveTo(q[0], q[1]);
+        else g.lineTo(q[0], q[1]);
+        first = false;
+      });
+    };
+    const depth = 0.045;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.lineJoin = "round";
+    // the cross: front + back faces, joined at every corner
+    g.strokeStyle = `rgb(${MINT})`;
+    g.shadowColor = `rgb(${MINT})`;
+    g.shadowBlur = 10;
+    g.lineWidth = 1.3;
+    g.globalAlpha = dim ? 0.3 : 0.62;
+    g.beginPath();
+    path(cross, depth);
+    path(cross, -depth);
+    cross.slice(0, -1).forEach(([u, v]) => {
+      const q1 = P3(u, v, depth), q2 = P3(u, v, -depth);
+      if (q1 && q2) {
+        g.moveTo(q1[0], q1[1]);
+        g.lineTo(q2[0], q2[1]);
+      }
+    });
+    g.stroke();
+    // a thin ring around it
+    g.globalAlpha = dim ? 0.15 : 0.32;
+    g.lineWidth = 1;
+    g.beginPath();
+    path(ring, 0);
+    g.stroke();
+    // the leaf, glowing gold in the middle
+    g.strokeStyle = `rgb(${GOLD})`;
+    g.shadowColor = `rgb(${GOLD})`;
+    g.shadowBlur = 12;
+    g.lineWidth = 1.4;
+    g.globalAlpha = dim ? 0.4 : 0.85;
+    g.beginPath();
+    leaf.forEach((pts) => path(pts, 0));
+    g.stroke();
+    g.restore();
   }
   function drawLeaf(g, x, y, size, rgb) {
     const pulse = reduce() ? 1 : 1 + 0.07 * Math.sin(time * 2.6);
