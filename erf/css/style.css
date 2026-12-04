@@ -508,3 +508,8 @@ a { color: var(--accent); }
 .tm-swatch i { display: block; }
 .tm-text { display: flex; flex-direction: column; line-height: 1.25; }
 .tm-text small { color: var(--muted); font-size: 0.8rem; }
+.theme-link { display: inline-flex; align-items: center; gap: 6px; }
+.theme-link .icon { color: var(--accent); }
+.theme-link .icon circle { fill: currentColor; stroke: none; }
+/* on phones the top-bar Theme button is just the palette icon: give it a little color so it reads as a button */
+@media (max-width: 760px) { .btn-theme { border-color: var(--accent); } }

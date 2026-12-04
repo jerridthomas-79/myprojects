@@ -472,6 +472,10 @@
       toggleZonesMenu();
     });
     $("#btn-theme").addEventListener("click", toggleThemeMenu);
+    $("#btn-themelink").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleThemeMenu();
+    });
     $("#theme-menu").addEventListener("click", (e) => {
       const b = e.target.closest("[data-theme-id]");
       if (!b) return;
@@ -527,7 +531,7 @@
     });
     document.addEventListener("pointerdown", (e) => {
       if (!e.target.closest("#zones-menu, #btn-zones")) closeZonesMenu();
-      if (!e.target.closest("#theme-menu, #btn-theme")) closeThemeMenu();
+      if (!e.target.closest("#theme-menu, #btn-theme, #btn-themelink")) closeThemeMenu();
     });
     FYF.journey.mount($("#journey"), {
       done: (result, state) => {
