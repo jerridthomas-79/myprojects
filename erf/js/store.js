@@ -90,6 +90,7 @@
       { id: "order", label: CFG.zones.order.title, walk: [1.2, 7.65], anchor: [0, 7.65, 3.9] },
       { id: "board", label: CFG.zones.board.title, walk: [10.4, 7.7], anchor: [10.4, 8.7, 3.55] }
     );
+    ZONES.push({ id: "exit", label: (CFG.zones.exit || {}).title || "Exit", walk: [3.1, 9.1], anchor: [3.1, 9.6, 3.0] });
     if (CFG.zones.refresh) ZONES.push({ id: "refresh", label: CFG.zones.refresh.title, walk: [11.4, 2.85], anchor: [11.4, 1.7, 2.95] });
     (CFG.staff || []).slice(0, 2).forEach((p, i) =>
       ZONES.push({ id: p.id, label: `${p.name} · ${p.role}`, kind: "staff", i, x: i ? 7 : 5, walk: [6, 6.1], anchor: [i ? 7 : 5, 3.9, 2.3] })
@@ -168,6 +169,17 @@
     // striped canopy
     const c = box(g, x0 - 0.1, y0 - 0.05, 2.2, x1 + 0.1, y1 + 0.1, 2.32, "canopy");
     c.classList.add("canopy");
+  }
+
+  // a glowing EXIT sign on two posts by the entrance: tap it to go back out front
+  function drawExit(g) {
+    const y = 9.6;
+    line(g, [2.6, y, 0], [2.6, y, 1.75], "exit-post");
+    line(g, [3.6, y, 0], [3.6, y, 1.75], "exit-post");
+    const f = faceX(g, 2.4, y, 2.55);
+    el("rect", { x: 0, y: 0, width: 1.4 * U, height: 0.8 * U, rx: 5, class: "exit-panel" }, f);
+    text(f, 0.5 * U, 0.54 * U, "EXIT", "exit-text", { "text-anchor": "middle" });
+    el("path", { d: `M${1.06 * U},${0.4 * U} h${0.22 * U} m-5,-5 l5,5 l-5,5`, class: "exit-arrow" }, f);
   }
 
   function drawCounter(g) {
@@ -551,7 +563,7 @@
     if (deco.includes("lava")) order.push("egg:lava");
     order.push("order", "shake", "sale", "egg:plant");
     if (deco.includes("plants")) order.push("deco:plants");
-    order.push("board");
+    order.push("board", "exit");
     order.forEach((id) => {
       if (id === "egg:clock") return drawClock(world);
       if (id === "egg:cat") return drawCat(world);
@@ -582,6 +594,7 @@
       else if (id === "order") drawOrder(g);
       else if (id === "board") drawBoard(g);
       else if (id === "refresh") drawRefresh(g);
+      else if (id === "exit") drawExit(g);
       else if (z.kind === "staff") drawStaff(g, z);
       z.g = g;
     });

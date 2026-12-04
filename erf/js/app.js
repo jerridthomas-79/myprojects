@@ -320,8 +320,19 @@
     FYF.store.walk(id).then(() => openZone(id));
   }
 
+  // the EXIT sign: step back out to the storefront
+  function exitStore() {
+    closePanelNow();
+    FYF.store.clearWalk();
+    FYF.store.setActive(null);
+    show("landing");
+    window.scrollTo(0, 0);
+    $("#hero-title").focus({ preventScroll: true });
+  }
+
   function openZone(id, fromEl) {
     if (!ready) return;
+    if (id === "exit") return exitStore();
     if (id === "board") return openBoard();
     if (current !== "store") show("store");
     FYF.store.clearWalk();
@@ -458,7 +469,7 @@
       return `<li><button type="button" data-zone="${esc(z.id)}">${s ? FYF.iconSvg(s.icon, 16) : ""}${esc(label)}</button></li>`;
     });
     // counter first, then flavor wall, then the rest
-    const order = ["counter", ...(CFG.staff || []).map((p) => p.id), "board", ...CFG.shelves.map((s) => s.id), "value", "shake", "sale", "lab", "order", "refresh"];
+    const order = ["counter", ...(CFG.staff || []).map((p) => p.id), "board", ...CFG.shelves.map((s) => s.id), "value", "shake", "sale", "lab", "order", "refresh", "exit"];
     const byId = {};
     FYF.zoneList().forEach((z, i) => (byId[z.id] = items[i]));
     const palette = $("#btn-theme svg").outerHTML;

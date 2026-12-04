@@ -643,7 +643,7 @@ a { color: var(--accent); }
 .zones-menu .zm-theme .icon circle { fill: currentColor; stroke: none; }
 
 /* ---------- themed shop: room, decor, staff, refreshment stand, Easter eggs ---------- */
-:root { --z-refresh: var(--z-clear); --z-staff-a: var(--z-counter); --z-staff-b: var(--z-counter); }
+:root { --z-exit: #2e9d5b; --z-refresh: var(--z-clear); --z-staff-a: var(--z-counter); --z-staff-b: var(--z-counter); }
 .store-svg polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .store-svg .floor-pat line { stroke: var(--store-floor-line); stroke-width: 1; opacity: 0.65; }
 .store-svg .floor-pat line.joint { opacity: 0.45; }
@@ -686,6 +686,13 @@ a { color: var(--accent); }
 .store-svg .staff-hat { fill: var(--z-spark); }
 .store-svg .staff-badge { fill: var(--accent); stroke: none; }
 .zone[data-zone="staff-a"] .staff-body, .zone[data-zone="staff-b"] .staff-body { transform-box: fill-box; }
+
+/* EXIT sign */
+.store-svg .exit-panel { fill: var(--z-exit); stroke: color-mix(in srgb, var(--z-exit) 70%, #000); stroke-width: 1.6; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--z-exit) 70%, transparent)); }
+.store-svg .exit-post { stroke: var(--store-floor-line); stroke-width: 2.4; }
+.store-svg .exit-arrow { stroke: #fff; stroke-width: 2.2; fill: none; }
+.exit-text { fill: #fff; stroke: none; font: 800 13px var(--font-head); letter-spacing: 0.08em; }
+.zone[data-zone="exit"] { cursor: pointer; }
 
 /* refreshment stand */
 .store-svg .canopy polygon { fill: color-mix(in srgb, var(--zc, var(--z-clear)) 60%, var(--store-base)) !important; }

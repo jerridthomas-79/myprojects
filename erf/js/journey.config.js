@@ -125,6 +125,9 @@ window.FYF_CONFIG = {
       body: "Ready? Place your order online and pick it up at the counter. Bring your medical card and ID.",
       cta: "Order online",
     },
+    exit: {
+      title: "Exit to the front door",
+    },
     // PLACEHOLDER: only promise free water if the shop really offers it. Delete this block to remove the stand.
     refresh: {
       title: "Refreshment Stand",
