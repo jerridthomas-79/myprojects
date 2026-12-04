@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- Placeholder AiWidget mark: an isometric cube. Replace this file with the final logo. -->
-  <path d="M32 6 55 19v26L32 58 9 45V19z" fill="#16161D"/>
-  <path d="M32 6 55 19 32 32 9 19z" fill="#9B8CFF"/>
-  <path d="M55 19v26L32 58V32z" fill="#5A4FB8"/>
-  <path d="M9 19l23 13v26L9 45z" fill="#7A6CE0"/>
-  <path d="M32 6 55 19v26L32 58 9 45V19z" stroke="rgba(255,255,255,.18)" stroke-width="1.5" stroke-linejoin="round"/>
-</svg>
