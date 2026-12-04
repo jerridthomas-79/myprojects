@@ -224,6 +224,7 @@
       host.scrollTop = 0;
       host.querySelector("#board-title").focus({ preventScroll: true });
     },
+    openNote: (id) => openNote(id),
     closeSheet,
     isSheetOpen: () => !!sheet && !sheet.hidden,
   };

@@ -125,6 +125,72 @@ window.FYF_CONFIG = {
       body: "Ready? Place your order online and pick it up at the counter. Bring your medical card and ID.",
       cta: "Order online",
     },
+    // PLACEHOLDER: only promise free water if the shop really offers it. Delete this block to remove the stand.
+    refresh: {
+      title: "Refreshment Stand",
+      body: "Free water, always. Cannabis can leave your mouth dry, so grab a cup on the way out and keep some water handy at home.",
+      tips: [
+        "Dry mouth (\"cottonmouth\") is common and harmless. Sip water before and after.",
+        "Feeling too high? Water, a snack, and a calm spot help. It passes.",
+        "Edibles can take up to 2 hours to kick in. Wait before taking more.",
+        "Skip alcohol with cannabis, especially if you're new. They stack.",
+      ],
+    },
+  },
+
+  /* ---------- the staff behind the Consult Counter ----------
+   * Tap a person in the store to get their help menu. PLACEHOLDER names and lines: swap in your
+   * real team (or keep them generic). Keep the ids "staff-a" (left) and "staff-b" (right).
+   * Each help item does one of:
+   *   act: "journey" (the 6-question quiz) | "orbits" (Flavor Orbits)
+   *   zone: a store zone id (walks you there)   note: a bulletin-board note id (opens that sheet)
+   */
+  staff: [
+    {
+      id: "staff-a",
+      name: "Riley",
+      role: "Flavor guide",
+      hello: "Hey there! I can match you to a flower by taste, or point you at today's best deals.",
+      help: [
+        { label: "Find my flavor (6 quick questions)", act: "journey" },
+        { label: "Explore the Flavor Orbits", act: "orbits" },
+        { label: "What's on sale today?", zone: "sale" },
+        { label: "Best value: $100 oz & under", zone: "value" },
+        { label: "Shake for rolling, on a budget", zone: "shake" },
+      ],
+      tips: [
+        "Smell is the best guide. If a jar smells great to you, that's a real clue.",
+        "Terpenes, not just THC, shape how a strain tastes and feels.",
+        "Write down what you liked. Next visit, we'll find its cousins.",
+      ],
+    },
+    {
+      id: "staff-b",
+      name: "Sam",
+      role: "Patient care",
+      hello: "Hi! New, or looking for help with something specific? Let's take it slow together.",
+      help: [
+        { label: "I'm new to cannabis", note: "new" },
+        { label: "Help with a symptom", note: "ailment" },
+        { label: "Vaporizers 101", note: "vape" },
+        { label: "Ways to use it", note: "methods" },
+        { label: "What are terpenes?", zone: "lab" },
+        { label: "Order ahead online", zone: "order" },
+      ],
+      tips: [
+        "Start low, go slow. You can always take more; you can't take less.",
+        "Bring your medical card and ID every visit.",
+        "Tell your doctor or pharmacist what you use, especially with other medicines.",
+      ],
+    },
+  ],
+
+  /* ---------- Easter eggs hidden in the store (tap them) ---------- */
+  eggs: {
+    clock: "It's always 4:20 in here. (The clock's been stuck for years. We like it that way.)",
+    cat: "Shh, the shop cat is napping. Take a page from her book: start low, go slow.",
+    plant: "Just a houseplant. Honest. 🌿",
+    lava: "Groovy. The lava lamp has been on since opening day.",
   },
 
   /* ---------- Questions? bulletin board ----------

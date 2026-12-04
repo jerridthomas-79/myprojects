@@ -224,7 +224,7 @@ a { color: var(--accent); }
 .cam { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; z-index: 5; }
 
 .zone { cursor: pointer; outline: none; }
-.zone .hit { fill: transparent !important; stroke: none !important; pointer-events: all; }
+.zone .hit, .egg .hit { fill: transparent !important; stroke: none !important; pointer-events: all; }
 .zone { transition: transform 0.25s var(--ease); }
 .zone:hover, .zone:focus-visible, .zone.is-active { transform: translateY(var(--lift)); }
 .zone:hover, .zone:focus-visible, .zone.is-active { --stroke-mix: 100%; filter: var(--zone-glow); }
@@ -641,3 +641,164 @@ a { color: var(--accent); }
 .zones-menu .zm-theme { border-top: 1px solid var(--line-soft); margin-top: 4px; padding-top: 4px; }
 .zones-menu .zm-theme .icon { color: var(--accent); }
 .zones-menu .zm-theme .icon circle { fill: currentColor; stroke: none; }
+
+/* ---------- themed shop: room, decor, staff, refreshment stand, Easter eggs ---------- */
+:root { --z-refresh: var(--z-clear); --z-staff-a: var(--z-counter); --z-staff-b: var(--z-counter); }
+.store-svg polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.store-svg .floor-pat line { stroke: var(--store-floor-line); stroke-width: 1; opacity: 0.65; }
+.store-svg .floor-pat line.joint { opacity: 0.45; }
+.store-svg .floor-pat .check { fill: color-mix(in srgb, var(--store-floor-line) 40%, transparent); stroke: none; }
+.store-svg .wall-rim { stroke: var(--store-floor-line); stroke-width: 1.2; }
+.no-hit { pointer-events: none; }
+.store-svg .pivot { fill: none !important; stroke: none !important; }
+.store-svg .rug { fill: color-mix(in srgb, var(--accent) 13%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1.2; }
+.store-svg .rug-in { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-dasharray: 3 4; }
+.store-svg .room-window rect { fill: color-mix(in srgb, var(--z-clear) 22%, var(--store-base)); stroke: var(--store-floor-line); stroke-width: 2; }
+.store-svg .room-window line { stroke: var(--store-floor-line); stroke-width: 2.5; }
+.store-svg .win-sun { fill: var(--z-bright); stroke: none; }
+.store-svg .win-hill { fill: color-mix(in srgb, var(--z-mellow) 55%, var(--store-base)); stroke: none; }
+.store-svg .garland .string, .front-svg .string { stroke: color-mix(in srgb, var(--text) 40%, transparent); stroke-width: 1; fill: none; }
+.store-svg .flag { stroke: none; }
+.flag.f0 { fill: var(--z-spark); } .flag.f1 { fill: var(--z-bright); } .flag.f2 { fill: var(--z-mellow); } .flag.f3 { fill: var(--z-clear); } .flag.f4 { fill: var(--z-calm); }
+.store-svg .bulb, .front-svg .bulb { fill: #ffd56e; stroke: none; filter: drop-shadow(0 0 3px #ffbf3f); animation: twinkle 2.4s ease-in-out infinite; }
+.bulb.b1 { fill: #ffe9a6; } .bulb.b2 { fill: #ffc16e; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.store-svg .neon-tube { stroke-width: 2.6; animation: neon-buzz 7s linear infinite; }
+.neon-tube.t1 { stroke: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.neon-tube.t2 { stroke: var(--accent-2); filter: drop-shadow(0 0 4px var(--accent-2)); animation-delay: -3s; }
+@keyframes neon-buzz { 0%, 61%, 63%, 65%, 100% { opacity: 1; } 62%, 64% { opacity: 0.35; } }
+.hang-plant { transform-box: fill-box; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.store-svg .pot, .front-svg .pot { fill: color-mix(in srgb, var(--z-shake) 50%, var(--store-base)); stroke: color-mix(in srgb, var(--z-shake) 80%, var(--store-ink)); }
+.store-svg .vine, .front-svg .vine, .store-svg .stem, .front-svg .stem { stroke: var(--z-mellow); stroke-width: 1.8; fill: none; }
+.store-svg .leaflet { fill: color-mix(in srgb, var(--z-mellow) 65%, var(--store-base)); stroke: color-mix(in srgb, var(--z-mellow) 85%, var(--store-ink)); stroke-width: 0.9; }
+.leaves { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+
+/* the staff: a gentle idle bob, and Riley waves now and then */
+.zone[data-zone="staff-a"], .zone[data-zone="staff-b"] { cursor: pointer; }
+.staff-body { animation: bob 3.4s ease-in-out infinite; }
+.zone[data-zone="staff-b"] .staff-body { animation-delay: -1.6s; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.wave-arm { transform-box: fill-box; transform-origin: 0% 100%; animation: wave 7s ease-in-out infinite; }
+@keyframes wave { 0%, 78%, 100% { transform: rotate(0); } 82% { transform: rotate(-16deg); } 86% { transform: rotate(8deg); } 90% { transform: rotate(-16deg); } 94% { transform: rotate(0); } }
+.store-svg .wave-arm path { stroke-width: 3.2; }
+.store-svg .wave-arm circle { fill: var(--store-base); }
+.store-svg .staff-hat { fill: var(--z-spark); }
+.store-svg .staff-badge { fill: var(--accent); stroke: none; }
+.zone[data-zone="staff-a"] .staff-body, .zone[data-zone="staff-b"] .staff-body { transform-box: fill-box; }
+
+/* refreshment stand */
+.store-svg .canopy polygon { fill: color-mix(in srgb, var(--zc, var(--z-clear)) 60%, var(--store-base)) !important; }
+.store-svg .jug rect { fill: color-mix(in srgb, var(--z-clear) 35%, var(--store-base)); }
+.store-svg .cup, .store-svg .wheel { fill: var(--store-base); }
+
+/* Easter eggs: tap for a little surprise + a line of text */
+.egg { cursor: pointer; outline: none; }
+.egg:hover, .egg:focus-visible { filter: drop-shadow(0 0 5px var(--accent)); }
+.egg.poked { animation: hop 0.5s var(--ease); }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+.store-svg .clock-face { fill: var(--store-base); stroke: var(--accent-2); stroke-width: 1.6; }
+.store-svg .clock-face { --zc: var(--accent-2); }
+.store-svg .tick { stroke: var(--muted); stroke-width: 1; }
+.store-svg .hand line { stroke: var(--text); stroke-width: 2; }
+.store-svg .hand.minute line { stroke-width: 1.4; }
+.store-svg .clock-pin { fill: var(--accent); stroke: none; }
+.hand { transform-box: fill-box; transform-origin: 50% 50%; }
+.egg-clock.poked { animation: none; }
+.egg-clock.poked .hand.minute { animation: spin 1.4s var(--ease); }
+.egg-clock.poked .hand.hour { animation: spin 1.4s var(--ease) reverse; }
+@keyframes spin { to { transform: rotate(720deg); } }
+.egg-cat { --zc: var(--z-shake); }
+.store-svg .cat-body { fill: color-mix(in srgb, var(--z-shake) 55%, var(--store-base)); stroke: color-mix(in srgb, var(--z-shake) 85%, var(--store-ink)); }
+.store-svg .cat-tail { stroke: color-mix(in srgb, var(--z-shake) 85%, var(--store-ink)); stroke-width: 3; }
+.store-svg .cat-eye { stroke: var(--text); stroke-width: 1; }
+.zzz { font-size: 8px; font-weight: 700; fill: var(--muted); stroke: none; animation: zzz 2.4s ease-in-out infinite; }
+@keyframes zzz { 0% { opacity: 0; transform: translateY(3px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-5px); } }
+.egg-plant.poked { animation: none; }
+.egg-plant.poked .leaves { animation: wiggle 0.8s ease-in-out; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 45% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } }
+.store-svg .lamp-base { fill: #262838; stroke: var(--accent); }
+.store-svg .lamp-glass { fill: color-mix(in srgb, var(--z-spark) 28%, transparent); stroke: var(--z-spark); filter: drop-shadow(0 0 4px var(--z-spark)); }
+.store-svg .blob { fill: var(--z-spark); stroke: none; animation: lava 6s ease-in-out infinite alternate; }
+@keyframes lava { 0% { transform: translateY(5px) scale(1); } 50% { transform: translateY(-4px) scale(1.15); } 100% { transform: translateY(-11px) scale(0.9); } }
+.blob { transform-box: fill-box; transform-origin: 50% 50%; }
+.egg-lava.poked .blob { animation-duration: 0.9s; }
+.balloon { animation: balloon 3.6s ease-in-out infinite alternate; }
+@keyframes balloon { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.store-svg .balloon ellipse, .store-svg .balloon path:not(.string), .front-svg .balloon-shape { fill: color-mix(in srgb, var(--zc) 80%, var(--store-base)); stroke: var(--zc); }
+.egg-toast {
+  position: absolute; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 30; max-width: min(92vw, 420px);
+  transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+  padding: 10px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--shadow) 25%, transparent); font-size: 0.95rem; text-align: center;
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.egg-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* staff panel */
+.staff-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.staff-head h2 { margin: 0; }
+.staff-head .eyebrow { margin: 0; }
+.staff-avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: 700 1.6rem var(--font-head); background: var(--accent); color: var(--on-accent); }
+.staff-avatar-staff-b { background: var(--accent-2); color: var(--bg); }
+.staff-hello { padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; background: var(--bg-2); }
+.help-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.help-btn {
+  width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); color: var(--text);
+  font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: border-color 0.2s, transform 0.2s;
+}
+.help-btn span { color: var(--accent); font-size: 1.3rem; }
+.help-btn:hover, .help-btn:focus-visible { border-color: var(--accent); transform: translateX(2px); }
+.staff-tip { font-size: 0.92rem; color: var(--muted); border-left: 3px solid var(--accent); padding-left: 10px; }
+.refresh-tips { padding-left: 1.2em; display: grid; gap: 6px; }
+
+/* ---------- themed storefronts ---------- */
+.front-svg circle, .front-svg ellipse { fill: none; stroke: color-mix(in srgb, var(--zc, var(--store-line)) var(--stroke-mix), var(--store-ink)); stroke-width: var(--stroke-w); }
+.front-svg .aw { stroke-width: 1; }
+.front-market .aw-0 { fill: var(--accent); stroke: color-mix(in srgb, var(--accent) 70%, var(--store-ink)); }
+.front-market .aw-1 { fill: var(--store-base); stroke: color-mix(in srgb, var(--accent) 70%, var(--store-ink)); }
+.front-pop .aw-0 { fill: var(--z-spark); } .front-pop .aw-1 { fill: var(--z-bright); } .front-pop .aw-2 { fill: var(--z-clear); } .front-pop .aw-3 { fill: var(--z-mellow); }
+.front-svg .moon { fill: #f6efcf; stroke: none; filter: drop-shadow(0 0 10px rgba(246, 239, 207, 0.55)); }
+.front-svg .star { fill: var(--star, #fff); stroke: none; animation: twinkle 3s ease-in-out infinite; }
+.front-svg .sun { fill: var(--z-bright); stroke: none; }
+.front-svg .sun-rays line { stroke: var(--z-bright); stroke-width: 3; }
+.front-svg .pivot { fill: none !important; stroke: none !important; }
+.sun-rays, .burst { transform-box: fill-box; transform-origin: 50% 50%; animation: turn 40s linear infinite; }
+.burst { animation-duration: 14s; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.front-svg .cloud path { fill: color-mix(in srgb, #ffffff 85%, var(--bg)); stroke: color-mix(in srgb, var(--z-clear) 40%, transparent); }
+.cloud { animation: drift 16s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(26px); } }
+.front-svg .confetti rect { fill: var(--zc); stroke: none; }
+.front-svg .facade { fill: color-mix(in srgb, var(--z-building, var(--store-line)) 14%, var(--store-base)); stroke: var(--z-building, var(--store-line)); }
+.front-svg .bricks line { stroke: color-mix(in srgb, var(--z-building, var(--store-line)) 20%, transparent); stroke-width: 0.8; }
+.front-svg .slats line { stroke: color-mix(in srgb, var(--z-building, var(--store-line)) 32%, transparent); stroke-width: 1; }
+.front-svg .chalk { fill: #2e352f; stroke: #8b6a48; stroke-width: 2.4; }
+.front-svg .legs { stroke: #8b6a48; stroke-width: 2.4; }
+.chalk-text { fill: #f5f1e4; stroke: none; font: 700 10px var(--font-head); letter-spacing: 0.1em; }
+.chalk-text.small { font-size: 8.5px; font-weight: 600; letter-spacing: 0.04em; }
+.aframe { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.5s ease-in-out infinite; }
+.front-svg .petal { fill: #f6c232; stroke: #d39a12; stroke-width: 0.8; }
+.front-svg .seeds { fill: #6b4a2b; stroke: none; }
+.sunflower { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
+.front-svg .glass.lit { fill: color-mix(in srgb, #ffcf7d 72%, var(--glass)); filter: drop-shadow(0 0 8px rgba(255, 196, 110, 0.45)); }
+.front-svg .burst-shape { fill: var(--z-spark); stroke: color-mix(in srgb, var(--z-spark) 60%, var(--store-ink)); }
+.burst-text { fill: #fff; stroke: none; font: 800 11px var(--font-head); letter-spacing: 0.04em; }
+.front-svg .neon-sign { stroke: var(--z-spark) !important; stroke-width: 2.6; filter: drop-shadow(0 0 6px var(--z-spark)); animation: neon-buzz 8s linear infinite; }
+.front-svg .open-sign rect { fill: color-mix(in srgb, var(--z-spark) 10%, transparent); stroke: var(--z-spark); stroke-width: 2.4; }
+.open-text { fill: var(--z-spark); stroke: none; font: 800 15px var(--font-head); letter-spacing: 0.16em; }
+.open-sign { filter: drop-shadow(0 0 5px var(--z-spark)); animation: open-flicker 3.4s linear infinite; }
+/* two quick blinks every 3.4 s: well under the 3-flashes-a-second safety limit */
+@keyframes open-flicker { 0%, 84%, 87%, 90%, 100% { opacity: 1; } 85.5%, 88.5% { opacity: 0.2; } }
+.front-svg .pole { stroke: #4b4f63; stroke-width: 3; fill: none; }
+.front-svg .lamp-head { fill: #ffe7a3; stroke: #4b4f63; filter: drop-shadow(0 0 8px #ffd56e); }
+.front-svg .lamp-cone { fill: rgba(255, 226, 140, 0.11); stroke: none; }
+.front-svg .lamp-pool { fill: rgba(255, 226, 140, 0.13); stroke: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb, .star, .neon-tube, .neon-sign, .open-sign, .hang-plant, .leaves, .staff-body, .wave-arm, .zzz, .blob, .balloon,
+  .sun-rays, .burst, .cloud, .aframe, .sunflower, .egg.poked, .egg.poked *, .egg-clock.poked .hand { animation: none !important; }
+  .zzz { opacity: 0.8; }
+  .egg-toast { transition: none; }
+}

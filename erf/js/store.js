@@ -90,6 +90,10 @@
       { id: "order", label: CFG.zones.order.title, walk: [1.2, 7.65], anchor: [0, 7.65, 3.9] },
       { id: "board", label: CFG.zones.board.title, walk: [10.4, 7.7], anchor: [10.4, 8.7, 3.55] }
     );
+    if (CFG.zones.refresh) ZONES.push({ id: "refresh", label: CFG.zones.refresh.title, walk: [11.4, 2.85], anchor: [11.4, 1.7, 2.95] });
+    (CFG.staff || []).slice(0, 2).forEach((p, i) =>
+      ZONES.push({ id: p.id, label: `${p.name} · ${p.role}`, kind: "staff", i, x: i ? 7 : 5, walk: [6, 6.1], anchor: [i ? 7 : 5, 3.9, 2.3] })
+    );
     return ZONES;
   }
   FYF.zoneList = () => zoneDefs();
@@ -125,18 +129,58 @@
     el("line", { x1: 0, y1: 3.6 * U - 1, x2: width, y2: 3.6 * U - 1 }, f);
   }
 
+  // the people behind the desk: their own zones, drawn before the counter so the desk hides their legs
+  function drawStaff(g, z) {
+    const body = el("g", { class: "staff-body" }, g);
+    const f = figure(body, z.x, 3.9);
+    const [bx, by] = P(z.x, 3.9, 0);
+    if (z.i === 0) {
+      // beanie + a friendly wave now and then
+      el("path", { d: `M${bx - 0.22 * U},${by - 1.8 * U} q${0.22 * U},${-0.36 * U} ${0.44 * U},0 Z`, class: "staff-hat" }, f);
+      const arm = el("g", { class: "wave-arm" }, body);
+      el("path", { d: `M${bx + 0.28 * U},${by - 1.28 * U} L${bx + 0.5 * U},${by - 1.78 * U}` }, arm);
+      el("circle", { cx: bx + 0.52 * U, cy: by - 1.84 * U, r: 3.2 }, arm);
+    } else {
+      el("circle", { cx: bx, cy: by - 2.02 * U, r: 0.1 * U, class: "staff-bun" }, f); // hair bun
+      el("rect", { x: bx + 0.06 * U, y: by - 1.2 * U, width: 0.14 * U, height: 0.1 * U, rx: 1, class: "staff-badge" }, f);
+    }
+  }
+
+  // free water + cups on a little canopied cart in the back corner
+  function drawRefresh(g) {
+    const x0 = 11, x1 = 11.85, y0 = 0.9, y1 = 2.5;
+    [[x0 + 0.05, y1 - 0.05], [x1 - 0.05, y1 - 0.05], [x1 - 0.05, y0 + 0.05]].forEach(([x, y]) => line(g, [x, y, 1.05], [x, y, 2.2], "fine pole"));
+    box(g, x0, y0, 0.22, x1, y1, 1.05);
+    [[x1, y0 + 0.3], [x1, y1 - 0.3]].forEach(([x, y]) => {
+      const [px, py] = P(x, y, 0.12);
+      el("circle", { cx: px, cy: py, r: 5, class: "wheel" }, g);
+    });
+    const f = faceX(g, x0, y1, 1.0);
+    text(f, 0.42 * U, 0.5 * U, "H₂O", "wall-text", { "text-anchor": "middle" });
+    // water jug + a stack of cups
+    const [jx, jy] = P(11.45, 1.4, 1.05);
+    const jug = el("g", { class: "jug" }, g);
+    el("rect", { x: jx - 8, y: jy - 26, width: 16, height: 24, rx: 5 }, jug);
+    el("rect", { x: jx - 3, y: jy - 30, width: 6, height: 5, rx: 1 }, jug);
+    el("path", { d: `M${jx - 8},${jy - 15} q8,4 16,0`, class: "fine" }, jug);
+    const [cx, cy] = P(11.4, 2.15, 1.05);
+    for (let i = 0; i < 3; i++) el("path", { d: `M${cx - 5},${cy - 4 - i * 4} l1.5,5 h7 l1.5,-5 Z`, class: "cup" }, g);
+    // striped canopy
+    const c = box(g, x0 - 0.1, y0 - 0.05, 2.2, x1 + 0.1, y1 + 0.1, 2.32, "canopy");
+    c.classList.add("canopy");
+  }
+
   function drawCounter(g) {
-    figure(g, 5, 3.9);
-    figure(g, 7, 3.9);
-    // speech bubble over the staff
+    // speech bubble over the staff (taps fall through to the people behind it)
     const [bx, by] = P(6, 3.9, 2.55);
-    const b = el("g", { class: "solid bubble-shape" }, g);
+    const b = el("g", { class: "solid bubble-shape no-hit" }, g);
     el("path", { d: `M${bx - 34},${by - 26} h68 a6 6 0 0 1 6 6 v18 a6 6 0 0 1 -6 6 h-28 l-6 8 l-6 -8 h-28 a6 6 0 0 1 -6 -6 v-18 a6 6 0 0 1 6 -6 Z` }, b);
     text(b, bx, by - 7, "Ask us!", "bubble-text", { "text-anchor": "middle" });
-    box(g, 4, 4.5, 0, 8, 5.4, 1.1);
-    const f = faceX(g, 4, 5.4, 1.1);
+    const desk = el("g", { class: "hit-src" }, g); // only the desk itself catches taps
+    box(desk, 4, 4.5, 0, 8, 5.4, 1.1);
+    const f = faceX(desk, 4, 5.4, 1.1);
     text(f, 2 * U, 0.62 * U, "CONSULT", "wall-text", { "text-anchor": "middle" });
-    box(g, 6.6, 4.65, 1.1, 7.2, 5.0, 1.25); // tablet
+    box(desk, 6.6, 4.65, 1.1, 7.2, 5.0, 1.25); // tablet
   }
 
   function drawValue(g) {
@@ -230,16 +274,249 @@
     text(q, w - 4, 7, "?", "q-mark", { "text-anchor": "middle" });
   }
 
+  /* ---------- the shop's look, per theme ----------
+   * room: box (the original) | round (curved corners) | long (a wider room with a back window)
+   * floor: dots | planks | tiles | checker
+   * decor: extra touches; front: which storefront dressing the landing page gets */
+  const SHOP = {
+    classic: { room: "box", floor: "dots", decor: [] },
+    market: { room: "box", floor: "planks", decor: ["bunting", "rug"], front: "market" },
+    prairie: { room: "long", floor: "tiles", decor: ["window", "plants"], front: "prairie" },
+    dusk: { room: "round", floor: "dots", decor: ["lights", "rug"], front: "dusk" },
+    pop: { room: "round", floor: "checker", decor: ["bunting", "balloons"], front: "pop" },
+    calm: { room: "round", floor: "planks", decor: ["hanging", "plants"], front: "calm" },
+    neon: { room: "box", floor: "tiles", decor: ["neon", "lava"], front: "neon" },
+  };
+  const themeId = () => document.documentElement.getAttribute("data-theme") || "classic";
+  const shopStyle = () => SHOP[themeId()] || SHOP.classic;
+  FYF.shopStyles = SHOP;
+
+  const D = 10, H = 5.7, R1 = 1, R2 = 1.2;
+  function arc(cx, cy, r, a0, a1, n) {
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + ((a1 - a0) * i) / n;
+      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return out;
+  }
+  // the wall's footprint, front-left → back-left → back-right, and the floor outline
+  function roomShape(st) {
+    const W = st.room === "long" ? 14 : 12;
+    if (st.room !== "round") return { W, round: false, wall: [[0, D], [0, 0], [W, 0]], floor: [[0, 0], [W, 0], [W, D], [0, D]] };
+    const wall = [[0, D], ...arc(R1, R1, R1, Math.PI, 1.5 * Math.PI, 10), ...arc(W - R2, R2, R2, 1.5 * Math.PI, 2 * Math.PI, 10)];
+    return { W, round: true, wall, floor: [...wall, [W, D]] };
+  }
+  const at = (list, z) => list.map(([x, y]) => [x, y, z]);
+  function polyline(g, list, cls) {
+    return el("polyline", { points: pts(list), class: cls || "" }, g);
+  }
+
+  function drawRoom(world, st, room) {
+    const { W } = room;
+    // clip floor patterns to the floor's outline
+    const defs = svg.querySelector("defs");
+    const cp = el("clipPath", { id: "floor-clip" }, defs);
+    poly(cp, at(room.floor, 0));
+    poly(world, at(room.floor, 0), "floor");
+    const pat = el("g", { class: "floor-pat floor-" + st.floor, "clip-path": "url(#floor-clip)" }, world);
+    if (st.floor === "planks") {
+      for (let y = 0.5; y < D; y += 0.5) line(pat, [0, y, 0], [W, y, 0]);
+      for (let y = 0; y < D; y += 0.5) for (let x = ((y * 2) % 3) + 0.8; x < W; x += 3) line(pat, [x, y, 0], [x, y + 0.5, 0], "joint");
+    } else if (st.floor === "tiles") {
+      for (let x = 1; x < W; x++) line(pat, [x, 0, 0], [x, D, 0]);
+      for (let y = 1; y < D; y++) line(pat, [0, y, 0], [W, y, 0]);
+    } else if (st.floor === "checker") {
+      for (let x = 0; x < W; x++) for (let y = 0; y < D; y++) if ((x + y) % 2 === 0) poly(pat, [[x, y, 0], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0]], "check");
+    } else {
+      for (let x = 0; x <= W; x++)
+        for (let y = 0; y <= D; y++) {
+          const [px, py] = P(x, y, 0);
+          el("circle", { cx: px, cy: py, r: 1.1 }, pat);
+        }
+    }
+    pat.classList.add("floor-dots");
+    // walls
+    if (room.round) {
+      poly(world, [...at(room.wall, 0), ...at(room.wall, H).reverse()], "wall");
+      polyline(world, at(room.wall, H), "wall-rim");
+    } else {
+      poly(world, [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]], "wall");
+      poly(world, [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], "wall");
+    }
+    const deco = st.decor || [];
+    if (deco.includes("window")) {
+      // a big sunny window on the long room's extra stretch of back wall
+      const f = faceX(world, 11.95, 0, 4.7);
+      const w = 1.75 * U, h = 3.1 * U;
+      const win = el("g", { class: "room-window" }, f);
+      el("rect", { x: 0, y: 0, width: w, height: h, rx: 4 }, win);
+      el("circle", { cx: w * 0.68, cy: h * 0.28, r: 9, class: "win-sun" }, win);
+      el("path", { d: `M4,${h * 0.78} q${w * 0.3},-14 ${w * 0.55},-4 t${w * 0.45},-6 V${h - 4} H4 Z`, class: "win-hill" }, win);
+      el("line", { x1: w / 2, y1: 0, x2: w / 2, y2: h }, win);
+      el("line", { x1: 0, y1: h / 2, x2: w, y2: h / 2 }, win);
+    }
+    if (deco.includes("bunting") || deco.includes("lights")) garland(world, room, deco.includes("lights") ? "lights" : "bunting");
+    if (deco.includes("neon")) {
+      polyline(world, at(room.wall, 5.6), "neon-tube t1");
+      polyline(world, at(room.wall, 0.06), "neon-tube t2");
+    }
+    if (deco.includes("rug")) {
+      const ring = arc(6, 6.95, 1, 0, 2 * Math.PI, 28).map(([x, y]) => [6 + (x - 6) * 1.9, 6.95 + (y - 6.95) * 0.75, 0]);
+      poly(world, ring, "rug");
+      poly(world, ring.map(([x, y]) => [6 + (x - 6) * 0.86, 6.95 + (y - 6.95) * 0.8, 0]), "rug-in");
+    }
+    if (deco.includes("hanging")) {
+      [[0.55, 2.8], [0.6, 9.7]].forEach(([x, y], i) => {
+        const [tx, ty] = P(x, y, H);
+        const [px, py] = P(x, y, 4.3);
+        const hg = el("g", { class: "hang-plant", style: `animation-delay:${-i * 1.7}s` }, world);
+        el("line", { x1: tx, y1: ty, x2: px, y2: py - 8, class: "fine" }, hg);
+        el("path", { d: `M${px - 10},${py - 8} h20 l-3,10 h-14 Z`, class: "pot" }, hg);
+        el("path", { d: `M${px - 8},${py} q-6,14 -2,26 M${px + 7},${py} q8,12 2,30 M${px},${py + 2} q-2,10 3,18`, class: "vine" }, hg);
+      });
+    }
+  }
+
+  // a sagging string along the left wall: little flags, or twinkly bulbs
+  function garland(world, room, kind) {
+    const y0 = D - 0.25, y1 = room.round ? R1 + 0.15 : 0.15;
+    const f = faceY(world, 0, y0, 5.45);
+    const len = (y0 - y1) * U;
+    const spans = 5, sw = len / spans, sag = 16;
+    const g = el("g", { class: "garland " + kind }, f);
+    let d = "M0,0";
+    for (let i = 0; i < spans; i++) d += ` q${sw / 2},${sag * 2} ${sw},0`;
+    el("path", { d, class: "string" }, g);
+    let n = 0;
+    for (let i = 0; i < spans; i++)
+      for (const t of [0.2, 0.4, 0.6, 0.8]) {
+        const x = i * sw + t * sw;
+        const y = 2 * t * (1 - t) * sag * 2; // the quadratic curve's height at t
+        if (kind === "lights") el("circle", { cx: x, cy: y + 4, r: 3, class: `bulb b${n % 3}`, style: `animation-delay:${((n * 0.37) % 2.4).toFixed(2)}s` }, g);
+        else el("path", { d: `M${x - 6},${y} l6,13 l6,-13 Z`, class: `flag f${n % 5}` }, g);
+        n++;
+      }
+  }
+
+  /* ---------- Easter eggs ---------- */
+  function egg(parent, id, label) {
+    return el("g", { class: `egg egg-${id}`, "data-egg": id, role: "button", tabindex: "0", "aria-label": label }, parent);
+  }
+  // a rotating group whose fill-box is centred on (0,0), so CSS can spin it in place
+  function spinner(g, cls, r) {
+    const s = el("g", { class: cls }, g);
+    el("circle", { cx: 0, cy: 0, r, class: "pivot" }, s);
+    return s;
+  }
+  function drawClock(world) {
+    const g = egg(world, "clock", "Wall clock, stuck at 4:20");
+    const f = faceY(g, 0, 5.95, 4.45);
+    const c = el("g", { transform: `translate(${0.45 * U},${0.4 * U})` }, f);
+    el("circle", { cx: 0, cy: 0, r: 0.38 * U, class: "clock-face" }, c);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      el("line", { x1: Math.sin(a) * 13, y1: -Math.cos(a) * 13, x2: Math.sin(a) * 15, y2: -Math.cos(a) * 15, class: "tick" }, c);
+    }
+    const hand = (cls, deg, len) => {
+      const s = spinner(c, cls, len);
+      const a = (deg * Math.PI) / 180;
+      el("line", { x1: 0, y1: 0, x2: Math.sin(a) * len, y2: -Math.cos(a) * len }, s);
+    };
+    hand("hand hour", 130, 8); // 4:20
+    hand("hand minute", 120, 12.5);
+    el("circle", { cx: 0, cy: 0, r: 1.6, class: "clock-pin" }, c);
+  }
+  function drawCat(world) {
+    const [px, py] = P(4.6, 4.95, 1.1);
+    const g = egg(world, "cat", "The shop cat, napping on the counter");
+    const c = el("g", { transform: `translate(${px},${py - 6})` }, g);
+    el("path", { d: "M-15,1 q-9,4 -3,9 q6,3 13,-1", class: "cat-tail" }, c);
+    el("ellipse", { cx: 0, cy: 0, rx: 15, ry: 7.5, class: "cat-body" }, c);
+    el("path", { d: "M8,-6 l1.5,-7 l4.5,4.5 Z M14.5,-8.5 l3.5,-5.5 l1.5,7 Z", class: "cat-body" }, c);
+    el("circle", { cx: 13.5, cy: -3, r: 6.2, class: "cat-body" }, c);
+    el("path", { d: "M10.5,-3 q1.6,1.4 3.2,0 M15,-3.2 q1.4,1.3 2.8,0", class: "cat-eye" }, c);
+    ["z", "z", "Z"].forEach((t, i) => text(c, 18 + i * 5, -12 - i * 6, t, "zzz", { style: `animation-delay:${i * 0.8}s` }));
+  }
+  function drawPlantEgg(world, x, y, id) {
+    const [px, py] = P(x, y, 0);
+    const g = id ? egg(world, id, "A potted plant") : el("g", { class: "deco-plant" }, world);
+    const c = el("g", { transform: `translate(${px},${py})` }, g);
+    el("path", { d: "M-11,-20 h22 l-3,20 h-16 Z", class: "pot" }, c);
+    const sway = el("g", { class: "leaves" }, c);
+    el("path", { d: "M0,-20 V-48", class: "stem" }, sway);
+    // fan leaves: seven pointed leaflets
+    [[0, -46, 1], [-2, -32, 0.72]].forEach(([lx, ly, k]) => {
+      [-78, -52, -26, 0, 26, 52, 78].forEach((deg, i) => {
+        const L = [9, 14, 19, 23, 19, 14, 9][i] * k, w = 3.6 * k;
+        el("path", { d: `M0,0 Q${w},${-L / 2} 0,${-L} Q${-w},${-L / 2} 0,0 Z`, transform: `translate(${lx},${ly}) rotate(${deg})`, class: "leaflet" }, sway);
+      });
+    });
+  }
+  function drawLava(world) {
+    const [px, py] = P(10.45, 3.45, 1.6);
+    const g = egg(world, "lava", "A lava lamp");
+    const c = el("g", { transform: `translate(${px},${py})` }, g);
+    el("path", { d: "M-8,0 l3,-9 h10 l3,9 Z", class: "lamp-base" }, c);
+    el("path", { d: "M-5,-9 l-3,-26 q8,-10 16,0 l-3,26 Z", class: "lamp-glass" }, c);
+    [[0, -14, 3.2, 0], [-1, -24, 2.4, 1.3], [1.5, -19, 1.8, 2.6]].forEach(([bx, by, r, d]) =>
+      el("circle", { cx: bx, cy: by, r, class: "blob", style: `animation-delay:${-d}s` }, c)
+    );
+    el("path", { d: "M-4.5,-38 h9 l-1.5,-5 h-6 Z", class: "lamp-base" }, c);
+  }
+  function drawBalloons(world) {
+    const [tx, ty] = P(10.1, 6.45, 1.6);
+    const g = el("g", { class: "balloons no-hit" }, world);
+    [[8, -66, "spark", 0], [24, -54, "bright", 1.1], [-8, -52, "clear", 2]].forEach(([dx, dy, c, d]) => {
+      const b = el("g", { class: "balloon", style: `--zc: var(--z-${c}); animation-delay:${-d}s` }, g);
+      el("path", { d: `M${tx},${ty} q${dx / 2 + 6},${dy / 2} ${dx},${dy + 11}`, class: "fine string" }, b);
+      el("ellipse", { cx: tx + dx, cy: ty + dy, rx: 9, ry: 11 }, b);
+      el("path", { d: `M${tx + dx - 2},${ty + dy + 13} l2,-2.5 l2,2.5 Z` }, b);
+    });
+  }
+
+  let toastEl = null, toastT = 0;
+  function toast(msg) {
+    if (!msg || !hostRef) return;
+    const where = hostRef.parentNode;
+    if (!toastEl || !where.contains(toastEl)) {
+      toastEl = document.createElement("div");
+      toastEl.className = "egg-toast";
+      toastEl.setAttribute("role", "status");
+      where.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toastEl.classList.remove("show"), 4200);
+  }
+  function poke(g) {
+    g.classList.remove("poked");
+    void g.getBBox();
+    g.classList.add("poked");
+    setTimeout(() => g.classList.remove("poked"), 1600);
+    toast((CFG.eggs || {})[g.dataset.egg]);
+  }
+
   /* ---------- build store SVG ---------- */
-  let svg, world, labelG, walkG, built = false;
+  let svg, world, labelG, walkG, built = false, dirty = false, hostRef = null, onZoneRef = null, activeId = null;
   const view = { x: 0, y: 0, w: 900, h: 780 };
   let contentBox = { x: -410, y: -250, w: 900, h: 760 };
 
   FYF.store = {};
 
   FYF.store.build = function (host, onZone) {
-    if (built) return;
+    if (built && !dirty) return;
+    if (built) {
+      // the theme changed while the store was hidden: draw it fresh now
+      svg.remove();
+      ZONES.forEach((z) => (z.g = z.label$ = null));
+    }
     built = true;
+    dirty = false;
+    hostRef = host;
+    onZoneRef = onZone;
+    const st = shopStyle();
     svg = el("svg", {
       class: "store-svg",
       role: "group",
@@ -256,17 +533,8 @@
 
     world = el("g", { class: "world" }, svg);
 
-    // floor + dot grid
-    poly(world, [[0, 0, 0], [12, 0, 0], [12, 10, 0], [0, 10, 0]], "floor");
-    const dots = el("g", { class: "floor-dots" }, world);
-    for (let x = 0; x <= 12; x++)
-      for (let y = 0; y <= 10; y++) {
-        const [px, py] = P(x, y, 0);
-        el("circle", { cx: px, cy: py, r: 1.1 }, dots);
-      }
-    // walls
-    poly(world, [[0, 0, 0], [12, 0, 0], [12, 0, 5.7], [0, 0, 5.7]], "wall");
-    poly(world, [[0, 0, 0], [0, 10, 0], [0, 10, 5.7], [0, 0, 5.7]], "wall");
+    const room = roomShape(st);
+    drawRoom(world, st, room);
     // "FIND YOUR FLAVOR" across the top of the back wall
     const banner = faceX(world, 1, 0, 5.6);
     text(banner, 5 * U, 0.4 * U, "FIND YOUR FLAVOR  ·  FLAVOR WALL", "wall-text banner", { "text-anchor": "middle" });
@@ -275,9 +543,27 @@
     text(ent, 1.2 * U, 18, "ENTRANCE", "wall-text small", { "text-anchor": "middle" });
 
     // zones, roughly back-to-front so solids overlap correctly
-    const order = ["lab", ...CFG.shelves.map((s) => s.id), "counter", "value", "order", "shake", "sale", "board"];
     const defsZ = zoneDefs();
+    const has = (id) => defsZ.some((d) => d.id === id);
+    const deco = st.decor || [];
+    const order = ["lab", "egg:clock", ...CFG.shelves.map((s) => s.id), "refresh", "staff-a", "staff-b", "counter", "egg:cat", "value"];
+    if (deco.includes("balloons")) order.push("deco:balloons");
+    if (deco.includes("lava")) order.push("egg:lava");
+    order.push("order", "shake", "sale", "egg:plant");
+    if (deco.includes("plants")) order.push("deco:plants");
+    order.push("board");
     order.forEach((id) => {
+      if (id === "egg:clock") return drawClock(world);
+      if (id === "egg:cat") return drawCat(world);
+      if (id === "egg:lava") return drawLava(world);
+      if (id === "egg:plant") return drawPlantEgg(world, 11.45, 7.35, "plant");
+      if (id === "deco:balloons") return drawBalloons(world);
+      if (id === "deco:plants") {
+        drawPlantEgg(world, 0.55, 5.45);
+        if (room.W > 12) drawPlantEgg(world, 13.3, 5.6);
+        return;
+      }
+      if (!has(id)) return;
       const z = defsZ.find((d) => d.id === id);
       const g = el("g", {
         class: "zone",
@@ -295,6 +581,8 @@
       else if (id === "lab") drawLab(g);
       else if (id === "order") drawOrder(g);
       else if (id === "board") drawBoard(g);
+      else if (id === "refresh") drawRefresh(g);
+      else if (z.kind === "staff") drawStaff(g, z);
       z.g = g;
     });
 
@@ -303,17 +591,26 @@
 
     // hit areas + always-on small labels (added after layout so getBBox works)
     defsZ.forEach((z) => {
-      const bb = z.g.getBBox();
-      el("rect", { x: bb.x - 6, y: bb.y - 6, width: bb.width + 12, height: bb.height + 12, class: "hit" }, z.g).parentNode.insertBefore(
-        z.g.lastChild,
-        z.g.firstChild
-      );
+      // a padded box catches taps; the counter skips it so the staff behind the desk stay tappable
+      if (!z.g.querySelector(".hit-src")) {
+        const bb = z.g.getBBox();
+        el("rect", { x: bb.x - 6, y: bb.y - 6, width: bb.width + 12, height: bb.height + 12, class: "hit" }, z.g).parentNode.insertBefore(
+          z.g.lastChild,
+          z.g.firstChild
+        );
+      }
       const [ax, ay] = P(...z.anchor);
       const lg = el("g", { class: "zlabel", "data-for": z.id, "aria-hidden": "true" }, labelG);
       const t = text(lg, ax, ay, z.label, "zlabel-text", { "text-anchor": "middle" });
       const tb = t.getBBox();
       el("rect", { x: tb.x - 6, y: tb.y - 3, width: tb.width + 12, height: tb.height + 6, rx: 4 }, lg).parentNode.insertBefore(lg.lastChild, t);
       z.label$ = lg;
+    });
+
+    // eggs get a padded tap box too
+    world.querySelectorAll(".egg").forEach((g) => {
+      const bb = g.getBBox();
+      g.insertBefore(el("rect", { x: bb.x - 4, y: bb.y - 4, width: bb.width + 8, height: bb.height + 8, class: "hit" }), g.firstChild);
     });
 
     const all = world.getBBox();
@@ -323,10 +620,17 @@
     const fire = (g) => onZone && onZone(g.dataset.zone, g);
     svg.addEventListener("click", (e) => {
       if (dragMoved) return;
+      const eg = e.target.closest && e.target.closest(".egg");
+      if (eg) return poke(eg);
       const g = e.target.closest && e.target.closest(".zone");
       if (g) fire(g);
     });
     svg.addEventListener("keydown", (e) => {
+      const eg = e.target.closest && e.target.closest(".egg");
+      if (eg && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        return poke(eg);
+      }
       const g = e.target.closest && e.target.closest(".zone");
       if (g && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
@@ -357,7 +661,18 @@
     setupPanZoom();
     new ResizeObserverSafe(svg, () => FYF.store.fit(null, false));
     FYF.store.fit(null, false);
+    if (activeId) FYF.store.setActive(activeId);
   };
+
+  const rendered = (n) => !!n && n.getClientRects().length > 0;
+  // a new theme means a new shop: redraw now if it's on screen, otherwise next time it shows
+  document.addEventListener("fyf-theme", () => {
+    if (built) {
+      dirty = true;
+      if (rendered(svg)) FYF.store.build(hostRef, onZoneRef);
+    }
+    if (frontHost && rendered(frontHost)) FYF.store.buildFront(frontHost);
+  });
 
   function zoneAria(z) {
     if (z.kind === "shelf") {
@@ -514,6 +829,7 @@
 
   /* ---------- highlight + walk ---------- */
   FYF.store.setActive = function (id) {
+    activeId = id;
     zoneDefs().forEach((z) => {
       if (!z.g) return;
       z.g.classList.toggle("is-active", z.id === id);
@@ -586,8 +902,177 @@
     return new Promise((res) => setTimeout(res, rm ? 50 : 1900));
   };
 
+  /* ---------- storefront dressing, per theme ---------- */
+  // striped awning over a window, from x0 to x1 along the front wall
+  function awning(g, x0, x1, kind) {
+    const wav = kind === "pop";
+    const w = wav ? 0.8 : 0.4, n = Math.round((x1 - x0) / w), k = wav ? 4 : 2;
+    const top = 3.42, out = 5.75, low = 2.95;
+    const a = el("g", { class: "awning awning-" + kind }, g);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * w;
+      poly(a, [[x, 5, top], [x + w, 5, top], [x + w, out, low], [x, out, low]], `aw aw-${i % k}`);
+    }
+    const f = faceX(a, x0, out, low);
+    const r = (w * U) / 2;
+    for (let i = 0; i < n; i++) el("path", { d: `M${i * 2 * r},0 a${r},${r * (wav ? 0.8 : 1)} 0 0 0 ${2 * r},0 Z`, class: `aw aw-${i % k}` }, f);
+  }
+  function stars(g, list) {
+    list.forEach(([x, y, r], i) => {
+      el("path", { d: `M${x},${y - r} Q${x},${y} ${x + r},${y} Q${x},${y} ${x},${y + r} Q${x},${y} ${x - r},${y} Q${x},${y} ${x},${y - r} Z`, class: "star", style: `animation-delay:${(i * 0.53) % 3}s` }, g);
+    });
+  }
+  const NIGHT = [[-250, -190, 6], [-120, -235, 4], [90, -250, 5], [190, -205, 4], [300, -235, 6], [250, -140, 3.5], [-300, -110, 4], [460, -100, 4]];
+  function moon(g) {
+    el("path", { d: "M412,-218 a30,30 0 1 0 22,50 a24,24 0 1 1 -22,-50 Z", class: "moon" }, g);
+  }
+  function bulbs(g, x0, x1, z) {
+    const f = faceX(g, x0, 5.02, z);
+    const len = (x1 - x0) * U, spans = 2, sw = len / spans;
+    let d = "M0,0";
+    for (let i = 0; i < spans; i++) d += ` q${sw / 2},28 ${sw},0`;
+    el("path", { d, class: "string" }, f);
+    let n = 0;
+    for (let i = 0; i < spans; i++)
+      for (const t of [0.17, 0.39, 0.61, 0.83]) {
+        el("circle", { cx: i * sw + t * sw, cy: 2 * t * (1 - t) * 28 + 4, r: 3.4, class: `bulb b${n % 3}`, style: `animation-delay:${((n * 0.41) % 2.4).toFixed(2)}s` }, f);
+        n++;
+      }
+  }
+
+  function frontBack(g, kind) {
+    // things behind the building: sky
+    if (kind === "neon" || kind === "dusk") {
+      const sky = el("g", { class: "sky" }, g);
+      moon(sky);
+      stars(sky, NIGHT);
+    } else if (kind === "prairie") {
+      const sky = el("g", { class: "sky" }, g);
+      const sun = el("g", { transform: "translate(390,-180)" }, sky);
+      const rays = spinner(sun, "sun-rays", 44);
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        el("line", { x1: Math.cos(a) * 32, y1: Math.sin(a) * 32, x2: Math.cos(a) * 42, y2: Math.sin(a) * 42 }, rays);
+      }
+      el("circle", { cx: 0, cy: 0, r: 24, class: "sun" }, sun);
+      [[-240, -170, 0], [150, -230, 6]].forEach(([x, y, d]) => {
+        const c = el("g", { class: "cloud", style: `animation-delay:${-d}s` }, sky);
+        el("path", { d: `M${x},${y} a14,14 0 0 1 22,-12 a18,18 0 0 1 32,4 a12,12 0 0 1 10,20 h-62 a10,10 0 0 1 -2,-12 Z` }, c);
+      });
+    } else if (kind === "pop") {
+      const sky = el("g", { class: "sky confetti" }, g);
+      [[-260, -170, "spark"], [-150, -230, "bright"], [120, -245, "clear"], [260, -200, "mellow"], [420, -150, "calm"], [-320, -90, "clear"]].forEach(([x, y, c], i) =>
+        el("rect", { x, y, width: 9, height: 9, rx: 2, transform: `rotate(${i * 23} ${x + 4} ${y + 4})`, style: `--zc: var(--z-${c})` }, sky)
+      );
+    }
+  }
+  function frontFacade(g, kind) {
+    // drawn on the wall, before the sign / windows / doors
+    const f = faceX(g, 0, 5, 5.2);
+    if (kind === "prairie") {
+      // a stepped false front, like an old main-street shop
+      el("path", { d: `M0,0 V${-0.55 * U} H${2.6 * U} V${-1.05 * U} H${9.4 * U} V${-0.55 * U} H${12 * U} V0 Z`, class: "facade" }, f);
+      el("line", { x1: 2.6 * U, y1: -0.3 * U, x2: 9.4 * U, y2: -0.3 * U, class: "fine" }, f);
+    } else if (kind === "neon") {
+      const b = el("g", { class: "bricks" }, f);
+      for (let r = 0, v = 0.3 * U; v < 5.2 * U; r++, v += 0.3 * U) {
+        el("line", { x1: 0, y1: v, x2: 12 * U, y2: v }, b);
+        for (let u = r % 2 ? 0.35 * U : 0.7 * U; u < 12 * U; u += 0.7 * U) el("line", { x1: u, y1: v - 0.3 * U, x2: u, y2: v }, b);
+      }
+    } else if (kind === "calm") {
+      const sl = el("g", { class: "slats" }, f);
+      [[0, 3.4], [8.6, 12]].forEach(([a, b]) => {
+        for (let u = a + 0.3; u < b; u += 0.32) el("line", { x1: u * U, y1: 4, x2: u * U, y2: 1.9 * U }, sl);
+      });
+    }
+  }
+  function frontExtras(g, kind, fw) {
+    if (kind === "market" || kind === "pop") {
+      awning(g, 0.7, 4.9, kind);
+      awning(g, 7.9, 11.3, kind);
+    }
+    if (kind === "market") {
+      // a chalkboard A-frame on the sidewalk
+      const f = faceX(g, 9.7, 6.9, 1.65);
+      const a = el("g", { class: "aframe" }, f);
+      el("path", { d: `M4,${1.4 * U} L${0.12 * U},${1.65 * U} M${1.1 * U - 4},${1.4 * U} L${0.98 * U},${1.65 * U}`, class: "legs" }, a);
+      el("rect", { x: 0, y: 0, width: 1.1 * U, height: 1.45 * U, rx: 3, class: "chalk" }, a);
+      text(a, 0.55 * U, 16, "TODAY", "chalk-text", { "text-anchor": "middle" });
+      text(a, 0.55 * U, 32, "find your", "chalk-text small", { "text-anchor": "middle" });
+      text(a, 0.55 * U, 44, "flavor ✦", "chalk-text small", { "text-anchor": "middle" });
+    }
+    if (kind === "prairie") {
+      [[4.05, 5.65, 1.1], [4.55, 5.75, 1.35], [8.35, 5.65, 1.25], [8.85, 5.75, 1.05]].forEach(([x, y, h], i) => {
+        const [bx, by] = P(x, y, 0.6);
+        const [hx, hy] = P(x, y, 0.6 + h);
+        const fl = el("g", { class: "sunflower", style: `animation-delay:${-i * 0.9}s` }, g);
+        el("path", { d: `M${bx},${by} Q${bx + 4},${(by + hy) / 2} ${hx},${hy}`, class: "stem" }, fl);
+        const head = el("g", { transform: `translate(${hx},${hy})` }, fl);
+        for (let p = 0; p < 10; p++) el("ellipse", { cx: 0, cy: -9, rx: 3, ry: 6, transform: `rotate(${p * 36})`, class: "petal" }, head);
+        el("circle", { cx: 0, cy: 0, r: 5.5, class: "seeds" }, head);
+      });
+    }
+    if (kind === "dusk") {
+      fw.querySelectorAll(".glass").forEach((n) => n.classList.add("lit"));
+      bulbs(g, 0.2, 3.4, 4.95);
+      bulbs(g, 8.6, 11.8, 4.95);
+    }
+    if (kind === "pop") {
+      // a spinning OPEN! burst in the right window
+      const burst = el("g", { transform: `translate(${9.6 * U},${0.95 * U})` }, fw);
+      const s = spinner(burst, "burst", 30);
+      let d = "";
+      for (let i = 0; i < 24; i++) {
+        const r = i % 2 ? 22 : 30, a = (i * Math.PI) / 12;
+        d += (i ? "L" : "M") + (Math.cos(a) * r).toFixed(1) + "," + (Math.sin(a) * r).toFixed(1);
+      }
+      el("path", { d: d + "Z", class: "burst-shape" }, s);
+      text(burst, 0, 4, "OPEN!", "burst-text", { "text-anchor": "middle" });
+      // balloons tied to the left planter
+      const [tx, ty] = P(4.0, 5.6, 0.6);
+      [[-14, -78, "spark", 0], [4, -92, "bright", 1.2], [-30, -64, "clear", 2.1]].forEach(([dx, dy, c, dl]) => {
+        const b = el("g", { class: "balloon", style: `--zc: var(--z-${c}); animation-delay:${-dl}s` }, g);
+        el("path", { d: `M${tx},${ty} q${dx / 2 - 6},${dy / 2} ${dx},${dy + 13}`, class: "string" }, b);
+        el("ellipse", { cx: tx + dx, cy: ty + dy, rx: 11, ry: 13.5, class: "balloon-shape" }, b);
+      });
+    }
+    if (kind === "calm") {
+      [[2.6, 0], [9.5, 1.6]].forEach(([x, d]) => {
+        const [tx, ty] = P(x, 5.02, 5.0);
+        const [px, py] = P(x, 5.02, 3.95);
+        const h = el("g", { class: "hang-plant", style: `animation-delay:${-d}s` }, g);
+        el("line", { x1: tx, y1: ty, x2: px, y2: py - 10, class: "string" }, h);
+        el("path", { d: `M${px - 12},${py - 10} h24 l-4,12 h-16 Z`, class: "pot" }, h);
+        el("path", { d: `M${px - 9},${py} q-7,16 -2,30 M${px + 8},${py} q9,14 2,34 M${px},${py + 2} q-3,12 3,22`, class: "vine" }, h);
+      });
+    }
+    if (kind === "neon") {
+      // OPEN sign glowing in the right window
+      const o = el("g", { class: "open-sign" }, fw);
+      el("rect", { x: 8.7 * U, y: 0.42 * U, width: 1.85 * U, height: 0.78 * U, rx: 0.39 * U }, o);
+      text(o, 9.625 * U, 0.97 * U, "OPEN", "open-text", { "text-anchor": "middle" });
+      // street lamp, with a pool of light on the sidewalk
+      const [bx, by] = P(13.1, 5.7, 0);
+      const [hx, hy] = P(13.1, 5.7, 4.3);
+      const lamp = el("g", { class: "lamp" }, g);
+      el("ellipse", { cx: bx - 40, cy: by + 2, rx: 70, ry: 22, class: "lamp-pool" }, lamp);
+      el("path", { d: `M${hx - 40},${hy + 8} L${bx - 105},${by + 2} L${bx + 25},${by + 2} Z`, class: "lamp-cone" }, lamp);
+      el("line", { x1: bx, y1: by, x2: hx, y2: hy, class: "pole" }, lamp);
+      el("path", { d: `M${hx},${hy} q-10,-14 -40,-4`, class: "pole" }, lamp);
+      el("path", { d: `M${hx - 50},${hy + 8} h20 l-4,-8 h-12 Z`, class: "lamp-head" }, lamp);
+    }
+  }
+
   /* ---------- landing storefront ---------- */
+  let frontHost = null, frontTheme = null;
   FYF.store.buildFront = function (host) {
+    frontHost = host;
+    const theme = themeId();
+    if (frontTheme === theme && host.querySelector(".front-svg")) return;
+    if (!rendered(host)) return; // hidden: drawn when the landing page shows again
+    host.querySelectorAll(".front-svg").forEach((n) => n.remove());
+    frontTheme = theme;
+    const kind = shopStyle().front || "";
     const s = el("svg", {
       class: "front-svg",
       viewBox: "-330 -130 700 500",
@@ -595,7 +1080,8 @@
       "aria-label": `Drawing of the ${CFG.brand.name} storefront at ${CFG.brand.address}, with glass doors.`,
     });
     host.appendChild(s);
-    const g = el("g", { class: "front-world" }, s);
+    const g = el("g", { class: "front-world front-" + (kind || "classic") }, s);
+    frontBack(g, kind);
     // sidewalk
     poly(g, [[-1, 5, 0], [13, 5, 0], [13, 8, 0], [-1, 8, 0]], "floor");
     const dots = el("g", { class: "floor-dots" }, g);
@@ -604,9 +1090,10 @@
       el("circle", { cx: px, cy: py, r: 1 }, dots);
     }
     box(g, 0, 0, 0, 12, 5, 5.2, "building");
+    frontFacade(g, kind);
     // sign over the doors: the client's logo (white on transparent) on a dark sign
     const sign = faceX(g, 3.6, 5, 5.0);
-    el("rect", { x: 0, y: 0, width: 4.8 * U, height: 1.62 * U, rx: 5, class: "sign" }, sign);
+    el("rect", { x: 0, y: 0, width: 4.8 * U, height: 1.62 * U, rx: 5, class: "sign" + (kind === "neon" ? " neon-sign" : "") }, sign);
     if (CFG.brand.logo) {
       el("image", { href: CFG.brand.logo, x: 0.45 * U, y: 0.12 * U, width: 3.9 * U, height: 1.38 * U, class: "sign-logo", preserveAspectRatio: "xMidYMid meet" }, sign);
     } else {
@@ -638,6 +1125,7 @@
       const [px, py] = P(x, y, 0.6);
       el("path", { d: `M${px},${py} q-10,-22 -2,-38 M${px},${py} q8,-18 14,-26 M${px},${py} q-16,-8 -22,-20`, class: "plant" }, g);
     });
+    frontExtras(g, kind, fw);
     const bb = g.getBBox();
     if (bb.width > 0) s.setAttribute("viewBox", `${bb.x - 12} ${bb.y - 12} ${bb.width + 24} ${bb.height + 24}`);
     return s;

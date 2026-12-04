@@ -107,6 +107,7 @@
     $("#btn-zones").hidden = name !== "store";
     $("#btn-find").hidden = name === "journey";
     closeZonesMenu();
+    if (name === "landing") FYF.store.buildFront($("#front"));
     if (name === "store") {
       FYF.store.build($("#store-host"), openZone);
       const hint = $(".store-hint");
@@ -267,8 +268,35 @@
       <p class="muted small">${esc(CFG.brand.name)} · ${esc(CFG.brand.address)}, ${esc(CFG.brand.city)}</p>`;
   }
 
+  /* ---------- the staff and the refreshment stand ---------- */
+  function staffHtml(p) {
+    const tip = p.tips && p.tips.length ? p.tips[Math.floor(Math.random() * p.tips.length)] : "";
+    const btns = p.help
+      .map((h) => {
+        const attrs = h.act === "journey" ? 'data-act="journey"' : h.act === "orbits" ? 'data-act="orbits"' : h.note ? `data-act="note" data-id="${esc(h.note)}"` : `data-act="goto" data-id="${esc(h.zone)}"`;
+        return `<li><button type="button" class="help-btn" ${attrs}>${esc(h.label)}<span aria-hidden="true">›</span></button></li>`;
+      })
+      .join("");
+    return `<div class="staff-head">
+        <div class="staff-avatar staff-avatar-${esc(p.id)}" aria-hidden="true">${esc(p.name.charAt(0))}</div>
+        <div><p class="eyebrow">${esc(p.role)}</p><h2 id="panel-title">${esc(p.name)}</h2></div>
+      </div>
+      <p class="staff-hello">${esc(p.hello)}</p>
+      <ul class="help-list">${btns}</ul>
+      ${tip ? `<p class="staff-tip"><strong>Tip:</strong> ${esc(tip)}</p>` : ""}`;
+  }
+  function refreshHtml() {
+    const z = CFG.zones.refresh;
+    return `<h2 id="panel-title">${esc(z.title)}</h2><p class="lead">${esc(z.body)}</p>
+      <ul class="refresh-tips">${(z.tips || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      <p class="muted small">General info, not medical advice. Ask our staff if you're unsure.</p>`;
+  }
+  function openNote(id) {
+    openBoard(() => FYF.board.openNote(id));
+  }
+
   /* ---------- Questions? bulletin board ---------- */
-  function openBoard() {
+  function openBoard(then) {
     if (!ready) return;
     if (current !== "store") show("store");
     closePanelNow();
@@ -277,6 +305,7 @@
       FYF.store.setActive(null);
       show("board");
       FYF.board.open();
+      if (typeof then === "function") then();
     }, FYF.reduceMotion() ? 0 : 600);
   }
   function leaveBoard() {
@@ -285,13 +314,22 @@
     FYF.store.focusZone("board");
   }
 
+  // from a staff member's help menu: walk over to another part of the store, then open it
+  function goTo(id) {
+    closePanelNow();
+    FYF.store.walk(id).then(() => openZone(id));
+  }
+
   function openZone(id, fromEl) {
     if (!ready) return;
     if (id === "board") return openBoard();
     if (current !== "store") show("store");
     FYF.store.clearWalk();
     let html;
-    if (id === "lab") html = labHtml();
+    const person = (CFG.staff || []).find((p) => p.id === id);
+    if (person) html = staffHtml(person);
+    else if (id === "refresh") html = refreshHtml();
+    else if (id === "lab") html = labHtml();
     else if (id === "counter") html = counterHtml();
     else if (id === "order") html = orderHtml();
     else html = zonePanelHtml(id);
@@ -420,11 +458,11 @@
       return `<li><button type="button" data-zone="${esc(z.id)}">${s ? FYF.iconSvg(s.icon, 16) : ""}${esc(label)}</button></li>`;
     });
     // counter first, then flavor wall, then the rest
-    const order = ["counter", "board", ...CFG.shelves.map((s) => s.id), "value", "shake", "sale", "lab", "order"];
+    const order = ["counter", ...(CFG.staff || []).map((p) => p.id), "board", ...CFG.shelves.map((s) => s.id), "value", "shake", "sale", "lab", "order", "refresh"];
     const byId = {};
     FYF.zoneList().forEach((z, i) => (byId[z.id] = items[i]));
     const palette = $("#btn-theme svg").outerHTML;
-    m.innerHTML = `<ul>${order.map((id) => byId[id]).join("")}<li class="zm-theme"><button type="button" data-open-theme>${palette}Change the look</button></li></ul>`;
+    m.innerHTML = `<ul>${order.filter((id) => byId[id]).map((id) => byId[id]).join("")}<li class="zm-theme"><button type="button" data-open-theme>${palette}Change the look</button></li></ul>`;
   }
   function toggleZonesMenu() {
     const m = $("#zones-menu");
@@ -538,6 +576,9 @@
       else if (act === "restart") startJourney();
       else if (act === "map") openMap(true);
       else if (act === "rewalk" && lastResult) FYF.store.walk(lastResult.walkTo);
+      else if (act === "orbits") openMap(false);
+      else if (act === "note") openNote(a.dataset.id);
+      else if (act === "goto") goTo(a.dataset.id);
     });
     document.addEventListener("change", (e) => {
       const s = e.target.closest("select[data-sort]");

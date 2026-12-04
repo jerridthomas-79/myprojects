@@ -162,3 +162,22 @@ Embed:
 3. Final journey questions and wording (Phase 2).
 4. Staff names or photos at the Consult Counter, or keep the generic figures?
 5. Add other categories later (vapes, edibles, concentrates)?
+
+## The shop changes with the theme
+
+Each theme also reshapes the store and the storefront (see `SHOP` in `js/store.js`):
+
+| Theme | Room | Floor | Extras | Storefront |
+|---|---|---|---|---|
+| Market | box | planks | bunting, rug | striped awnings, chalkboard A-frame |
+| Prairie | long, with a back window | tiles | plants | false front, sun, clouds, sunflowers |
+| Dusk | rounded corners | dots | string lights, rug | moon, stars, lit windows, string lights |
+| Pop | rounded corners | checker | bunting, balloons | wavy awnings, spinning OPEN! burst, balloons |
+| Calm | rounded corners | planks | hanging plants | wood slats, hanging plants |
+| Neon | box | tiles | neon tubes, lava lamp | brick, glowing sign, flickering OPEN sign, street lamp |
+| Classic | the original | dots | none | the original |
+
+- **Staff:** the two people behind the Consult Counter can be tapped. Each has their own help menu (config `staff`: PLACEHOLDER names Riley and Sam).
+- **Refreshment Stand:** config `zones.refresh` (placeholder copy; delete the block to remove the stand).
+- **Easter eggs:** tap the 4:20 clock, the shop cat napping on the counter, the potted plant, and (in Neon) the lava lamp. The lines are in config `eggs`.
+- All animation stops under "reduce motion". The neon OPEN sign blinks at most twice every 3.4 seconds.
