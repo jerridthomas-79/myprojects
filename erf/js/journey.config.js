@@ -24,6 +24,19 @@
  */
 window.FYF_CONFIG = {
   /* ---------- Age gate ---------- */
+  // Looks a visitor can pick from the Theme menu (palette button in the top bar). The colors
+  // themselves live in css/themes.css; "swatch" is just the preview dots in the menu.
+  // The default is data-theme on <html> in index.html.
+  themes: [
+    { id: "market", name: "Market", blurb: "Warm cream, terracotta, friendly", swatch: ["#fbf6ee", "#c4472c", "#6baa75", "#f2b134"] },
+    { id: "prairie", name: "Prairie", blurb: "Big sky blue and sunflower", swatch: ["#f3f7fb", "#2563eb", "#f5b700", "#4caf6e"] },
+    { id: "dusk", name: "Dusk", blurb: "Evening indigo with jewel tones", swatch: ["#17152b", "#ff7a66", "#b79cff", "#4fd1c5"] },
+    { id: "pop", name: "Pop", blurb: "Bright, bold and playful", swatch: ["#fffaf0", "#ff3d7f", "#ffd23f", "#5b34f0"] },
+    { id: "calm", name: "Calm", blurb: "Quiet, airy, soft pastels", swatch: ["#f6f7f5", "#3b6e8f", "#b7a7e0", "#8dbf9b"] },
+    { id: "neon", name: "Neon", blurb: "Night mode, glowing color", swatch: ["#0f1014", "#b388ff", "#4de1ff", "#5cff9d"] },
+    { id: "classic", name: "Classic", blurb: "The original green glow", swatch: ["#0e1512", "#e8c468", "#7fd9a8", "#142019"] },
+  ],
+
   ageGate: {
     // Owner to confirm: SD medical patients can be 18+ with a card. Change minAge + wording here.
     minAge: 21,
@@ -39,9 +52,9 @@ window.FYF_CONFIG = {
   brand: {
     name: "East River Farms",
     tagline: "Medical Dispensary",
-    // The client's logo (white on black). Set to null to show a plain text wordmark instead.
+    // The client's logo (white on transparent; themes tint it). Set to null to show a plain text wordmark instead.
     // An SVG version would look sharper; drop it in assets/ and point this at it.
-    logo: "assets/logo.jpg",
+    logo: "assets/logo.png",
     address: "3613 W Avera Dr · Suite 3",
     city: "Sioux Falls, SD",
     orderUrl: "https://www.eastriverfarms.com/order-now",

@@ -23,6 +23,16 @@ data/flower.json       menu snapshot (135 products, pulled 2026-12-03)
 assets/                put the client's logo here
 ```
 
+## Themes
+
+Visitors pick a look from the **Theme** button (palette icon) in the top bar; their phone remembers it (a display preference saved on the device, nothing sent anywhere).
+
+- The colors for each theme live in `css/themes.css` (Classic is the `:root` block in `css/style.css`).
+- The names, blurbs and menu swatches are in `themes` in `js/journey.config.js`.
+- **The default** for first-time visitors is `data-theme` on `<html>` in `index.html`.
+- Preview any theme with `?theme=name`, e.g. `https://jerridthomas-79.github.io/erf/?theme=dusk`.
+- Each store section has its own color (`--z-mellow`, `--z-counter`, …), and the Flavor Orbits always stay a night sky.
+
 ## Flavor Orbits
 
 A second way to explore the menu, drawn in 3D on a canvas. A glowing wireframe core sits inside six

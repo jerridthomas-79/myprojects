@@ -218,7 +218,7 @@
     svg = el("svg", {
       class: "store-svg",
       role: "group",
-      "aria-label": "Wireframe map of the East River Farms store. Use the zone buttons or Tab to explore.",
+      "aria-label": "Map of the East River Farms store. Use the zone buttons or Tab to explore.",
       preserveAspectRatio: "xMidYMid meet",
     });
     host.appendChild(svg);
@@ -260,6 +260,7 @@
         role: "button",
         tabindex: "0",
         "aria-label": zoneAria(z),
+        style: `--zc: var(--z-${id})`, // the section's color, from the theme
       }, world);
       if (z.kind === "shelf") drawShelf(g, z);
       else if (id === "counter") drawCounter(g);
@@ -557,7 +558,7 @@
       class: "front-svg",
       viewBox: "-330 -130 700 500",
       role: "img",
-      "aria-label": `Wireframe drawing of the ${CFG.brand.name} storefront at ${CFG.brand.address}, with glass doors.`,
+      "aria-label": `Drawing of the ${CFG.brand.name} storefront at ${CFG.brand.address}, with glass doors.`,
     });
     host.appendChild(s);
     const g = el("g", { class: "front-world" }, s);
@@ -569,7 +570,7 @@
       el("circle", { cx: px, cy: py, r: 1 }, dots);
     }
     box(g, 0, 0, 0, 12, 5, 5.2, "building");
-    // sign over the doors: the client's logo (white on black, blended so the black drops out)
+    // sign over the doors: the client's logo (white on transparent) on a dark sign
     const sign = faceX(g, 3.6, 5, 5.0);
     el("rect", { x: 0, y: 0, width: 4.8 * U, height: 1.62 * U, rx: 5, class: "sign" }, sign);
     if (CFG.brand.logo) {
@@ -597,8 +598,8 @@
       el("line", { x1: i ? 1.3 * U + 10 : 1.3 * U - 10, y1: 1.4 * U, x2: i ? 1.3 * U + 10 : 1.3 * U - 10, y2: 1.9 * U, class: "handle" }, leaf);
     });
     // planters
-    box(g, 3.9, 5.4, 0, 4.7, 6.0, 0.6);
-    box(g, 8.2, 5.4, 0, 9.0, 6.0, 0.6);
+    box(g, 3.9, 5.4, 0, 4.7, 6.0, 0.6, "planter");
+    box(g, 8.2, 5.4, 0, 9.0, 6.0, 0.6, "planter");
     [[4.3, 5.7], [8.6, 5.7]].forEach(([x, y]) => {
       const [px, py] = P(x, y, 0.6);
       el("path", { d: `M${px},${py} q-10,-22 -2,-38 M${px},${py} q8,-18 14,-26 M${px},${py} q-16,-8 -22,-20`, class: "plant" }, g);

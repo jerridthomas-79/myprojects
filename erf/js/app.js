@@ -421,6 +421,45 @@
     $("#btn-zones").setAttribute("aria-expanded", "false");
   }
 
+  /* ---------- themes ---------- */
+  const currentTheme = () => document.documentElement.getAttribute("data-theme") || "classic";
+  function buildThemeMenu() {
+    const now = currentTheme();
+    $("#theme-menu").innerHTML =
+      `<p class="tm-title">Pick your vibe</p><ul>` +
+      (CFG.themes || [])
+        .map(
+          (t) => `<li><button type="button" data-theme-id="${esc(t.id)}" aria-pressed="${t.id === now}">
+            <span class="tm-swatch" aria-hidden="true">${t.swatch.map((c) => `<i style="background:${esc(c)}"></i>`).join("")}</span>
+            <span class="tm-text"><strong>${esc(t.name)}</strong><small>${esc(t.blurb)}</small></span>
+          </button></li>`
+        )
+        .join("") +
+      `</ul>`;
+  }
+  function setTheme(id) {
+    document.documentElement.setAttribute("data-theme", id);
+    try {
+      localStorage.setItem("erf_theme", id); // a display preference only, kept on this device
+    } catch (e) {}
+    document.dispatchEvent(new CustomEvent("fyf-theme", { detail: id }));
+  }
+  function toggleThemeMenu() {
+    const m = $("#theme-menu");
+    const open = m.hidden;
+    closeZonesMenu();
+    if (open) buildThemeMenu();
+    m.hidden = !open;
+    $("#btn-theme").setAttribute("aria-expanded", String(open));
+    if (open) (m.querySelector('[aria-pressed="true"]') || m.querySelector("button")).focus();
+  }
+  function closeThemeMenu() {
+    const m = $("#theme-menu");
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    $("#btn-theme").setAttribute("aria-expanded", "false");
+  }
+
   /* ---------- wiring ---------- */
   function wire() {
     $("#btn-enter").addEventListener("click", () => enterStore(true));
@@ -428,7 +467,18 @@
     $("#btn-find").addEventListener("click", startJourney);
     $("#btn-map").addEventListener("click", () => openMap(false));
     $("#btn-maplink").addEventListener("click", () => openMap(false));
-    $("#btn-zones").addEventListener("click", toggleZonesMenu);
+    $("#btn-zones").addEventListener("click", () => {
+      closeThemeMenu();
+      toggleZonesMenu();
+    });
+    $("#btn-theme").addEventListener("click", toggleThemeMenu);
+    $("#theme-menu").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-theme-id]");
+      if (!b) return;
+      setTheme(b.dataset.themeId);
+      buildThemeMenu();
+      $(`#theme-menu [data-theme-id="${CSS.escape(b.dataset.themeId)}"]`).focus();
+    });
     $("#zones-menu").addEventListener("click", (e) => {
       const b = e.target.closest("[data-zone]");
       if (!b) return;
@@ -468,11 +518,16 @@
         closeZonesMenu();
         return $("#btn-zones").focus();
       }
+      if (!$("#theme-menu").hidden) {
+        closeThemeMenu();
+        return $("#btn-theme").focus();
+      }
       if (!panel().hidden) closePanel();
       else if (current === "map") FYF.map.reset();
     });
     document.addEventListener("pointerdown", (e) => {
       if (!e.target.closest("#zones-menu, #btn-zones")) closeZonesMenu();
+      if (!e.target.closest("#theme-menu, #btn-theme")) closeThemeMenu();
     });
     FYF.journey.mount($("#journey"), {
       done: (result, state) => {

@@ -35,8 +35,28 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
-  const MINT = [127, 217, 168];
-  const GOLD = [232, 196, 104];
+  // sky colors come from the theme (css/themes.css); read again whenever the theme changes
+  let MINT = [127, 217, 168];
+  let GOLD = [232, 196, 104];
+  let SKY = ["#132219", "#0d1511", "#080c0a"], STAR = "rgb(190,230,210)", INK = "#f2f1ec", LABEL_BG = "rgba(10,16,13,0.82)";
+  function cssColor(name, fallback) {
+    const probe = document.createElement("i");
+    probe.style.color = `var(${name}, ${fallback})`;
+    (host || document.body).appendChild(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    const m = c.match(/[\d.]+/g);
+    return m ? m.slice(0, 3).map(Number) : hexToRgb(fallback);
+  }
+  function readTheme() {
+    MINT = cssColor("--sky-accent-2", "#7fd9a8");
+    GOLD = cssColor("--accent", "#e8c468");
+    SKY = ["--sky-1", "--sky-2", "--sky-3"].map((n, i) => `rgb(${cssColor(n, ["#132219", "#0d1511", "#080c0a"][i])})`);
+    STAR = `rgb(${cssColor("--star", "#bee6d2")})`;
+    INK = `rgb(${cssColor("--sky-text", "#f2f1ec")})`;
+    LABEL_BG = `rgba(${cssColor("--sky-3", "#080c0a")},0.82)`;
+  }
+  document.addEventListener("fyf-theme", () => built && readTheme());
   const NOTERP = "#9AA5A0";
   const reduce = () => FYF.reduceMotion();
 
@@ -223,16 +243,16 @@
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = 1;
     const bg = g.createRadialGradient(view.cx, view.cy, 0, view.cx, view.cy, Math.max(W, H) * 0.8);
-    bg.addColorStop(0, "#132219");
-    bg.addColorStop(0.5, "#0d1511");
-    bg.addColorStop(1, "#080c0a");
+    bg.addColorStop(0, SKY[0]);
+    bg.addColorStop(0.5, SKY[1]);
+    bg.addColorStop(1, SKY[2]);
     g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = "lighter";
     const dimAll = !!(focus || ringSel || picksOn);
 
     // stars
-    g.fillStyle = "rgb(190,230,210)";
+    g.fillStyle = STAR;
     stars.forEach((s) => {
       const q = project(s.p);
       if (!q) return;
@@ -416,10 +436,10 @@
     for (let i = 0; i < 6 && hit(y); i++) y += i % 2 ? -22 * (i + 1) : 22 * (i + 1);
     if (hit(y)) return;
     placed.push([x, y, w]);
-    g.fillStyle = "rgba(10,16,13,0.82)";
+    g.fillStyle = LABEL_BG;
     roundRect(g, x - w / 2 - 7, y - 11, w + 14, 20, 10);
     g.fill();
-    g.fillStyle = gold ? "#e8c468" : "#f2f1ec";
+    g.fillStyle = gold ? `rgb(${GOLD})` : INK;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(text, x, y);
@@ -908,6 +928,7 @@
     },
     start() {
       if (running) return;
+      readTheme();
       resize();
       running = true;
       last = 0;
