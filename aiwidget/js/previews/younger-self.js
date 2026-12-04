@@ -84,7 +84,7 @@ export function create(canvas, opts) {
         ctx.fillStyle = gg; ctx.fillRect(0, gy, w, H * .12);
 
         ctx.fillStyle = ctx.strokeStyle = '#2E2A36';
-        ctx.shadowColor = `rgba(255,200,180,${.4 + warm * .5})`; ctx.shadowBlur = m * .035;
+        if (full) { ctx.shadowColor = `rgba(255,200,180,${.4 + warm * .5})`; ctx.shadowBlur = m * .035; }
         ctx.globalAlpha = fade * adultA;
         if (ctx.globalAlpha > .01) person(ctx, ax, gy, H, { lean: -lean, walk, armFwd: -arm, hair: -1 });
         ctx.globalAlpha = fade;

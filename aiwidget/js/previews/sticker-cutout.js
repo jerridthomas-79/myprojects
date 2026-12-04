@@ -119,7 +119,11 @@ export function create(canvas, opts) {
         if (border > 0) {
           ctx.save();
           if (peel > .01) ctx.clip(halfPlane(-1));
-          ctx.shadowColor = `rgba(0,0,0,${.35 + lift * .3})`; ctx.shadowBlur = s * (.03 + lift * .08); ctx.shadowOffsetY = s * (.01 + lift * .04);
+          if (full) { ctx.shadowColor = `rgba(0,0,0,${.35 + lift * .3})`; ctx.shadowBlur = s * (.03 + lift * .08); ctx.shadowOffsetY = s * (.01 + lift * .04); }
+          else { // hard offset shadow in box mode (no blur)
+            ctx.save(); ctx.translate(s * .01, s * (.02 + lift * .04)); ctx.lineJoin = 'round'; ctx.lineWidth = bw * 2 * border;
+            ctx.strokeStyle = ctx.fillStyle = `rgba(0,0,0,${.3 + lift * .2})`; ctx.stroke(path); ctx.fill(path); ctx.restore();
+          }
           ctx.lineJoin = 'round'; ctx.lineWidth = bw * 2 * border; ctx.strokeStyle = '#FFFFFF'; ctx.stroke(path);
           ctx.shadowColor = 'transparent';
           ctx.fillStyle = '#fff'; ctx.fill(path);
@@ -142,7 +146,7 @@ export function create(canvas, opts) {
             ctx.save();
             ctx.transform(a, b, b, c, ex, ey);
             ctx.clip(halfPlane(1));
-            ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = s * .04;
+            if (full) { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = s * .04; }
             const bg = ctx.createLinearGradient(fp[0], fp[1], fp[0] + n[0] * s * .4, fp[1] + n[1] * s * .4);
             bg.addColorStop(0, '#DADADA'); bg.addColorStop(1, '#FFFFFF');
             ctx.lineJoin = 'round'; ctx.lineWidth = bw * 2; ctx.strokeStyle = bg; ctx.stroke(path);

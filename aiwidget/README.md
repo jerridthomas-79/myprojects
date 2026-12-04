@@ -1,5 +1,7 @@
 # AiWidget
 
+**Live:** https://jerridthomas-79.github.io/aiwidget/
+
 20 trending AI social-media visual formats, simulated live as stacked 3D boxes. Click or tap a box to open a full-screen version with more detail and controls.
 
 Everything is plain HTML, CSS and vanilla JS (ES modules): no build step, no frameworks, no CDN files, no AI calls and no images. Every preview is drawn procedurally on a canvas.
@@ -33,6 +35,11 @@ Box previews run at about 30fps; full previews at 60fps. Off-screen boxes pause,
 ## Themes
 The page defaults to **Graphite**, a subtle dark theme. The picker in the header switches between Graphite, Midnight, Ink, Dusk and Paper, and the choice is saved per device.
 To add a theme, copy a block in `css/themes.css`, give it a new `data-theme` name, and add it to `js/themes.js`. Box sides are tinted from each widget's accent with `color-mix()`, using the theme's `--face-base`, `--tint-top` and `--tint-side`.
+
+## Accessibility & performance
+- Every box is a `<button>` with an `aria-label`; Tab moves between boxes, Enter opens, Esc closes, focus returns to the box.
+- `prefers-reduced-motion`: no bobbing, previews show a still frame, full screen starts paused with a play button.
+- One shared `requestAnimationFrame` loop; off-screen boxes pause; all boxes pause while a widget is open; canvas pixel ratio capped at 2. If drawing runs long, box previews slow down automatically.
 
 ## Run locally
 Any static server works, e.g. `python3 -m http.server` in the repo root, then open http://localhost:8000.

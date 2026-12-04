@@ -21,8 +21,9 @@ export function create(canvas, opts) {
         ctx.fillStyle = bg;
         ctx.fillRect(-4, -4, w + 8, h + 8);
 
-        const cx = w / 2, cy = full ? h * .48 : h * .6;
-        const s = full ? m * .78 : m * .82;
+        const tall = h > w * 1.2;
+        const cx = w / 2, cy = full ? h * (tall ? .4 : .48) : h * .6;
+        const s = full ? Math.min(m * .78, h * (tall ? .48 : .7)) : m * .82;
         // backlight
         const glow = ctx.createRadialGradient(cx, cy - s * .25, 0, cx, cy - s * .25, s * .7);
         glow.addColorStop(0, film ? 'rgba(242,216,176,.85)' : 'rgba(235,242,250,.8)');
@@ -33,7 +34,13 @@ export function create(canvas, opts) {
         // silhouette with halation
         const tilt = Math.sin(t * .6) * .5;
         ctx.save();
-        if (film) { ctx.shadowColor = 'rgba(255,120,50,.75)'; ctx.shadowBlur = m * .05; }
+        if (film) {
+          // halation: a soft orange fringe (cheaper than shadowBlur)
+          for (const [k, a] of [[1.06, .18], [1.03, .3]]) {
+            bustPath(ctx, cx, cy + s * .12 + s * (1 - k) * .5, s * k, tilt);
+            ctx.fillStyle = `rgba(255,120,50,${a})`; ctx.fill();
+          }
+        }
         bustPath(ctx, cx, cy + s * .12, s, tilt);
         ctx.fillStyle = film ? '#1E140E' : '#15191F';
         ctx.fill();
@@ -63,7 +70,7 @@ export function create(canvas, opts) {
           ctx.globalCompositeOperation = 'source-over';
 
           drawGrain(ctx, w, h, grain * (full ? .5 : .42), 'overlay');
-          if (grain > .3) drawGrain(ctx, w, h, (grain - .3) * .12, 'screen');
+          if (full && grain > .3) drawGrain(ctx, w, h, (grain - .3) * .12, 'screen');
           vignette(ctx, w, h, .6);
 
           // dust specks

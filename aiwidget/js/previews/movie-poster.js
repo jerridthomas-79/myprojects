@@ -100,13 +100,13 @@ function poster(ctx, x, y, pw, ph, t, cfg, px, py) {
   ctx.fillStyle = 'rgba(255,255,255,.9)';
   ctx.font = `700 ${pw * .032}px ${FONT}`;
   ctx.save(); ctx.translate(pw / 2, ph * .965); ctx.scale(.85, 1); ctx.fillText('ONLY IN THEATERS 02.14', 0, 0); ctx.restore();
-  drawGrain(ctx, pw, ph, .07, 'overlay');
+  if (cfg.full) drawGrain(ctx, pw, ph, .07, 'overlay');
   ctx.restore();
 }
 
 export function create(canvas, opts) {
   return makePreview(canvas, opts, S => {
-    const cfg = { title: 'Love, Maybe', tagline: '', genre: 'Rom-com', titleT: 0 };
+    const cfg = { title: 'Love, Maybe', tagline: '', genre: 'Rom-com', titleT: 0, full: S.full };
     const controls = S.full ? [
       { type: 'text', label: 'Title', value: cfg.title, maxLength: 18, onChange: v => { cfg.title = v; } },
       { type: 'text', label: 'Tagline', value: '', maxLength: 48, onChange: v => { cfg.tagline = v; } },

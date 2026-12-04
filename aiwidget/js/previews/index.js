@@ -10,7 +10,15 @@ import * as timeMachine from './time-machine.js';
 import * as stickerCutout from './sticker-cutout.js';
 import * as snowPortrait from './snow-portrait.js';
 import * as photoToVideo from './photo-to-video.js';
-import * as placeholder from './placeholder.js';
+import * as beatMorph from './beat-morph.js';
+import * as figurePov from './figure-pov.js';
+import * as animalJobs from './animal-jobs.js';
+import * as dashCam from './dash-cam.js';
+import * as fatPet from './fat-pet.js';
+import * as beforeAfter from './before-after.js';
+import * as photoDump from './photo-dump.js';
+import * as childhoodCompare from './childhood-compare.js';
+import * as infographicCarousel from './infographic-carousel.js';
 
 export const registry = {
   'film-look': filmLook,
@@ -24,13 +32,13 @@ export const registry = {
   'sticker-cutout': stickerCutout,
   'snow-portrait': snowPortrait,
   'photo-to-video': photoToVideo,
-  'beat-morph': placeholder,
-  'figure-pov': placeholder,
-  'animal-jobs': placeholder,
-  'dash-cam': placeholder,
-  'fat-pet': placeholder,
-  'before-after': placeholder,
-  'photo-dump': placeholder,
-  'childhood-compare': placeholder,
-  'infographic-carousel': placeholder,
+  'beat-morph': beatMorph,
+  'figure-pov': figurePov,
+  'animal-jobs': animalJobs,
+  'dash-cam': dashCam,
+  'fat-pet': fatPet,
+  'before-after': beforeAfter,
+  'photo-dump': photoDump,
+  'childhood-compare': childhoodCompare,
+  'infographic-carousel': infographicCarousel,
 };

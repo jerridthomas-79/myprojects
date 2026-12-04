@@ -180,7 +180,7 @@ export function makePreview(canvas, opts, setup) {
     start() {
       if (unsub) return;
       last = 0;
-      unsub = subscribe(onFrame, fps);
+      unsub = subscribe(onFrame, fps, state.full);
     },
     stop() {
       if (unsub) { unsub(); unsub = null; }
@@ -215,8 +215,9 @@ export function makePreview(canvas, opts, setup) {
 // Subject placement: in full mode keep clear of the top bar and bottom info strip.
 export function fit({ w, h, min, full }, k = 1) {
   if (full) {
-    const s = Math.min(w * .85, h * .6) * k;
-    return { cx: w / 2, cy: h * .45, s };
+    const tall = h > w * 1.2; // phones: the info strip takes more of the height
+    const s = Math.min(w * .85, h * (tall ? .44 : .6)) * k;
+    return { cx: w / 2, cy: h * (tall ? .38 : .45), s };
   }
   return { cx: w / 2, cy: h * .57, s: min * .8 * k };
 }
