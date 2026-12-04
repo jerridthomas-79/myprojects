@@ -330,12 +330,17 @@
       const s = clamp(q[3] * f.size * 3, 5, f === focus ? 130 : 70);
       g.globalAlpha = a;
       g.drawImage(sprite(f.rgb), q[0] - s, q[1] - s, s * 2, s * 2);
-      g.fillStyle = "#ffffff";
-      g.beginPath();
-      g.arc(q[0], q[1], clamp(q[3] * f.size * 0.35, 1.5, 14), 0, TAU);
-      g.fill();
-      if (picks.has(f.p.id) && (picksOn || !dimAll)) ring(g, q, s * 0.7, GOLD, 0.95 * nf);
-      if (f === focus || f === hover) ring(g, q, s * 0.75, [255, 255, 255], 0.9);
+      if (f === focus) {
+        // the flower you're looking at gets a glowing leaf instead of a dot
+        drawLeaf(g, q[0], q[1], clamp(s * 0.42, 16, 54), f.rgb);
+      } else {
+        g.fillStyle = "#ffffff";
+        g.beginPath();
+        g.arc(q[0], q[1], clamp(q[3] * f.size * 0.35, 1.5, 14), 0, TAU);
+        g.fill();
+      }
+      if (picks.has(f.p.id) && (picksOn || !dimAll) && f !== focus) ring(g, q, s * 0.7, GOLD, 0.95 * nf);
+      if (f === hover && f !== focus) ring(g, q, s * 0.75, [255, 255, 255], 0.9);
     });
 
     // labels
@@ -413,6 +418,54 @@
     if (ringSel) return f.ring === ringSel ? 1 : 0.08;
     if (picksOn) return picks.has(f.p.id) ? 1 : 0.12;
     return 0.9;
+  }
+
+  /* A seven-point fan leaf, built once in unit size: leaflets fan out from (0,0), tips up,
+   * with little serrated edges. About 1 unit tall. */
+  let LEAF = null;
+  function leafPath() {
+    if (LEAF) return LEAF;
+    const p = new Path2D();
+    const fan = [[-88, 0.42], [-58, 0.66], [-29, 0.88], [0, 1], [29, 0.88], [58, 0.66], [88, 0.42]];
+    fan.forEach(([deg, L]) => {
+      const a = (deg * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+      const w = 0.1 * Math.max(0.75, L), n = 14, side = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const half = w * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.9) * (i % 2 ? 1 : 0.8); // teeth
+        side.push([t * L, half]);
+      }
+      // local (along, across) → rotated so "along" points up at this leaflet's angle
+      const xy = ([u, v]) => [u * sa + v * ca, -u * ca + v * sa];
+      const pts = [...side.map(([u, v]) => xy([u, v])), ...side.reverse().map(([u, v]) => xy([u, -v]))];
+      p.moveTo(pts[0][0], pts[0][1]);
+      pts.forEach(([x, y]) => p.lineTo(x, y));
+      p.closePath();
+    });
+    p.moveTo(0, 0);
+    p.lineTo(0, 0.28); // stem
+    LEAF = p;
+    return p;
+  }
+  function drawLeaf(g, x, y, size, rgb) {
+    const pulse = reduce() ? 1 : 1 + 0.07 * Math.sin(time * 2.6);
+    const k = size * pulse;
+    g.save();
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    g.translate(x, y + k * 0.36); // centre the leaf on the bead
+    g.scale(k, k);
+    g.shadowColor = `rgb(${rgb})`;
+    g.shadowBlur = 22 * pulse;
+    g.fillStyle = `rgba(${rgb}, 0.92)`;
+    g.fill(leafPath());
+    g.shadowBlur = 8;
+    g.shadowColor = "rgba(255,255,255,0.9)";
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 1.6 / k;
+    g.lineJoin = "round";
+    g.stroke(leafPath());
+    g.restore();
   }
 
   function ring(g, q, r, rgb, a) {
