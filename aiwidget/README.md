@@ -20,9 +20,7 @@ js/previews/index.js   registry: id -> preview module
 js/previews/kit.js     shared drawing helpers + makePreview()
 js/previews/*.js       one module per widget
 data/widgets.json      the dataset
-assets/logo.png        header logo (transparent, cut from the logo artwork)
-assets/favicon-64.png  favicon
-assets/icon-180.png    home-screen icon
+assets/logo.svg        logo + favicon (placeholder cube; replace with the final logo)
 ```
 
 ## Preview modules
