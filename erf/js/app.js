@@ -457,8 +457,15 @@
         .join("") +
       `</ul>`;
   }
+  // the phone's browser bar takes the theme's background color
+  function syncThemeColor() {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (bg && meta) meta.setAttribute("content", bg);
+  }
   function setTheme(id) {
     document.documentElement.setAttribute("data-theme", id);
+    syncThemeColor();
     try {
       localStorage.setItem("erf_theme", id); // a display preference only, kept on this device
     } catch (e) {}
@@ -587,5 +594,6 @@
 
   fillCopy();
   wire();
+  syncThemeColor();
   gate();
 })();

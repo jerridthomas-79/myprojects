@@ -37,7 +37,7 @@ Visitors pick a look from the **Theme** button (palette icon) in the top bar; th
 
 - The colors for each theme live in `css/themes.css` (Classic is the `:root` block in `css/style.css`).
 - The names, blurbs and menu swatches are in `themes` in `js/journey.config.js`.
-- **The default** for first-time visitors is `data-theme` on `<html>` in `index.html`.
+- **The default** for first-time visitors is `data-theme` on `<html>` in `index.html` (currently **market**).
 - Preview any theme with `?theme=name`, e.g. `https://jerridthomas-79.github.io/erf/?theme=dusk`.
 - Each store section has its own color (`--z-mellow`, `--z-counter`, …), and the Flavor Orbits always stay a night sky.
 
