@@ -740,9 +740,16 @@
   }
 
   /* Fit a box (world px) into a region of the SVG element (fractions of its size). */
+  /* Fit a box into the view. No box = the "home" view: a close-up centred on the Consult Counter
+   * that spills past the screen edges (drag to look around). "all" = the whole store. */
+  function homeBox() {
+    const [cx, cy] = P(6, 3.6, 1.2);
+    const w = contentBox.w * 0.6, h = contentBox.h * 0.6;
+    return { x: cx - w / 2, y: cy - h / 2, w, h };
+  }
   FYF.store.fit = function (box, animate, region) {
     if (!svg) return;
-    const b = box || contentBox;
+    const b = box === "all" ? contentBox : box || homeBox();
     const sz = svgSize();
     const r = Object.assign({ x: 0, y: 0, w: 1, h: 1 }, region || FYF.store.defaultRegion());
     const rw = sz.w * r.w, rh = sz.h * r.h;

@@ -39,7 +39,6 @@
     $("#hero-title").textContent = CFG.landing.title;
     $("#hero-body").textContent = CFG.landing.body;
     $("#btn-enter").textContent = CFG.landing.enter;
-    $("#btn-browse").textContent = CFG.landing.browse;
     $("#legal-text").textContent = CFG.footer;
   }
 
@@ -105,6 +104,7 @@
     $("#btn-map").hidden = name === "map";
     current = name;
     $("#btn-zones").hidden = name !== "store";
+    $("#btn-store").hidden = name === "store";
     $("#btn-find").hidden = name === "journey";
     closeZonesMenu();
     if (name === "landing") FYF.store.buildFront($("#front"));
@@ -587,7 +587,19 @@
   /* ---------- wiring ---------- */
   function wire() {
     $("#btn-enter").addEventListener("click", () => enterStore(true));
-    $("#btn-browse").addEventListener("click", () => enterStore(false));
+    $("#btn-store").addEventListener("click", () => {
+      if (current === "landing") return enterStore(false); // through the doors
+      closePanelNow();
+      if (FYF.board.isSheetOpen()) FYF.board.closeSheet();
+      show("store");
+      FYF.store.fit(null, false);
+      FYF.store.focusZone("counter");
+    });
+    $("#btn-home").addEventListener("click", () => {
+      if (FYF.board.isSheetOpen()) FYF.board.closeSheet();
+      if (!$("#staff-list").hidden) closeStaff();
+      exitStore();
+    });
     // the storefront's doors work too
     $("#front").addEventListener("click", (e) => {
       if (e.target.closest(".door-hit")) enterStore(true);
@@ -600,16 +612,11 @@
     });
     $("#btn-find").addEventListener("click", startJourney);
     $("#btn-map").addEventListener("click", () => openMap(false));
-    $("#btn-maplink").addEventListener("click", () => openMap(false));
     $("#btn-zones").addEventListener("click", () => {
       closeThemeMenu();
       toggleZonesMenu();
     });
     $("#btn-theme").addEventListener("click", toggleThemeMenu);
-    $("#btn-themelink").addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleThemeMenu();
-    });
     $("#theme-menu").addEventListener("click", (e) => {
       const b = e.target.closest("[data-theme-id]");
       if (!b) return;
@@ -632,7 +639,7 @@
       const b = e.target.closest("[data-cam]");
       if (!b) return;
       const a = b.dataset.cam;
-      if (a === "fit") FYF.store.fit(null, true);
+      if (a === "fit") FYF.store.fit("all", true);
       else FYF.store.zoomBy(a === "in" ? 1.35 : 1 / 1.35);
     });
     document.addEventListener("click", (e) => {
@@ -676,7 +683,7 @@
     });
     document.addEventListener("pointerdown", (e) => {
       if (!e.target.closest("#zones-menu, #btn-zones")) closeZonesMenu();
-      if (!e.target.closest("#theme-menu, #btn-theme, #btn-themelink, [data-open-theme]")) closeThemeMenu();
+      if (!e.target.closest("#theme-menu, #btn-theme, [data-open-theme]")) closeThemeMenu();
     });
     FYF.board.mount($("#board"), {
       onBack: leaveBoard,
