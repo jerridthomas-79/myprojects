@@ -211,3 +211,28 @@ export function makePreview(canvas, opts, setup) {
   };
   return api;
 }
+
+// Subject placement: in full mode keep clear of the top bar and bottom info strip.
+export function fit({ w, h, min, full }, k = 1) {
+  if (full) {
+    const s = Math.min(w * .85, h * .6) * k;
+    return { cx: w / 2, cy: h * .45, s };
+  }
+  return { cx: w / 2, cy: h * .57, s: min * .8 * k };
+}
+
+export function hsl(h, s, l, a = 1) { return `hsla(${h},${s}%,${l}%,${a})`; }
+
+// Copy horizontal slices of the canvas onto itself with offsets (glitch).
+export function sliceGlitch(ctx, S, amount = 1, r = Math.random) {
+  const c = ctx.canvas;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const n = 3 + Math.floor(r() * 5);
+  for (let i = 0; i < n; i++) {
+    const y = Math.floor(r() * c.height), hh = Math.max(2, Math.floor(r() * c.height * .08));
+    const dx = Math.round((r() - .5) * c.width * .12 * amount);
+    ctx.drawImage(c, 0, y, c.width, hh, dx, y, c.width, hh);
+  }
+  ctx.restore();
+}
