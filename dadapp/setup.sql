@@ -1,4 +1,4 @@
--- Dad App: run this once in Supabase (project "Scrambo") > SQL Editor > New query > Run.
+-- Dad App: run this once in Supabase (project "dadapp") > SQL Editor > New query > Run.
 create table if not exists public.chores_days (
   kid text not null check (kid in ('wesley','bryce')),
   day date not null,
