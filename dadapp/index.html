@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dad App">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f4fff">
+<title>Dad App</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M10%2020%2022%208h34L44%2020z%22%20fill%3D%22%23ffc928%22/%3E%3Cpath%20d%3D%22M44%2020%2056%208v34L44%2054z%22%20fill%3D%22%231636b8%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2220%22%20width%3D%2234%22%20height%3D%2234%22%20fill%3D%22%231f4fff%22/%3E%3Ctext%20x%3D%2227%22%20y%3D%2242%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2213%22%20fill%3D%22%23fff%22%3EDAD%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#121633;--soft:#5a5f7d;--blue:#1f4fff;--card:#f3f5ff;--line:#d9def7;--star:#ffc928;--red:#e2392b;--redBg:#fff0ee;--green:#108a4b;--greenBg:#e9f8ef;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1430;--ink:#f2f4ff;--soft:#aab0d6;--blue:#4d74ff;--card:#1a2150;--line:#2c3670;--red:#ff6a5c;--redBg:#3a1a24;--green:#4fd38a;--greenBg:#123526;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.wrap{max-width:760px;margin:0 auto}
+header{background:#1f4fff;color:#fff;padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:18px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,8vw,42px)}
+h2{font-size:26px;margin-bottom:10px}
+h3{font-size:20px}
+.sub{opacity:.9;font-weight:700;margin-top:4px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.menuBtn{width:48px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer;flex:none}
+main{padding-top:18px;padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+.who{display:grid;gap:12px;margin-top:8px}
+.who button{font:800 24px "Baloo 2",sans-serif;padding:18px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.jobs{display:grid;gap:12px}
+.job{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;min-height:84px}
+.job svg.ic{width:52px;height:52px;flex:none}
+.job .t{flex:1}
+.job b{display:block;font:800 22px/1.1 "Baloo 2",sans-serif}
+.job span{color:var(--soft);font-size:15px}
+.job .ck{width:46px;height:46px;flex:none;border:3px dashed var(--line);border-radius:50%}
+.job[aria-pressed=true]{border-color:var(--star);background:color-mix(in srgb,var(--star) 16%,var(--bg))}
+.job[aria-pressed=true] .ck{border:0}
+.job:disabled{cursor:default}
+.stars{display:flex;gap:6px;justify-content:center;margin:18px 0 10px}
+.stars svg{width:44px;height:44px}
+.clock{width:100%;font:800 24px "Baloo 2",sans-serif;padding:16px;border:0;border-radius:18px;background:var(--blue);color:#fff;cursor:pointer;min-height:62px}
+.clock:disabled{background:var(--line);color:var(--soft);cursor:not-allowed}
+.msg{text-align:center;font-weight:800;margin:10px 0 0}
+.done{background:var(--greenBg);color:var(--green);border-radius:18px;padding:16px;text-align:center;font-weight:800;font-size:18px}
+.pen{background:var(--redBg);border:3px solid var(--red);border-radius:18px;padding:16px;margin-top:22px}
+.pen h3{color:var(--red)}
+.pen p{margin:6px 0 0}
+.pen ul{margin:6px 0 0;padding-left:22px;font-weight:800}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.kid{border-radius:18px;padding:16px;border:3px solid var(--line);background:var(--card)}
+.kid.ok{border-color:var(--green);background:var(--greenBg)}
+.kid.open{border-color:var(--star)}
+.badge{display:inline-block;font-weight:800;border-radius:999px;padding:4px 12px;margin:8px 0;font-size:15px}
+.kid.ok .badge{background:var(--green);color:#fff}
+.kid.open .badge{background:var(--star);color:#3d2b00}
+.list{margin:6px 0 0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.yes{color:var(--green);font-weight:800}.no{color:var(--red);font-weight:800}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--soft)}
+td svg{width:26px;height:26px;vertical-align:middle}
+.note{color:var(--soft);font-size:14px}
+section{margin-top:26px}
+.drawer{position:fixed;inset:0;background:rgba(5,8,30,.45);z-index:10}
+.drawer nav{position:absolute;top:0;right:0;bottom:0;width:min(84vw,320px);background:var(--bg);padding:calc(env(safe-area-inset-top) + 18px) 16px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:-8px 0 24px rgba(0,0,0,.2)}
+.drawer nav button{font:800 18px Nunito,sans-serif;text-align:left;padding:14px;border-radius:14px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.seg button,.btn{font:800 16px Nunito,sans-serif;padding:10px 16px;border-radius:12px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true],.btn.fill{background:var(--blue);color:#fff}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.sum div{background:var(--card);border-radius:14px;padding:12px}
+.sum div{font-size:14px}.sum b{display:block;font:800 28px/1 "Baloo 2",sans-serif}
+.err{background:var(--redBg);color:var(--red);border-radius:14px;padding:12px;font-weight:800;margin-bottom:14px}
+@media print{header,.noprint,.drawer{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header class="pad"><div class="wrap hrow">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 20 22 8h34L44 20z" fill="#ffc928"/><path d="M44 20 56 8v34L44 54z" fill="#1636b8"/><rect x="10" y="20" width="34" height="34" fill="#1f4fff"/><text x="27" y="42" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="13" fill="#fff">DAD</text></svg><div><h1 id="title">Dad App</h1><div class="sub" id="sub"></div></div></div>
+  <button class="menuBtn noprint" id="menuBtn" aria-label="Menu">☰</button>
+</div></header>
+<main class="pad"><div class="wrap" id="app"></div></main>
+<div class="drawer" id="drawer" hidden><nav id="nav"></nav></div>
+
+<script>
+{
+/* ---------- settings: edit these ---------- */
+const SUPABASE_URL='https://acmtawptpngrxhxvxevp.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjbXRhd3B0cG5ncnhoeHZ4ZXZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxNTg4MzIsImV4cCI6MjA5OTczNDgzMn0.uySVrkYwKLBzBpF2OqvLTQ28VXITDlpLl7hIGwABLXQ';
+const KIDS=[{id:'wesley',name:'Wesley'},{id:'bryce',name:'Bryce'}];
+const START_DATE='2026-12-06'; // days before this aren't counted as missed
+const PENALTIES=['Phone and tablet time','Video games','TV and YouTube','Friends over or going out'];
+/* ------------------------------------------ */
+const JOBS=[
+ {k:'homework',t:'Homework',d:'All of it, finished',ic:'<rect x="12" y="8" width="40" height="50" rx="5" fill="#1f4fff"/><rect x="18" y="14" width="28" height="38" rx="2" fill="#fff"/><path d="M22 24h20M22 31h20M22 38h14" stroke="#1f4fff" stroke-width="3" stroke-linecap="round"/><path d="M40 44l14-20 5 4-14 20-7 3z" fill="#ffc928" stroke="#7a5600" stroke-width="2"/>'},
+ {k:'dishes',t:'Dishes',d:'Washed, dried, put away',ic:'<ellipse cx="32" cy="40" rx="26" ry="12" fill="#1f4fff"/><ellipse cx="32" cy="36" rx="20" ry="8" fill="#fff"/><ellipse cx="32" cy="36" rx="11" ry="4" fill="#d9e2ff"/><circle cx="16" cy="16" r="5" fill="#9fd4ff"/><circle cx="26" cy="10" r="3.5" fill="#9fd4ff"/><circle cx="46" cy="18" r="4" fill="#9fd4ff"/>'},
+ {k:'room',t:'Room clean',d:'Picked up and in order',ic:'<rect x="6" y="30" width="52" height="16" rx="4" fill="#1f4fff"/><rect x="6" y="22" width="16" height="12" rx="4" fill="#fff" stroke="#1f4fff" stroke-width="3"/><rect x="8" y="46" width="5" height="10" fill="#1f4fff"/><rect x="51" y="46" width="5" height="10" fill="#1f4fff"/><path d="M28 18l4-9 4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6z" fill="#ffc928"/>'},
+ {k:'band',t:'Band practice',d:'Practice your instrument',ic:'<path d="M24 50V14l28-6v36" fill="none" stroke="#1f4fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="18" cy="50" rx="9" ry="7" fill="#1f4fff"/><ellipse cx="46" cy="44" rx="9" ry="7" fill="#1f4fff"/><path d="M24 22l28-6" stroke="#ffc928" stroke-width="5"/>'}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>dkey(new Date());
+const fmtTime=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fmtDay=s=>parseDay(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const star=on=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6.2 13.6 14.8 1.6-11 10 3.1 14.6L24 35.4 10.9 42.8 14 28.2l-11-10 14.8-1.6z" fill="${on?'#ffc928':'none'}" stroke="${on?'#b98300':'var(--line)'}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const nDone=r=>r?JOBS.filter(j=>r[j.k]).length:0;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- Supabase REST ---------- */
+const H={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+async function fetchRange(from,to){
+ const r=await fetch(`${SUPABASE_URL}/rest/v1/chores_days?select=*&day=gte.${from}&day=lte.${to}&order=day.asc`,{headers:H});
+ if(!r.ok)throw new Error(await r.text());return r.json();
+}
+async function upsert(row){
+ const r=await fetch(`${SUPABASE_URL}/rest/v1/chores_days?on_conflict=kid,day`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({...row,updated_at:new Date().toISOString()})});
+ if(!r.ok)throw new Error(await r.text());return (await r.json())[0];
+}
+
+/* ---------- state ---------- */
+let role=ls.get('chores.role'); // 'wesley' | 'bryce' | 'dad'
+let card=null,err='',saving=false,dadRows=[],view='home',period='week',report=null,timer=null;
+
+function header(){
+ const k=KIDS.find(x=>x.id===role);
+ $('title').textContent=role==='dad'?(view==='report'?'Report':'Dad\'s View'):k?k.name+'\'s Time Card':'Dad App';
+ $('sub').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ $('menuBtn').hidden=!role;
+}
+function render(){
+ header();
+ const errBox=err?`<div class="err">${esc(err)}</div>`:'';
+ if(!role){$('app').innerHTML=`<h2>Who's using this phone?</h2><div class="who">${KIDS.map(k=>`<button data-role="${k.id}">I'm ${esc(k.name)}</button>`).join('')}<button data-role="dad">I'm Dad</button></div>`;return}
+ if(role==='dad'){$('app').innerHTML=errBox+(view==='report'?reportView():dadView());return}
+ $('app').innerHTML=errBox+kidView();
+}
+
+/* ---------- kid ---------- */
+function kidView(){
+ if(!card)return '<p class="note">Loading your card…</p>';
+ const n=nDone(card),locked=!!card.submitted_at;
+ return `<div class="jobs">${JOBS.map(j=>`<button class="job" data-job="${j.k}" aria-pressed="${!!card[j.k]}" ${locked||saving?'disabled':''}><svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${j.ic}</svg><div class="t"><b>${j.t}</b><span>${j.d}</span></div>${card[j.k]?star(true).replace('<svg','<svg class="ck"'):'<div class="ck"></div>'}</button>`).join('')}</div>
+ <div class="stars">${JOBS.map((j,i)=>star(i<n)).join('')}</div>
+ ${locked?`<div class="done">Clocked out at ${fmtTime(card.submitted_at)}. Dad can see it. Nice work!</div>`:
+ `<button class="clock" id="clockOut" ${n<4||saving?'disabled':''}>Clock out &amp; send to Dad</button><p class="msg">${n<4?(4-n)+' more to go before you can clock out.':'All four done. Clock out!'}</p>`}
+ <div class="pen"><h3>Not done = no privileges</h3><p>Every day, all four jobs must be checked and you must clock out. If not, you lose:</p><ul>${PENALTIES.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`;
+}
+async function loadKid(){
+ const d=today();
+ try{const rows=await fetchRange(d,d);card=rows.find(r=>r.kid===role)||{kid:role,day:d,homework:false,dishes:false,room:false,band:false,submitted_at:null};err=''}
+ catch(e){err='Can\'t reach the chore server. Check your internet and pull down to refresh.';card=card||{kid:role,day:d,homework:false,dishes:false,room:false,band:false,submitted_at:null}}
+ render();
+}
+async function save(patch){
+ const prev=card;card={...card,...patch};saving=true;render();
+ try{card=await upsert({kid:role,day:card.day,homework:card.homework,dishes:card.dishes,room:card.room,band:card.band,submitted_at:card.submitted_at||null});err=''}
+ catch(e){card=prev;err='That didn\'t save. Check your internet and try again.'}
+ saving=false;render();
+}
+
+/* ---------- dad ---------- */
+function lastDays(n){const a=[];for(let i=n-1;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);a.push(dkey(x))}return a}
+function rowFor(rows,kid,day){return rows.find(r=>r.kid===kid&&r.day===day)}
+function dadView(){
+ const t=today(),days=lastDays(7);
+ const cards=KIDS.map(k=>{const r=rowFor(dadRows,k.id,t),n=nDone(r),ok=r&&r.submitted_at;
+  return `<div class="kid ${ok?'ok':'open'}"><h3>${esc(k.name)}</h3><span class="badge">${ok?'Clocked out '+fmtTime(r.submitted_at):'Open · '+n+' of 4 done'}</span><ul class="list">${JOBS.map(j=>`<li>${j.t}<span class="${r&&r[j.k]?'yes':'no'}">${r&&r[j.k]?'Done':'Not yet'}</span></li>`).join('')}</ul></div>`}).join('');
+ const week=`<div class="scroll"><table><tr><th>Kid</th>${days.map(d=>`<th>${parseDay(d).toLocaleDateString(undefined,{weekday:'short'})}<br>${parseDay(d).getDate()}</th>`).join('')}</tr>${KIDS.map(k=>`<tr><td><b>${esc(k.name)}</b></td>${days.map(d=>{const r=rowFor(dadRows,k.id,d),n=nDone(r);if(r&&r.submitted_at)return '<td>'+star(true)+'</td>';if(d===t)return `<td class="note">${n}/4</td>`;if(d<START_DATE)return '<td class="note">·</td>';return `<td class="no">${n?n+'/4':'✗'}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+ return `<div class="kids">${cards}</div><section><h2>This week</h2>${week}<p class="note">Star = all four done and clocked out. Red = missed that day.</p></section><p class="note noprint">Updates every minute. Open the ☰ menu to create a report.</p>`;
+}
+async function loadDad(){
+ try{dadRows=await fetchRange(lastDays(7)[0],today());err=''}catch(e){err='Can\'t reach the chore server right now.'}
+ render();
+}
+
+/* ---------- report ---------- */
+function rangeFor(p){const end=new Date(),s=new Date();if(p==='week')s.setDate(s.getDate()-6);else if(p==='month')s.setDate(s.getDate()-29);else s.setDate(s.getDate()-364);return[dkey(s),dkey(end)]}
+function daysBetween(a,b){const out=[];const d=parseDay(a),e=parseDay(b);while(d<=e){out.push(dkey(d));d.setDate(d.getDate()+1)}return out}
+async function buildReport(){
+ const[from,to]=rangeFor(period);report=null;render();
+ try{const rows=await fetchRange(from,to);report={from,to,rows};err=''}catch(e){err='Can\'t load the report right now.';report={from,to,rows:[]}}
+ render();
+}
+function reportView(){
+ const seg=`<div class="seg noprint">${[['week','Last 7 days'],['month','Last 30 days'],['year','Last 12 months']].map(([k,l])=>`<button data-period="${k}" aria-pressed="${period===k}">${l}</button>`).join('')}</div>`;
+ if(!report)return seg+'<p class="note">Building report…</p>';
+ const days=daysBetween(report.from,report.to),t=today();
+ const counted=days.filter(d=>d>=START_DATE&&d<t);
+ const blocks=KIDS.map(k=>{
+  const rows=report.rows.filter(r=>r.kid===k.id);
+  const doneToday=(()=>{const r=rowFor(rows,k.id,t);return r&&r.submitted_at?1:0})();
+  const cnt=counted.length+doneToday;
+  const full=doneToday+counted.filter(d=>{const r=rowFor(rows,k.id,d);return r&&r.submitted_at}).length;
+  const missed=cnt-full;const pct=cnt?Math.round(full/cnt*100):0;
+  const per=JOBS.map(j=>`<li>${j.t}<span>${counted.concat(doneToday?[t]:[]).filter(d=>{const r=rowFor(rows,k.id,d);return r&&r[j.k]}).length} of ${cnt} days</span></li>`).join('');
+  const log=days.filter(d=>d>=START_DATE).slice().reverse().map(d=>{const r=rowFor(rows,k.id,d),n=nDone(r);const status=r&&r.submitted_at?`<span class="yes">Clocked out ${fmtTime(r.submitted_at)}</span>`:d===t?'<span class="note">Today, open</span>':'<span class="no">Missed</span>';return `<tr><td>${fmtDay(d)}</td>${JOBS.map(j=>`<td>${r&&r[j.k]?'✓':'·'}</td>`).join('')}<td>${n}/4</td><td style="text-align:left">${status}</td></tr>`}).join('');
+  return `<section><h2>${esc(k.name)}</h2><div class="sum"><div><b>${full}</b>days complete</div><div><b>${missed}</b>days missed</div><div><b>${pct}%</b>on time</div></div><ul class="list">${per}</ul><details style="margin-top:12px" ${period==='week'?'open':''}><summary class="note" style="font-weight:800;cursor:pointer">Daily log</summary><div class="scroll"><table><tr><th>Day</th>${JOBS.map(j=>`<th>${j.t.split(' ')[0]}</th>`).join('')}<th>Jobs</th><th style="text-align:left">Clock out</th></tr>${log}</table></div></details></section>`});
+ return seg+`<p class="note">${fmtDay(report.from)} to ${fmtDay(report.to)}. Today counts once it's clocked out.</p>`+blocks.join('')+`<div class="seg noprint" style="margin-top:20px"><button class="btn fill" id="csv">Download CSV</button><button class="btn" id="print">Print / Save PDF</button><button class="btn" id="back">Back</button></div>`;
+}
+function csv(){
+ const days=daysBetween(report.from,report.to);const lines=[['Kid','Date',...JOBS.map(j=>j.t),'Jobs done','Clocked out'].join(',')];
+ KIDS.forEach(k=>days.forEach(d=>{const r=rowFor(report.rows,k.id,d);lines.push([k.name,d,...JOBS.map(j=>r&&r[j.k]?'yes':'no'),nDone(r),r&&r.submitted_at?new Date(r.submitted_at).toLocaleString():''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=`dad-app-report-${report.from}-to-${report.to}.csv`;document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ---------- menu ---------- */
+function openMenu(){
+ const items=role==='dad'?[['home','Today'],['report','Create report'],['refresh','Refresh'],['switch','Switch user']]:[['refresh','Refresh'],['switch','Switch user']];
+ $('nav').innerHTML=`<h3 style="margin-bottom:8px">Menu</h3>`+items.map(([k,l])=>`<button data-menu="${k}">${l}</button>`).join('');
+ $('drawer').hidden=false;
+}
+function start(){
+ clearInterval(timer);view='home';render();
+ if(role==='dad'){loadDad();timer=setInterval(()=>{if(view==='home'&&!document.hidden)loadDad()},60000)}
+ else if(role){loadKid()}
+}
+document.addEventListener('click',e=>{
+ if(e.target===$('drawer')){$('drawer').hidden=true;return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='menuBtn')return openMenu();
+ if(b.dataset.role){role=b.dataset.role;ls.set('chores.role',role);card=null;return start()}
+ if(b.dataset.menu){$('drawer').hidden=true;const m=b.dataset.menu;
+  if(m==='switch'){role=null;ls.del('chores.role');card=null;clearInterval(timer);return render()}
+  if(m==='refresh')return role==='dad'?(view==='report'?buildReport():loadDad()):loadKid();
+  if(m==='report'){view='report';return buildReport()}
+  if(m==='home'){view='home';return loadDad()}
+ }
+ if(b.dataset.job&&card&&!card.submitted_at){return save({[b.dataset.job]:!card[b.dataset.job]})}
+ if(b.id==='clockOut'&&nDone(card)===4)return save({submitted_at:new Date().toISOString()});
+ if(b.dataset.period){period=b.dataset.period;return buildReport()}
+ if(b.id==='csv')return csv();
+ if(b.id==='print')return window.print();
+ if(b.id==='back'){view='home';return loadDad()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role){if(role==='dad'&&view==='home')loadDad();else if(role!=='dad'){if(card&&card.day!==today())card=null;loadKid()}}});
+start();
+}
+</script>
+</body>
+</html>
