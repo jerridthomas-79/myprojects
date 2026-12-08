@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="nickel" x2="0%" y2="100%"><stop offset="0" stop-color="#e7e5dd"/><stop offset="0.2" stop-color="#a7acac"/><stop offset="0.45" stop-color="#e1ded3"/><stop offset="0.5" stop-color="#7c8388"/><stop offset="0.74" stop-color="#555d62"/><stop offset="1" stop-color="#b2b4ad"/></linearGradient><linearGradient id="rubber" x2="0%" y2="100%"><stop offset="0" stop-color="#242c2f"/><stop offset="0.6" stop-color="#111619"/><stop offset="1" stop-color="#2c3334"/></linearGradient><linearGradient id="charcoal" x2="0%" y2="100%"><stop offset="0" stop-color="#565c5e"/><stop offset="0.12" stop-color="#303639"/><stop offset="0.54" stop-color="#20272a"/><stop offset="1" stop-color="#13181b"/></linearGradient><pattern id="brush" width="49" height="9" patternUnits="userSpaceOnUse"><path d="M0 .5h21m7 0h21M0 3.5h49M0 6.5h8m6 0h35" stroke="#fff" opacity=".13"/><path d="M0 1.5h49M0 5.5h29m7 0h13M0 8.5h49" stroke="#182224" opacity=".23"/></pattern>
+  </defs>
+<circle cx="50" cy="50" r="48.5" fill="#0e1417" stroke="#889493" stroke-opacity=".66"/>
+<circle cx="50" cy="50" r="46" fill="url(#nickel)"/>
+<circle cx="50" cy="50" r="43" fill="url(#rubber)" stroke="#12171a"/>
+<path d="M50.00 14.00L50.00 8.00 M55.01 14.35L55.85 8.41 M59.92 15.39L61.58 9.63 M64.64 17.11L67.08 11.63 M69.08 19.47L72.26 14.38 M73.14 22.42L77.00 17.83 M76.75 25.91L81.21 21.90 M79.85 29.87L84.82 26.51 M82.36 34.22L87.75 31.59 M84.24 38.88L89.94 37.02 M85.45 43.75L91.36 42.71 M85.98 48.74L91.97 48.53 M85.80 53.76L91.77 54.39 M84.93 58.71L90.75 60.16 M83.38 63.49L88.94 65.73 M81.18 68.00L86.37 71.00 M78.37 72.16L83.10 75.86 M75.01 75.90L79.18 80.21 M71.16 79.12L74.69 83.98 M66.90 81.79L69.72 87.08 M62.31 83.83L64.36 89.47 M57.48 85.21L58.73 91.08 M52.51 85.91L52.93 91.90 M47.49 85.91L47.07 91.90 M42.52 85.21L41.27 91.08 M37.69 83.83L35.64 89.47 M33.10 81.79L30.28 87.08 M28.84 79.12L25.31 83.98 M24.99 75.90L20.82 80.21 M21.63 72.16L16.90 75.86 M18.82 68.00L13.63 71.00 M16.62 63.49L11.06 65.73 M15.07 58.71L9.25 60.16 M14.20 53.76L8.23 54.39 M14.02 48.74L8.03 48.53 M14.55 43.75L8.64 42.71 M15.76 38.88L10.06 37.02 M17.64 34.22L12.25 31.59 M20.15 29.87L15.18 26.51 M23.25 25.91L18.79 21.90 M26.86 22.42L23.00 17.83 M30.92 19.47L27.74 14.38 M35.36 17.11L32.92 11.63 M40.08 15.39L38.42 9.63 M44.99 14.35L44.15 8.41" fill="none" stroke="#85908d" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="35" fill="url(#nickel)" stroke="#111719" stroke-width="1.5"/>
+<circle cx="50" cy="50" r="33" fill="url(#brush)" opacity=".65"/>
+<circle cx="50" cy="50" r="31" fill="none" stroke="#e5e9df" stroke-opacity=".28"/>
+<circle cx="50" cy="50" r="24" fill="none" stroke="#f4ead2" stroke-opacity=".17"/>
+<path d="M50 12v16" stroke="#10171a" stroke-width="6" stroke-linecap="round"/>
+<path d="M50 12v15" stroke="#e9a461" stroke-width="3" stroke-linecap="round"/>
+</svg>

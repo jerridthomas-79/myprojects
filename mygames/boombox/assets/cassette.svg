@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="162" viewBox="0 0 260 162">
+  <defs>
+    <linearGradient id="warm" x2="0%" y2="100%"><stop offset="0" stop-color="#fff0d1"/><stop offset="0.5" stop-color="#e4d2ae"/><stop offset="1" stop-color="#aa9578"/></linearGradient><linearGradient id="charcoal" x2="0%" y2="100%"><stop offset="0" stop-color="#565c5e"/><stop offset="0.12" stop-color="#303639"/><stop offset="0.54" stop-color="#20272a"/><stop offset="1" stop-color="#13181b"/></linearGradient><linearGradient id="rubber" x2="0%" y2="100%"><stop offset="0" stop-color="#242c2f"/><stop offset="0.6" stop-color="#111619"/><stop offset="1" stop-color="#2c3334"/></linearGradient><linearGradient id="nickel" x2="0%" y2="100%"><stop offset="0" stop-color="#e7e5dd"/><stop offset="0.2" stop-color="#a7acac"/><stop offset="0.45" stop-color="#e1ded3"/><stop offset="0.5" stop-color="#7c8388"/><stop offset="0.74" stop-color="#555d62"/><stop offset="1" stop-color="#b2b4ad"/></linearGradient><g id="screw"><circle cy="1" r="5.5" fill="#121619"/><circle r="5" fill="url(#nickel)" stroke="#303537"/><path d="M-2 2l4-4M-2-2l4 4" stroke="#292e30" stroke-width="1.1"/></g><linearGradient id="tape" x2="100%" y2="100%"><stop offset="0" stop-color="#201c1c"/><stop offset="0.55" stop-color="#6e4937"/><stop offset="1" stop-color="#292422"/></linearGradient>
+  </defs>
+<rect x="1.5" y="1.5" width="257" height="159" rx="10" fill="url(#charcoal)" stroke="#080d0e" stroke-width="2"/>
+<rect x="4.5" y="4.5" width="251" height="153" rx="7" fill="none" stroke="#a6aaa0" stroke-opacity=".68"/>
+<rect x="18" y="10" width="224" height="110" rx="5" fill="url(#warm)" stroke="#161c1e"/>
+<path d="M20 79H240V89H20Z" fill="#c86b3a"/>
+<path d="M20 81H240M20 85H240" stroke="#efbe7e" stroke-opacity=".7"/>
+<rect x="55" y="85" width="150" height="46" rx="17" fill="#11191d" stroke="#544f40" stroke-width="2"/>
+<rect x="103" y="92" width="54" height="31" rx="4" fill="url(#tape)" stroke="#414645"/>
+<path d="M109 99h42m-42 4h42m-42 4h42m-42 4h42m-42 4h42" stroke="#d9b683" stroke-opacity=".26"/>
+<path d="M40 159l15-24h150l15 24z" fill="url(#rubber)" stroke="#0a0e11" stroke-width="1.4"/>
+<path d="M54 155h152" stroke="#8f9690" stroke-opacity=".4"/>
+<path d="M74 148h13m86 0h13m-66 0h20" stroke="#080d10" stroke-width="5" stroke-linecap="round"/>
+<use href="#screw" x="11" y="12"/>
+  <use href="#screw" x="249" y="12"/>
+  <use href="#screw" x="11" y="149"/>
+  <use href="#screw" x="249" y="149"/>
+</svg>

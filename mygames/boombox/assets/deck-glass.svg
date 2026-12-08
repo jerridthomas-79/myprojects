@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="200" viewBox="0 0 310 200">
+  <defs>
+    <linearGradient id="nickel" x2="0%" y2="100%"><stop offset="0" stop-color="#e7e5dd"/><stop offset="0.2" stop-color="#a7acac"/><stop offset="0.45" stop-color="#e1ded3"/><stop offset="0.5" stop-color="#7c8388"/><stop offset="0.74" stop-color="#555d62"/><stop offset="1" stop-color="#b2b4ad"/></linearGradient><linearGradient id="shine" x2="100%" y2="100%"><stop offset="0" stop-color="#e5f4ff" stop-opacity="0.31"/><stop offset="0.32" stop-color="#d3edff" stop-opacity="0.08"/><stop offset="0.58" stop-color="#d3edff" stop-opacity="0"/><stop offset="1" stop-color="#b5d2df" stop-opacity="0.12"/></linearGradient>
+  </defs>
+<path d="M2 13Q2 2 13 2H297Q308 2 308 13V187Q308 198 297 198H13Q2 198 2 187ZM17 15Q12 15 12 20V179Q12 185 18 185H292Q298 185 298 179V20Q298 15 293 15Z" fill="url(#nickel)" fill-rule="evenodd"/>
+<rect x="2" y="2" width="306" height="196" rx="11" fill="none" stroke="#101518" stroke-width="2"/>
+<rect x="12" y="15" width="286" height="170" rx="6" fill="none" stroke="#1d272a" stroke-width="1.5"/>
+<path d="M17 17H293L262 38H17ZM17 173H293V182H17Z" fill="url(#shine)" opacity=".53"/>
+<path d="M14 192h35m212 0h35" stroke="#efbc7a" stroke-width="2" stroke-linecap="round"/>
+</svg>

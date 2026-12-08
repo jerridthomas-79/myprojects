@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1d1a">
+<title>Boombox</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Boombox</h1>
+  <div id="account"></div>
+  <button id="btnSettings" class="pill" aria-label="Settings">⚙</button>
+</header>
+
+<main>
+  <!-- Built by app.js from layout.js -->
+  <div id="boombox" class="boombox"></div>
+
+  <section class="library">
+    <h2>Tape library <span id="count"></span></h2>
+    <p class="hint">Hold a case and drag the tape into the deck, or just tap it.</p>
+    <div id="shelf" class="shelf"></div>
+  </section>
+</main>
+
+<div id="welcome" class="panel hidden">
+  <h2>Connect Spotify</h2>
+  <p>Your playlists become tapes. Drop one in the boombox to play it on your Spotify app.</p>
+  <button id="btnConnect" class="big">Connect Spotify</button>
+  <button id="btnDemo" class="link">Just look around (demo tapes)</button>
+</div>
+
+<div id="settings" class="panel hidden">
+  <h2>Settings</h2>
+  <p id="spState"></p>
+  <div class="row">
+    <button id="btnSaveConnect" class="pill">Connect Spotify</button>
+    <button id="btnDisconnect" class="link">Disconnect</button>
+  </div>
+  <p class="small dim">One Spotify connection works on every mygames page.</p>
+  <h3>Meters</h3>
+  <div class="radios">
+    <label><input type="radio" name="meterSrc" value="sim" checked> Simulated beat <span class="dim">(follows play and pause)</span></label>
+    <label><input type="radio" name="meterSrc" value="mic"> Microphone <span class="dim">(real levels from music playing out loud)</span></label>
+  </div>
+  <p class="small dim">Spotify doesn't let web pages hear its audio, so for real movement the page listens through the microphone. On an iPhone that is also playing the music, turning on the microphone may pause Spotify; press play again, or play the music on another device.</p>
+  <a id="spManage" class="small" href="../spotify/">Client ID &amp; Spotify setup</a>
+  <p class="small dim">Playback control needs Spotify Premium. Music plays on your Spotify app (phone, computer or speaker), so open Spotify there first.</p>
+  <button id="btnClose" class="big">Done</button>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="../spotify/spotify.js"></script>
+<script src="layout.js"></script>
+<script src="meters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

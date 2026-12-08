@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="84" viewBox="0 0 200 84">
+  <defs>
+    <linearGradient id="nickel" x2="0%" y2="100%"><stop offset="0" stop-color="#e7e5dd"/><stop offset="0.2" stop-color="#a7acac"/><stop offset="0.45" stop-color="#e1ded3"/><stop offset="0.5" stop-color="#7c8388"/><stop offset="0.74" stop-color="#555d62"/><stop offset="1" stop-color="#b2b4ad"/></linearGradient><linearGradient id="shine" x2="100%" y2="100%"><stop offset="0" stop-color="#e5f4ff" stop-opacity="0.31"/><stop offset="0.32" stop-color="#d3edff" stop-opacity="0.08"/><stop offset="0.58" stop-color="#d3edff" stop-opacity="0"/><stop offset="1" stop-color="#b5d2df" stop-opacity="0.12"/></linearGradient>
+  </defs>
+<path d="M0 7Q0 0 7 0H193Q200 0 200 7V77Q200 84 193 84H7Q0 84 0 77ZM6 8V75Q6 78 9 78H191Q194 78 194 75V8Q194 6 191 6H9Q6 6 6 8Z" fill="url(#nickel)" fill-rule="evenodd"/>
+<rect x="1" y="1" width="198" height="82" rx="6" fill="none" stroke="#11171a" stroke-width="2"/>
+<path d="M8 8H188L164 24H8Z" fill="url(#shine)" opacity=".52"/>
+<path d="M9 76H191" stroke="#151b1f" stroke-opacity=".7"/>
+</svg>
