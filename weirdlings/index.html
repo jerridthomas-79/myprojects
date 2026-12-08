@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2B2340">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Weirdlings">
+  <meta name="description" content="Weirdlings — a cozy logic puzzle. Give every weirdling its own row, column and patch.">
+  <title>Weirdlings</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.json?v=33">
+  <link rel="preload" href="assets/bg.jpg?v=33" as="image">
+  <link rel="preload" href="assets/logo.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="style.css?v=45">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <radialGradient id="shine" cx="35%" cy="25%" r="70%">
+        <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- Home screen -->
+  <section id="home">
+    <div class="home-top">
+      <button class="icon-btn" id="btn-sound" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="btn-symbols" aria-label="Toggle color symbols"></button>
+      <button class="icon-btn" id="btn-haptics" aria-label="Toggle vibration">📳</button>
+    </div>
+    <div class="home-hero">
+      <h1 class="logo-wrap"><picture><source srcset="assets/logo.webp" type="image/webp"><img class="logo-img" src="assets/logo.png" alt="Weirdlings"></picture></h1>
+      <p class="tagline">a cozy little logic puzzle</p>
+      <div class="home-stage">
+        <div class="home-grid" id="home-grid"></div>
+        <img class="hero-toad" id="hero-img" alt="A weirdling">
+      </div>
+    </div>
+    <div class="home-actions">
+      <div class="mode-pick" role="radiogroup" aria-label="Game mode">
+        <button class="mode-btn on" id="mode-journey" role="radio" aria-checked="true"><svg class="mode-icon" viewBox="0 0 64 64" aria-hidden="true">
+<path d="M10 54 C10 40 30 46 30 34 C30 24 14 26 16 16" fill="none" stroke="#2B2340" stroke-width="9" stroke-linecap="round"/>
+<path d="M10 54 C10 40 30 46 30 34 C30 24 14 26 16 16" fill="none" stroke="#FFE8B8" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 7"/>
+<path d="M40 56 L40 14" stroke="#2B2340" stroke-width="4" stroke-linecap="round"/>
+<path d="M41 13 L57 19 L41 26Z" fill="#FF5C8A" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<ellipse cx="40" cy="56" rx="9" ry="3.5" fill="#2B2340" opacity=".3"/>
+<circle cx="16" cy="15" r="5" fill="#FFC21F" stroke="#2B2340" stroke-width="3"/>
+</svg><span>Journey<small>Level by level</small></span></button>
+        <button class="mode-btn" id="mode-random" role="radio" aria-checked="false"><svg class="mode-icon" viewBox="0 0 64 64" aria-hidden="true">
+<rect x="12" y="12" width="42" height="42" rx="10" fill="#2B2340" opacity=".25" transform="rotate(-12 33 36) translate(1 4)"/>
+<g transform="rotate(-12 32 32)"><rect x="11" y="11" width="42" height="42" rx="10" fill="#fff" stroke="#2B2340" stroke-width="3.5"/>
+<circle cx="22" cy="22" r="4.2" fill="#9B7EDB"/><circle cx="42" cy="22" r="4.2" fill="#FF5C8A"/><circle cx="32" cy="32" r="4.2" fill="#00B3AC"/>
+<circle cx="22" cy="42" r="4.2" fill="#FF8D44"/><circle cx="42" cy="42" r="4.2" fill="#40A7EE"/>
+<path d="M16 17 Q18 14 22 14" stroke="#E9DFCF" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+</svg><span>Random<small>Any size, any board</small></span></button>
+      </div>
+      <button class="big-btn play-btn" id="btn-play">
+        <span id="play-label">Play</span>
+        <small id="play-sub">Level 1 · 5×5</small>
+      </button>
+      <div class="home-row three">
+        <button class="big-btn ghost" id="btn-home-levels"><span><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<rect x="6" y="8" width="52" height="50" rx="11" fill="#2B2340" opacity=".25"/>
+<rect x="5" y="5" width="52" height="50" rx="11" fill="#fff" stroke="#2B2340" stroke-width="3.5"/>
+<rect x="10" y="10" width="13" height="12" rx="3.5" fill="#F5A3C0"/><rect x="25" y="10" width="13" height="12" rx="3.5" fill="#F5A3C0"/><rect x="40" y="10" width="12" height="12" rx="3.5" fill="#6CBAE8"/>
+<rect x="10" y="24" width="13" height="12" rx="3.5" fill="#B9D454"/><rect x="25" y="24" width="13" height="12" rx="3.5" fill="#FDAA6B"/><rect x="40" y="24" width="12" height="12" rx="3.5" fill="#6CBAE8"/>
+<rect x="10" y="38" width="13" height="12" rx="3.5" fill="#B9D454"/><rect x="25" y="38" width="13" height="12" rx="3.5" fill="#FDAA6B"/><rect x="40" y="38" width="12" height="12" rx="3.5" fill="#9B7EDB"/>
+<path d="M28 13 L35 19 M35 13 L28 19" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M13 41 L20 47 M20 41 L13 47" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="16.5" cy="30" r="4.6" fill="#38A84A" stroke="#2B2340" stroke-width="1.6"/><circle cx="16.5" cy="29.3" r="1.9" fill="#fff"/><circle cx="16.8" cy="29.6" r="1" fill="#2B2340"/>
+<circle cx="46" cy="44" r="4.6" fill="#7A4FE0" stroke="#2B2340" stroke-width="1.6"/><circle cx="44.6" cy="43.4" r="1.4" fill="#fff"/><circle cx="47.4" cy="43.4" r="1.4" fill="#fff"/><circle cx="44.8" cy="43.6" r=".7" fill="#2B2340"/><circle cx="47.6" cy="43.6" r=".7" fill="#2B2340"/>
+</svg></span>Levels</button>
+        <button class="big-btn ghost" id="btn-home-leaders"><span><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="trg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE873"/><stop offset=".55" stop-color="#FFC21F"/><stop offset="1" stop-color="#E88A00"/></linearGradient></defs>
+<path d="M17 14 C5 14 5 32 20 33 M47 14 C59 14 59 32 44 33" fill="none" stroke="#2B2340" stroke-width="8" stroke-linecap="round"/>
+<path d="M17 14 C5 14 5 32 20 33 M47 14 C59 14 59 32 44 33" fill="none" stroke="#FFC21F" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M15 8 L49 8 L47 26 C45 36 39 41 32 41 C25 41 19 36 17 26 Z" fill="url(#trg)" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M21 12 L27 12 L25 28 C24 31 22 30 21.5 27 Z" fill="#fff" opacity=".55"/>
+<rect x="28" y="40" width="8" height="8" fill="#E88A00" stroke="#2B2340" stroke-width="3"/>
+<path d="M19 50 Q19 46 23 46 L41 46 Q45 46 45 50 L45 55 L19 55 Z" fill="#9B7EDB" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="25" y="49" width="14" height="3" rx="1.5" fill="#FFE873"/>
+<path d="M32 14.5 L34.3 19.3 L39.5 19.9 L35.6 23.3 L36.7 28.4 L32 25.8 L27.3 28.4 L28.4 23.3 L24.5 19.9 L29.7 19.3 Z" fill="#fff" stroke="#E88A00" stroke-width="1.4" stroke-linejoin="round"/>
+</svg></span>Leaderboard</button>
+        <button class="big-btn ghost" id="btn-home-help"><span><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<path d="M32 9 C48 9 58 18 58 30 C58 42 48 50 33 50 L22 58 L23 48 C12 45 6 38 6 30 C6 18 16 9 32 9Z" fill="#2B2340" opacity=".25" transform="translate(1 3)"/>
+<path d="M32 7 C48 7 58 16 58 28 C58 40 48 48 33 48 L21 57 L22 46 C11 43 6 36 6 28 C6 16 16 7 32 7Z" fill="#6CBAE8" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M14 20 C18 13 26 11 32 11" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/>
+<path d="M24.5 22 C24.5 16.5 28.5 14 32.5 14 C37 14 40.5 17 40.5 21 C40.5 25.5 36.5 26.5 34.5 28.5 C33.3 29.7 33 31 33 33" fill="none" stroke="#2B2340" stroke-width="8.5" stroke-linecap="round"/>
+<path d="M24.5 22 C24.5 16.5 28.5 14 32.5 14 C37 14 40.5 17 40.5 21 C40.5 25.5 36.5 26.5 34.5 28.5 C33.3 29.7 33 31 33 33" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="33" cy="40.5" r="4" fill="#fff" stroke="#2B2340" stroke-width="2.5"/>
+</svg></span>How to play</button>
+      </div>
+      <p class="home-stats" id="home-stats"></p>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <header class="top">
+      <button class="icon-btn" id="btn-home" aria-label="Back to home">←</button>
+      <div class="title-block">
+        <h1 class="mini-logo-wrap"><picture><source srcset="assets/logo.webp" type="image/webp"><img class="mini-logo" src="assets/logo.png" alt="Weirdlings"></picture></h1>
+        <div class="level-label" id="level-label">Level 1</div>
+      </div>
+      <button class="icon-btn" id="btn-menu" aria-label="Menu">☰</button>
+    </header>
+
+    <div class="status">
+      <div class="hearts" id="hearts" aria-label="Lives"></div>
+      <div class="timer" id="timer">0:00</div>
+    </div>
+
+    <div class="records" id="records">
+      <div class="rec"><span class="rec-label">🏅 Your best</span><b id="rec-mine">–</b></div>
+      <div class="rec"><span class="rec-label">🌍 All-time record</span><b id="rec-world">–</b><small id="rec-world-name"></small></div>
+    </div>
+
+    <main class="board-wrap">
+      <div id="board" class="board" role="grid" aria-label="Puzzle board"></div>
+    </main>
+
+    <p class="tip" id="tip">Tap to mark ✕ · double-tap to place a creature</p>
+
+    <nav class="tools">
+      <button class="tool" id="btn-hint"><span class="tool-ic"><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<defs><radialGradient id="bulbg" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#FFFBD0"/><stop offset=".55" stop-color="#FFE45C"/><stop offset="1" stop-color="#FFB627"/></radialGradient></defs>
+<circle cx="32" cy="25" r="24" fill="#FFE873" opacity=".35"/>
+<path d="M32 2 V6 M9 11 L12 14 M55 11 L52 14 M3 27 H7 M61 27 H57" stroke="#2B2340" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M32 9 C21 9 14 17 14 26 C14 33 18 37 21.5 40.5 C23.5 42.5 24.5 44.5 24.5 47 L39.5 47 C39.5 44.5 40.5 42.5 42.5 40.5 C46 37 50 33 50 26 C50 17 43 9 32 9Z" fill="url(#bulbg)" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M20.5 24 C21 18 25 14.5 30 14" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M27.5 41 L27.5 33 Q32 28.5 36.5 33 L36.5 41" fill="none" stroke="#E07B00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="46" width="18" height="10" rx="3" fill="#99B2DE" stroke="#2B2340" stroke-width="3.5"/>
+<path d="M24.5 51 H39.5" stroke="#2B2340" stroke-width="2.2"/>
+<path d="M28 59.5 H36" stroke="#2B2340" stroke-width="4" stroke-linecap="round"/>
+</svg><b id="hint-count">2</b></span>Hint</button>
+      <button class="tool" id="btn-restart"><span class="tool-ic"><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<path d="M47.5 22 A19 19 0 1 0 50.5 38" fill="none" stroke="#2B2340" stroke-width="13" stroke-linecap="round" opacity=".25" transform="translate(1 3)"/>
+<path d="M47.5 22 A19 19 0 1 0 50.5 38" fill="none" stroke="#2B2340" stroke-width="13" stroke-linecap="round"/>
+<path d="M47.5 22 A19 19 0 1 0 50.5 38" fill="none" stroke="#00B3AC" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M22 24 A12 12 0 0 1 30 18.5" fill="none" stroke="#C9F7F3" stroke-width="3" stroke-linecap="round"/>
+<path d="M37.5 25.5 L56 14 L54 34 Z" fill="#00B3AC" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M43 23 L52 17.5" stroke="#C9F7F3" stroke-width="2.6" stroke-linecap="round"/>
+</svg></span>Restart</button>
+      <button class="tool" id="btn-help"><span class="tool-ic"><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<path d="M4 14 Q18 8 32 14 Q46 8 60 14 L60 56 Q46 50 32 56 Q18 50 4 56Z" fill="#2B2340" opacity=".25" transform="translate(1 3)"/>
+<path d="M3 15 Q18 9 32 15 Q46 9 61 15 L61 56 Q46 50 32 56 Q18 50 3 56Z" fill="#946CDB" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M7 13 Q19 7 32 13 L32 52 Q19 46 7 52Z" fill="#FFF8EE" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M57 13 Q45 7 32 13 L32 52 Q45 46 57 52Z" fill="#fff" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="12" y="17" width="7" height="7" rx="2" fill="#FFA9CA"/><rect x="20.5" y="16" width="7" height="7" rx="2" fill="#40A7EE"/>
+<rect x="12" y="25.5" width="7" height="7" rx="2" fill="#AFE74B"/><rect x="20.5" y="24.5" width="7" height="7" rx="2" fill="#FF8D44"/>
+<path d="M13.5 27 L17.5 31 M17.5 27 L13.5 31" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="24" cy="20" r="2.4" fill="#2B2340"/>
+<path d="M12 39 Q19 36 27 38 M12 44.5 Q19 41.5 27 43.5" stroke="#C9BBA5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M37 19 Q45 16 52 18 M37 25 Q45 22 52 24 M37 31 Q45 28 52 30 M37 37 Q45 34 52 36 M37 43 Q44 40 48 41.5" stroke="#C9BBA5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M44 3 L50 3 L50 20 L47 17 L44 20Z" fill="#FF5C8A" stroke="#2B2340" stroke-width="2.6" stroke-linejoin="round"/>
+</svg></span>Rules</button>
+    </nav>
+
+    <div class="crowd" id="crowd" aria-hidden="true"></div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal" id="modal-help" hidden>
+    <div class="card">
+      <h2>How to play</h2>
+      <div class="rules-demo" id="rules-demo"></div>
+      <ol class="rules rule-cards">
+        <li><svg class="rule-pic" viewBox="-3 -3 66 66" aria-hidden="true"><rect x="-1" y="1" width="62" height="62" rx="9" fill="#2B2340" opacity=".2"/><rect x="0" y="0" width="60" height="60" rx="8" fill="#fff"/><rect x="1.6" y="1.6" width="16.8" height="16.8" rx="3.6" fill="#FFA9CA"/><rect x="21.6" y="1.6" width="16.8" height="16.8" rx="3.6" fill="#FFA9CA"/><rect x="41.6" y="1.6" width="16.8" height="16.8" rx="3.6" fill="#AFE74B"/><rect x="1.6" y="21.6" width="16.8" height="16.8" rx="3.6" fill="#FFA9CA"/><rect x="21.6" y="21.6" width="16.8" height="16.8" rx="3.6" fill="#AFE74B"/><rect x="41.6" y="21.6" width="16.8" height="16.8" rx="3.6" fill="#AFE74B"/><rect x="1.6" y="41.6" width="16.8" height="16.8" rx="3.6" fill="#40A7EE"/><rect x="21.6" y="41.6" width="16.8" height="16.8" rx="3.6" fill="#40A7EE"/><rect x="41.6" y="41.6" width="16.8" height="16.8" rx="3.6" fill="#AFE74B"/><circle cx="10.0" cy="10.0" r="6.5" fill="#E177A1" stroke="#2B2340" stroke-width="1.6"/><circle cx="7.7" cy="9.0" r="1.8" fill="#fff"/><circle cx="12.3" cy="9.0" r="1.8" fill="#fff"/><circle cx="8.1" cy="9.3" r="0.8" fill="#2B2340"/><circle cx="12.6" cy="9.3" r="0.8" fill="#2B2340"/><circle cx="50.0" cy="30.0" r="6.5" fill="#82BE00" stroke="#2B2340" stroke-width="1.6"/><circle cx="47.7" cy="29.0" r="1.8" fill="#fff"/><circle cx="52.3" cy="29.0" r="1.8" fill="#fff"/><circle cx="48.0" cy="29.4" r="0.8" fill="#2B2340"/><circle cx="52.6" cy="29.4" r="0.8" fill="#2B2340"/><circle cx="10.0" cy="50.0" r="6.5" fill="#007ED2" stroke="#2B2340" stroke-width="1.6"/><circle cx="7.7" cy="49.0" r="1.8" fill="#fff"/><circle cx="12.3" cy="49.0" r="1.8" fill="#fff"/><circle cx="8.1" cy="49.4" r="0.8" fill="#2B2340"/><circle cx="12.6" cy="49.4" r="0.8" fill="#2B2340"/></svg><span><b>1 creature per color</b><small>Every colored patch gets exactly one.</small></span></li>
+        <li><svg class="rule-pic" viewBox="-3 -3 66 66" aria-hidden="true"><rect x="-1" y="1" width="62" height="62" rx="9" fill="#2B2340" opacity=".2"/><rect x="0" y="0" width="60" height="60" rx="8" fill="#fff"/><rect x="1.6" y="1.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="21.6" y="1.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="41.6" y="1.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="1.6" y="21.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="21.6" y="21.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="41.6" y="21.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="1.6" y="41.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="21.6" y="41.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><rect x="41.6" y="41.6" width="16.8" height="16.8" rx="3.6" fill="#F2BB25"/><circle cx="10.0" cy="10.0" r="6.5" fill="#CF8E00" stroke="#2B2340" stroke-width="1.6"/><circle cx="7.7" cy="9.0" r="1.8" fill="#fff"/><circle cx="12.3" cy="9.0" r="1.8" fill="#fff"/><circle cx="8.1" cy="9.3" r="0.8" fill="#2B2340"/><circle cx="12.6" cy="9.3" r="0.8" fill="#2B2340"/><circle cx="30.0" cy="30.0" r="6.5" fill="#CF8E00" stroke="#2B2340" stroke-width="1.6"/><circle cx="27.7" cy="29.0" r="1.8" fill="#fff"/><circle cx="32.3" cy="29.0" r="1.8" fill="#fff"/><circle cx="28.1" cy="29.4" r="0.8" fill="#2B2340"/><circle cx="32.6" cy="29.4" r="0.8" fill="#2B2340"/><circle cx="40" cy="40" r="0" fill="none"/><g transform="translate(46 14)"><circle r="10" fill="#fff" stroke="#ED5350" stroke-width="3.2"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#ED5350" stroke-width="3.2" stroke-linecap="round"/></g></svg><span><b>No creatures can touch</b><small>Not side by side, and not even corner to corner.</small></span></li>
+        <li><svg class="rule-pic" viewBox="-3 -3 66 66" aria-hidden="true"><rect x="-1" y="1" width="62" height="62" rx="9" fill="#2B2340" opacity=".2"/><rect x="0" y="0" width="60" height="60" rx="8" fill="#fff"/><rect x="1.6" y="1.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="16.6" y="1.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="31.6" y="1.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="46.6" y="1.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="1.6" y="16.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="16.6" y="16.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="31.6" y="16.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="46.6" y="16.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="1.6" y="31.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="16.6" y="31.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="31.6" y="31.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="46.6" y="31.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="1.6" y="46.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="16.6" y="46.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="31.6" y="46.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><rect x="46.6" y="46.6" width="11.8" height="11.8" rx="2.7" fill="#99B2DE"/><circle cx="22.5" cy="7.5" r="5.0" fill="#6889C6" stroke="#2B2340" stroke-width="1.6"/><circle cx="20.8" cy="6.8" r="1.4" fill="#fff"/><circle cx="24.2" cy="6.8" r="1.4" fill="#fff"/><circle cx="21.0" cy="7.0" r="0.7" fill="#2B2340"/><circle cx="24.5" cy="7.0" r="0.7" fill="#2B2340"/><circle cx="52.5" cy="22.5" r="5.0" fill="#6889C6" stroke="#2B2340" stroke-width="1.6"/><circle cx="50.8" cy="21.8" r="1.4" fill="#fff"/><circle cx="54.2" cy="21.8" r="1.4" fill="#fff"/><circle cx="51.0" cy="22.0" r="0.7" fill="#2B2340"/><circle cx="54.5" cy="22.0" r="0.7" fill="#2B2340"/><circle cx="7.5" cy="37.5" r="5.0" fill="#6889C6" stroke="#2B2340" stroke-width="1.6"/><circle cx="5.8" cy="36.8" r="1.4" fill="#fff"/><circle cx="9.2" cy="36.8" r="1.4" fill="#fff"/><circle cx="6.0" cy="37.0" r="0.7" fill="#2B2340"/><circle cx="9.5" cy="37.0" r="0.7" fill="#2B2340"/><circle cx="37.5" cy="52.5" r="5.0" fill="#6889C6" stroke="#2B2340" stroke-width="1.6"/><circle cx="35.8" cy="51.8" r="1.4" fill="#fff"/><circle cx="39.2" cy="51.8" r="1.4" fill="#fff"/><circle cx="36.0" cy="52.0" r="0.7" fill="#2B2340"/><circle cx="39.5" cy="52.0" r="0.7" fill="#2B2340"/><rect x="1" y="31" width="58" height="13" rx="4" fill="none" stroke="#FF5C8A" stroke-width="2.2"/><rect x="16" y="1" width="13" height="58" rx="4" fill="none" stroke="#FF5C8A" stroke-width="2.2" stroke-dasharray="3 2.5"/></svg><span><b>1 creature per row and column</b><small>Every row and every column gets exactly one.</small></span></li>
+      </ol>
+      <p class="small"><b>Tap</b> a square to mark ✕ where a creature can't go (tap again to clear). <b>Double-tap</b> to place a creature. <b>Drag</b> to mark lots of squares at once. A wrong guess costs a ♥ — lose all three and the board starts over.</p>
+      <button class="big-btn" data-close>Let's go!</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-win" hidden>
+    <div class="card">
+      <div class="win-stars" id="win-stars"></div>
+      <div class="win-parade" id="win-parade"></div>
+      <h2 id="win-title">Puzzle solved!</h2>
+      <p id="win-stats"></p>
+      <button class="big-btn" id="btn-next">Next level →</button>
+      <button class="big-btn ghost" data-home>Home</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-lose" hidden>
+    <div class="card">
+      <div class="lose-face" id="lose-face"></div>
+      <h2>Out of hearts</h2>
+      <p>The weirdlings got grumpy. Give it another go!</p>
+      <button class="big-btn" id="btn-retry">Try again</button>
+      <button class="big-btn ghost" data-home>Home</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-menu" hidden>
+    <div class="card">
+      <h2>Menu</h2>
+      <div class="menu-list">
+        <button class="menu-item" id="menu-leaders"><span><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="trg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE873"/><stop offset=".55" stop-color="#FFC21F"/><stop offset="1" stop-color="#E88A00"/></linearGradient></defs>
+<path d="M17 14 C5 14 5 32 20 33 M47 14 C59 14 59 32 44 33" fill="none" stroke="#2B2340" stroke-width="8" stroke-linecap="round"/>
+<path d="M17 14 C5 14 5 32 20 33 M47 14 C59 14 59 32 44 33" fill="none" stroke="#FFC21F" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M15 8 L49 8 L47 26 C45 36 39 41 32 41 C25 41 19 36 17 26 Z" fill="url(#trg2)" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M21 12 L27 12 L25 28 C24 31 22 30 21.5 27 Z" fill="#fff" opacity=".55"/>
+<rect x="28" y="40" width="8" height="8" fill="#E88A00" stroke="#2B2340" stroke-width="3"/>
+<path d="M19 50 Q19 46 23 46 L41 46 Q45 46 45 50 L45 55 L19 55 Z" fill="#9B7EDB" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="25" y="49" width="14" height="3" rx="1.5" fill="#FFE873"/>
+<path d="M32 14.5 L34.3 19.3 L39.5 19.9 L35.6 23.3 L36.7 28.4 L32 25.8 L27.3 28.4 L28.4 23.3 L24.5 19.9 L29.7 19.3 Z" fill="#fff" stroke="#E88A00" stroke-width="1.4" stroke-linejoin="round"/>
+</svg></span>Leaderboard</button>
+        <button class="menu-item" id="menu-levels"><span><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<rect x="6" y="8" width="52" height="50" rx="11" fill="#2B2340" opacity=".25"/>
+<rect x="5" y="5" width="52" height="50" rx="11" fill="#fff" stroke="#2B2340" stroke-width="3.5"/>
+<rect x="10" y="10" width="13" height="12" rx="3.5" fill="#F5A3C0"/><rect x="25" y="10" width="13" height="12" rx="3.5" fill="#F5A3C0"/><rect x="40" y="10" width="12" height="12" rx="3.5" fill="#6CBAE8"/>
+<rect x="10" y="24" width="13" height="12" rx="3.5" fill="#B9D454"/><rect x="25" y="24" width="13" height="12" rx="3.5" fill="#FDAA6B"/><rect x="40" y="24" width="12" height="12" rx="3.5" fill="#6CBAE8"/>
+<rect x="10" y="38" width="13" height="12" rx="3.5" fill="#B9D454"/><rect x="25" y="38" width="13" height="12" rx="3.5" fill="#FDAA6B"/><rect x="40" y="38" width="12" height="12" rx="3.5" fill="#9B7EDB"/>
+<path d="M28 13 L35 19 M35 13 L28 19" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M13 41 L20 47 M20 41 L13 47" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="16.5" cy="30" r="4.6" fill="#38A84A" stroke="#2B2340" stroke-width="1.6"/><circle cx="16.5" cy="29.3" r="1.9" fill="#fff"/><circle cx="16.8" cy="29.6" r="1" fill="#2B2340"/>
+<circle cx="46" cy="44" r="4.6" fill="#7A4FE0" stroke="#2B2340" stroke-width="1.6"/><circle cx="44.6" cy="43.4" r="1.4" fill="#fff"/><circle cx="47.4" cy="43.4" r="1.4" fill="#fff"/><circle cx="44.8" cy="43.6" r=".7" fill="#2B2340"/><circle cx="47.6" cy="43.6" r=".7" fill="#2B2340"/>
+</svg></span>Levels</button>
+        <button class="menu-item" id="menu-help"><span><svg class="ui-icon" viewBox="0 0 64 64" aria-hidden="true">
+<path d="M32 9 C48 9 58 18 58 30 C58 42 48 50 33 50 L22 58 L23 48 C12 45 6 38 6 30 C6 18 16 9 32 9Z" fill="#2B2340" opacity=".25" transform="translate(1 3)"/>
+<path d="M32 7 C48 7 58 16 58 28 C58 40 48 48 33 48 L21 57 L22 46 C11 43 6 36 6 28 C6 16 16 7 32 7Z" fill="#6CBAE8" stroke="#2B2340" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M14 20 C18 13 26 11 32 11" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/>
+<path d="M24.5 22 C24.5 16.5 28.5 14 32.5 14 C37 14 40.5 17 40.5 21 C40.5 25.5 36.5 26.5 34.5 28.5 C33.3 29.7 33 31 33 33" fill="none" stroke="#2B2340" stroke-width="8.5" stroke-linecap="round"/>
+<path d="M24.5 22 C24.5 16.5 28.5 14 32.5 14 C37 14 40.5 17 40.5 21 C40.5 25.5 36.5 26.5 34.5 28.5 C33.3 29.7 33 31 33 33" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="33" cy="40.5" r="4" fill="#fff" stroke="#2B2340" stroke-width="2.5"/>
+</svg></span>How to play</button>
+        <button class="menu-item" id="menu-sound"><span>🔊</span>Sound: <b>On</b></button>
+        <button class="menu-item" id="menu-haptics"><span>📳</span>Vibration: <b>On</b></button>
+        <button class="menu-item" id="menu-symbols"><span></span>Color symbols: <b>Off</b></button>
+        <button class="menu-item" id="menu-home"><span>🏠</span>Home</button>
+      </div>
+      <button class="big-btn ghost" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-leaders" hidden>
+    <div class="card wide">
+      <h2>🏆 Leaderboard</h2>
+      <p class="lb-sub">Total levels completed</p>
+      <div class="lb-me" id="lb-me"></div>
+      <form class="lb-join" id="lb-join" hidden>
+        <label for="lb-name">Pick a name to join the leaderboard</label>
+        <div class="lb-join-row">
+          <input id="lb-name" maxlength="16" autocomplete="nickname" autocapitalize="words" placeholder="Your name" required>
+          <button class="big-btn" type="submit">Join</button>
+        </div>
+      </form>
+      <ol class="lb-list" id="lb-list"></ol>
+      <p class="lb-status" id="lb-status"></p>
+      <button class="big-btn ghost" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-levels" hidden>
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div class="level-grid" id="level-grid"></div>
+      <button class="big-btn ghost" data-close>Close</button>
+    </div>
+  </div>
+
+  <script src="bgfx.js?v=33"></script>
+  <script src="config.js?v=33"></script>
+  <script src="leaderboard.js?v=33"></script>
+  <script src="puzzle.js?v=33"></script>
+  <script src="creatures.js?v=41"></script>
+  <script src="game.js?v=43"></script>
+</body>
+</html>
