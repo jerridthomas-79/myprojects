@@ -1,7 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 58" width="26" height="58">
-  <!-- PLACEHOLDER ART. One EQ band, all 12 LED segments lit and glowing (blue, then amber, red at the top).
-       The page reveals it from the bottom up to the current level. Must line up exactly with eq-bar-off.svg. -->
-  <defs><filter id="glow" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="1.6" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <g filter="url(#glow)"><rect x="3" y="54.45" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="49.50" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="44.55" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="39.60" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="34.65" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="29.70" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="24.75" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="19.80" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="14.85" width="20" height="3.55" rx="0.8" fill="#7fd0ff"/><rect x="3" y="9.90" width="20" height="3.55" rx="0.8" fill="#ffc85a"/><rect x="3" y="4.95" width="20" height="3.55" rx="0.8" fill="#ffc85a"/><rect x="3" y="0.00" width="20" height="3.55" rx="0.8" fill="#ff6a3d"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="58" viewBox="0 0 26 58">
+<rect x=".5" y="0.420" width="25" height="3.70" rx=".8" fill="#ff6550"/>
+<path d="M2 1.060H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="5.253" width="25" height="3.70" rx=".8" fill="#ffb451"/>
+<path d="M2 5.893H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="10.087" width="25" height="3.70" rx=".8" fill="#ffb451"/>
+<path d="M2 10.727H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="14.920" width="25" height="3.70" rx=".8" fill="#ffb451"/>
+<path d="M2 15.560H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="19.753" width="25" height="3.70" rx=".8" fill="#63c7f0"/>
+<path d="M2 20.393H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="24.587" width="25" height="3.70" rx=".8" fill="#63c7f0"/>
+<path d="M2 25.227H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="29.420" width="25" height="3.70" rx=".8" fill="#63c7f0"/>
+<path d="M2 30.060H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="34.253" width="25" height="3.70" rx=".8" fill="#63c7f0"/>
+<path d="M2 34.893H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="39.087" width="25" height="3.70" rx=".8" fill="#559de1"/>
+<path d="M2 39.727H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="43.920" width="25" height="3.70" rx=".8" fill="#559de1"/>
+<path d="M2 44.560H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="48.753" width="25" height="3.70" rx=".8" fill="#559de1"/>
+<path d="M2 49.393H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
+<rect x=".5" y="53.587" width="25" height="3.70" rx=".8" fill="#559de1"/>
+<path d="M2 54.227H24" stroke="#eee7c9" stroke-opacity="0.5" stroke-width=".55"/>
 </svg>

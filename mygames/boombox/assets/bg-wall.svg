@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <!-- PLACEHOLDER ART. Tiled page background (brick wall) -->
-  <rect width="120" height="120" fill="#2a1d1a"/>
-  <g fill="#3b2722" stroke="#1d1412" stroke-width="3">
-    <rect x="0" y="0" width="60" height="30"/><rect x="60" y="0" width="60" height="30"/>
-    <rect x="-30" y="30" width="60" height="30"/><rect x="30" y="30" width="60" height="30"/><rect x="90" y="30" width="60" height="30"/>
-    <rect x="0" y="60" width="60" height="30"/><rect x="60" y="60" width="60" height="30"/>
-    <rect x="-30" y="90" width="60" height="30"/><rect x="30" y="90" width="60" height="30"/><rect x="90" y="90" width="60" height="30"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <pattern id="grain" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M3 8h3m5 4h1m8 11h5M1 26h4M23 6h4M12 17h3m2 8h2" stroke="#c9a481" opacity=".065"/>
+      <path d="M1 15h4m9-9h5m4 11h3M5 23h4m16 5h3" stroke="#070a0a" opacity=".24"/>
+    </pattern>
+  </defs>
+<rect width="120" height="120" fill="#242527"/>
+<path d="M0 1H120M0 31H120M0 61H120M0 91H120M0 0V31M60 0V31M30 31V61M90 31V61M0 61V91M60 61V91M30 91V120M90 91V120" fill="none" stroke="#15191b" stroke-width="2"/>
+<path d="M0 3H120M0 33H120M0 63H120M0 93H120" stroke="#77736c" opacity=".11"/>
+<rect width="120" height="120" fill="url(#grain)"/>
 </svg>

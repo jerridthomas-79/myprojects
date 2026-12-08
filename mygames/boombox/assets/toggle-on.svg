@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 50" width="90" height="50">
-  <!-- PLACEHOLDER ART. Slide switch, ON state (shuffle and repeat). The label text is drawn by the page -->
-  <rect x="2" y="8" width="70" height="34" rx="6" fill="#1b1c1f" stroke="#55585e" stroke-width="2"/>
-  <rect x="52" y="12" width="16" height="26" rx="3" fill="#c9ccd1" stroke="#2b2d31"/>
-  <circle cx="82" cy="25" r="5" fill="#ff4a3d" stroke="#000"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="50" viewBox="0 0 90 50">
+  <defs>
+    <linearGradient id="orange" x2="0%" y2="100%"><stop offset="0" stop-color="#fac478"/><stop offset="0.19" stop-color="#e59443"/><stop offset="0.47" stop-color="#c56b30"/><stop offset="1" stop-color="#884121"/></linearGradient><linearGradient id="nickel" x2="0%" y2="100%"><stop offset="0" stop-color="#e7e5dd"/><stop offset="0.2" stop-color="#a7acac"/><stop offset="0.45" stop-color="#e1ded3"/><stop offset="0.5" stop-color="#7c8388"/><stop offset="0.74" stop-color="#555d62"/><stop offset="1" stop-color="#b2b4ad"/></linearGradient><linearGradient id="rubber" x2="0%" y2="100%"><stop offset="0" stop-color="#242c2f"/><stop offset="0.6" stop-color="#111619"/><stop offset="1" stop-color="#2c3334"/></linearGradient>
+  </defs>
+<rect x="1" y="3" width="88" height="44" rx="8" fill="#101517" stroke="#87938d" stroke-opacity=".6"/>
+<rect x="5" y="7" width="80" height="36" rx="5" fill="url(#rubber)"/>
+<rect x="10" y="18" width="70" height="14" rx="6" fill="#0a0f11"/>
+<rect x="73" y="10" width="7" height="5" rx="2.5" fill="#e99f51"/>
+<rect x="44" y="10" width="36" height="30" rx="5" fill="url(#orange)" stroke="#131a1c" stroke-width="1.5"/>
+<path d="M52 15h20m-20 20h20" stroke="#fff0d7" stroke-opacity=".49" stroke-linecap="round"/>
+<path d="M56 19v12m6-12v12m6-12v12" stroke="#171c1d" stroke-opacity=".7" stroke-width="1.8" stroke-linecap="round"/>
 </svg>

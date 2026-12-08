@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 80" width="56" height="80">
-  <!-- PLACEHOLDER ART. Piano-key button (one shared base). Icons sit on top; the page shifts it down when pressed -->
-  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset="1" stop-color="#9da1a8"/></linearGradient></defs>
-  <rect x="1" y="4" width="54" height="75" rx="5" fill="#1b1c1f"/>
-  <rect x="3" y="1" width="50" height="70" rx="5" fill="url(#b)" stroke="#55585e" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80">
+  <defs>
+    <linearGradient id="warm" x2="0%" y2="100%"><stop offset="0" stop-color="#fff0d1"/><stop offset="0.5" stop-color="#e4d2ae"/><stop offset="1" stop-color="#aa9578"/></linearGradient><linearGradient id="edge" x2="0%" y2="100%"><stop offset="0" stop-color="#ad9a7c"/><stop offset="0.56" stop-color="#776653"/><stop offset="1" stop-color="#42392f"/></linearGradient>
+  </defs>
+<rect x="1" y="2" width="54" height="75" rx="7" fill="#101517"/>
+<rect x="2.5" y="2" width="51" height="73" rx="6" fill="url(#edge)" stroke="#090e11"/>
+<rect x="3.6" y="2" width="48.8" height="61" rx="5" fill="url(#warm)" stroke="#ffedcc" stroke-opacity=".74"/>
+<path d="M7 6H49M7 60H49" stroke="#fff7e4" opacity=".51" stroke-linecap="round"/>
+<path d="M7 68H49" stroke="#ffcd92" opacity=".26" stroke-linecap="round"/>
 </svg>

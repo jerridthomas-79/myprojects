@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <!-- PLACEHOLDER ART. Plastic tape crate rim around the library. Used as a 9-slice border (30px edges),
-       so corners stay fixed and the edges stretch. The centre is not drawn. -->
-  <defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa53a"/><stop offset="1" stop-color="#d96a0b"/></linearGradient></defs>
-  <path fill="url(#o)" fill-rule="evenodd" d="M8 0 H112 Q120 0 120 8 V112 Q120 120 112 120 H8 Q0 120 0 112 V8 Q0 0 8 0 Z M26 26 V94 H94 V26 Z"/>
-  <path fill="none" stroke="#a84c00" stroke-width="2" d="M26 26 V94 H94 V26 Z"/>
-  <path fill="none" stroke="#ffd08a" stroke-opacity=".7" stroke-width="2" d="M4 116 V8 Q4 4 8 4 H116"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="orange" x2="0%" y2="100%"><stop offset="0" stop-color="#fac478"/><stop offset="0.19" stop-color="#e59443"/><stop offset="0.47" stop-color="#c56b30"/><stop offset="1" stop-color="#884121"/></linearGradient>
+  </defs>
+<path d="M11 1H109Q119 1 119 11V109Q119 119 109 119H11Q1 119 1 109V11Q1 1 11 1ZM26 26V94H94V26Z" fill="url(#orange)" fill-rule="evenodd" stroke="#68331e" stroke-width="2"/>
+<rect x="5" y="5" width="110" height="110" rx="8" fill="none" stroke="#ffd494" stroke-opacity=".66" stroke-width="2"/>
+<rect x="12" y="12" width="96" height="96" rx="6" fill="none" stroke="#713b22" stroke-opacity=".81" stroke-width="2"/>
+<rect x="21" y="21" width="78" height="78" rx="3" fill="none" stroke="#f3b46f" stroke-opacity=".46"/>
+<path d="M16 10v13m-6-7h13m81-6v13m-7-7h13M16 97v13m-6-6h13m81-7v13m-7-6h13" stroke="#7e4128" stroke-width="2.4" stroke-linecap="round"/>
 </svg>

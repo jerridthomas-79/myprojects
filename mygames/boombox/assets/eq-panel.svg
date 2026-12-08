@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 84" width="400" height="84">
-  <!-- PLACEHOLDER ART. EQ window behind the LED bars. Bars sit in the area x 22-378, y 8-66 (see layout.js "eq");
-       frequency labels along the bottom. -->
-  <rect x="0" y="0" width="400" height="84" rx="6" fill="#0b0f14"/>
-  <rect x="4" y="4" width="392" height="76" rx="4" fill="#06090d" stroke="#1d2a36"/>
-  <g font-family="Arial, Helvetica, sans-serif" font-size="7.5" font-weight="700" fill="#5fb8ff" fill-opacity=".75"><text x="39.8" y="78" text-anchor="middle">32</text><text x="75.4" y="78" text-anchor="middle">64</text><text x="111.0" y="78" text-anchor="middle">125</text><text x="146.6" y="78" text-anchor="middle">250</text><text x="182.2" y="78" text-anchor="middle">500</text><text x="217.8" y="78" text-anchor="middle">1K</text><text x="253.4" y="78" text-anchor="middle">2K</text><text x="289.0" y="78" text-anchor="middle">4K</text><text x="324.6" y="78" text-anchor="middle">8K</text><text x="360.2" y="78" text-anchor="middle">16K</text></g>
-  <rect x="4" y="4" width="392" height="22" rx="4" fill="#fff" fill-opacity=".04"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="84" viewBox="0 0 400 84">
+  <defs>
+    <linearGradient id="nickel" x2="0%" y2="100%"><stop offset="0" stop-color="#e7e5dd"/><stop offset="0.2" stop-color="#a7acac"/><stop offset="0.45" stop-color="#e1ded3"/><stop offset="0.5" stop-color="#7c8388"/><stop offset="0.74" stop-color="#555d62"/><stop offset="1" stop-color="#b2b4ad"/></linearGradient><linearGradient id="well" x2="0%" y2="100%"><stop offset="0" stop-color="#0d1c26"/><stop offset="0.5" stop-color="#080f16"/><stop offset="1" stop-color="#12252c"/></linearGradient>
+  </defs>
+<rect x="1" y="1" width="398" height="82" rx="7" fill="url(#nickel)" stroke="#080d11" stroke-width="2"/>
+<rect x="5" y="5" width="390" height="74" rx="4" fill="url(#well)" stroke="#080d11" stroke-width="1.5"/>
+<path d="M9 8H391" stroke="#9fbac8" stroke-opacity=".29"/>
+<g fill="#a4c5cd" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700">
+<text x="39.8" y="75">32</text><text x="75.4" y="75">64</text><text x="111.0" y="75">125</text><text x="146.6" y="75">250</text><text x="182.2" y="75">500</text><text x="217.8" y="75">1K</text><text x="253.4" y="75">2K</text><text x="289.0" y="75">4K</text><text x="324.6" y="75">8K</text><text x="360.2" y="75">16K</text></g>
 </svg>
