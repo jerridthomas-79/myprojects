@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aircombat Sprite Gallery</title>
+<style>
+  body { margin: 0; background: #0b1d33; color: #e8f1fb; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; } h2 { margin: 32px 0 10px; border-bottom: 1px solid #24406a; padding-bottom: 4px; }
+  a { color: #ffd23f; }
+  .downloads { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .downloads a { background: #ffd23f; color: #2a1a00; font-weight: 800; padding: 10px 14px; border-radius: 10px; text-decoration: none; }
+  .downloads a.alt { background: #1c3558; color: #e8f1fb; }
+  .steps { background: #11294a; border-radius: 12px; padding: 12px 16px 12px 34px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 12px; }
+  .card { display: grid; grid-template-rows: auto 1fr; gap: 10px; background: #10263d; border: 1px solid #2d4e67; border-radius: 6px; padding: 12px; }
+  summary { cursor: pointer; font-weight: 700; }
+  .card details pre { margin-top: 8px; }
+  .card a:not([hidden]) { display: inline-block; margin-top: 8px; }
+  .preview img { object-fit: contain; }
+  .preview { background: repeating-conic-gradient(#2a3f5c 0 25%, #1f3150 0 50%) 0 0 / 16px 16px; border-radius: 8px; display: grid; place-items: center; min-height: 130px; padding: 8px; }
+  .preview img { max-width: 134px; max-height: 134px; image-rendering: auto; }
+  .meta { font-size: 13px; opacity: .85; margin: 2px 0 8px; }
+  .meta code { background: #0b1d33; padding: 1px 6px; border-radius: 4px; }
+  pre { white-space: pre-wrap; background: #0b1d33; border-radius: 8px; padding: 10px; font-size: 12.5px; margin: 0 0 8px; }
+  button { font: inherit; font-weight: 700; background: #1c3558; color: #e8f1fb; border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .tag { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-left: 6px; vertical-align: middle; }
+  .tag.ph { background: #444; } .tag.ok { background: #1f8a4c; }
+  @media (max-width: 520px) { .downloads { gap: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aircombat Sprite Gallery</h1>
+  <p>Preview and download the sprites used in the game. <a href="./">← Back to the game</a></p>
+
+  <div class="downloads">
+    <a href="aircombat-assets.zip" download>⬇ Download everything (.zip)</a>
+    <a class="alt" href="ASSETS.md" download>⬇ Asset list (.md)</a>
+    <a class="alt" href="assets.json" download>⬇ Asset list (.json)</a>
+  </div>
+
+  <details class="steps"><summary>Replacing a sprite</summary>
+    <ol>
+      <li>Download the zip. It has the asset list, all the prompts, and the current sprite for each asset.</li>
+      <li>In ChatGPT, attach a sprite PNG and paste its prompt (or attach <code>ASSETS.md</code> and ask for one asset at a time).</li>
+      <li>Ask for a PNG at the size listed (with transparency except for the ocean tile) (4× the in-game size). Keep the same proportions and the same facing direction.</li>
+      <li>Save it with the exact file name (for example <code>player.png</code>) into <code>aircombat/assets/</code> in the repo, replacing the old one.</li>
+      <li>Reload the game. It draws each picture at its in-game size, so a sharper image just looks better.</li>
+    </ol>
+    <p style="margin:0"><b>Turret spots:</b> the gunboat and both bosses have separate rotating turrets drawn on top of them. Their prompts say where the round gun mounts go so the new art lines up.</p>
+  </details>
+
+  <div id="list"></div>
+</main>
+<script src="assets.js"></script>
+<script>
+(() => {
+  const { ASSETS, makePlaceholder, fullPrompt } = window.AIRCOMBAT_ASSETS;
+  const list = document.getElementById('list');
+  const groups = [...new Set(ASSETS.map(a => a.group))];
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+  groups.forEach(gname => {
+    list.insertAdjacentHTML('beforeend', `<h2>${gname}</h2>`);
+    const grid = document.createElement('div'); grid.className = 'gallery';
+    list.appendChild(grid);
+    ASSETS.filter(a => a.group === gname).forEach(a => {
+      const card = document.createElement('div'); card.className = 'card';
+      const p = fullPrompt(a);
+      card.innerHTML = `
+        <div class="preview"><img alt="${a.key}"></div>
+        <div>
+          <b>${a.file}</b><span class="tag ph">stand-in</span>
+          <div class="meta">In game <code>${a.w}×${a.h}</code> · PNG <code>${a.w * 4}×${a.h * 4}</code></div>
+          <details><summary>Replacement prompt</summary><pre>${esc(p)}</pre><button>Copy prompt</button></details>
+          <a href="assets/${a.file}" download hidden>Download PNG</a>
+        </div>`;
+      const img = card.querySelector('img'), tag = card.querySelector('.tag');
+      img.src = makePlaceholder(a, 4).toDataURL();
+      const real = new Image();
+      real.onload = () => {
+        img.src = real.src;
+        tag.textContent = 'In game'; tag.className = 'tag ok';
+        card.querySelector('a').hidden = false;
+      };
+      real.src = 'assets/' + a.file;
+      const btn = card.querySelector('button');
+      btn.onclick = () => navigator.clipboard.writeText(p).then(() => { btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = 'Copy prompt', 1500); });
+      grid.appendChild(card);
+    });
+  });
+})();
+</script>
+</body>
+</html>

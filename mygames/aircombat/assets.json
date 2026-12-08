@@ -1,0 +1,369 @@
+{
+  "game": "Aircombat",
+  "style": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.",
+  "folder": "aircombat/assets/",
+  "assets": [
+    {
+      "key": "player",
+      "file": "player.png",
+      "group": "Player",
+      "width": 48,
+      "height": 48,
+      "make_width": 192,
+      "make_height": 192,
+      "facing": "nose pointing UP",
+      "description": "F-15 Eagle player jet in polished silver-blue with a cyan canopy, amber wingtips, swept wings and two visible engines and tail fins.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: F-15 Eagle player jet in polished silver-blue with a cyan canopy, amber wingtips, swept wings and two visible engines and tail fins.\n\nOrientation: nose pointing UP.\nImage size: 192x192 pixels (aspect ratio 48:48)."
+    },
+    {
+      "key": "enemy_fighter",
+      "file": "enemy_fighter.png",
+      "group": "Enemies",
+      "width": 32,
+      "height": 32,
+      "make_width": 128,
+      "make_height": 128,
+      "facing": "nose pointing DOWN",
+      "description": "Su-35-inspired Flanker in olive and slate camouflage with separated twin engines, a long pointed nose and amber wingtips.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Su-35-inspired Flanker in olive and slate camouflage with separated twin engines, a long pointed nose and amber wingtips.\n\nOrientation: nose pointing DOWN.\nImage size: 128x128 pixels (aspect ratio 32:32)."
+    },
+    {
+      "key": "enemy_ace",
+      "file": "enemy_ace.png",
+      "group": "Enemies",
+      "width": 32,
+      "height": 32,
+      "make_width": 128,
+      "make_height": 128,
+      "facing": "nose pointing DOWN",
+      "description": "Su-57-inspired ace in scarlet and charcoal with bright silver trim, angular wings and two exposed engine exhausts.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Su-57-inspired ace in scarlet and charcoal with bright silver trim, angular wings and two exposed engine exhausts.\n\nOrientation: nose pointing DOWN.\nImage size: 128x128 pixels (aspect ratio 32:32)."
+    },
+    {
+      "key": "enemy_bomber",
+      "file": "enemy_bomber.png",
+      "group": "Enemies",
+      "width": 64,
+      "height": 56,
+      "make_width": 256,
+      "make_height": 224,
+      "facing": "nose pointing DOWN",
+      "description": "Su-34-inspired strike jet with a broad two-seat cockpit, jagged blue-gray panels, swept wings and twin engines.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Su-34-inspired strike jet with a broad two-seat cockpit, jagged blue-gray panels, swept wings and twin engines.\n\nOrientation: nose pointing DOWN.\nImage size: 256x224 pixels (aspect ratio 64:56)."
+    },
+    {
+      "key": "enemy_gunboat",
+      "file": "enemy_gunboat.png",
+      "group": "Enemies",
+      "width": 40,
+      "height": 72,
+      "make_width": 160,
+      "make_height": 288,
+      "facing": "bow (front) pointing DOWN",
+      "turret_mounts": [
+        [
+          0.5,
+          0.66
+        ]
+      ],
+      "description": "Fast modern patrol gunboat with a dark steel hull, enclosed angular bridge, navy windows and amber deck markings. Leave a round mount at (50%, 66%).",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Fast modern patrol gunboat with a dark steel hull, enclosed angular bridge, navy windows and amber deck markings. Leave a round mount at (50%, 66%).\n\nOrientation: bow (front) pointing DOWN.\nImage size: 160x288 pixels (aspect ratio 40:72)."
+    },
+    {
+      "key": "turret",
+      "file": "turret.png",
+      "group": "Enemies",
+      "width": 20,
+      "height": 20,
+      "make_width": 80,
+      "make_height": 80,
+      "facing": "gun barrel pointing UP",
+      "description": "Small rotating turret with a centered armored base, one up-pointing barrel, bright metal bevels and an amber indicator.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Small rotating turret with a centered armored base, one up-pointing barrel, bright metal bevels and an amber indicator.\n\nOrientation: gun barrel pointing UP.\nImage size: 80x80 pixels (aspect ratio 20:20)."
+    },
+    {
+      "key": "boss_bomber",
+      "file": "boss_bomber.png",
+      "group": "Bosses",
+      "width": 200,
+      "height": 140,
+      "make_width": 800,
+      "make_height": 560,
+      "facing": "nose pointing DOWN",
+      "turret_mounts": [
+        [
+          0.17,
+          0.44
+        ],
+        [
+          0.35,
+          0.4
+        ],
+        [
+          0.65,
+          0.4
+        ],
+        [
+          0.83,
+          0.44
+        ]
+      ],
+      "description": "A fictional modern heavy jet bomber with four engine pods, sweeping wings, steel-blue armor, amber markings and a bright core at (50%, 55%). Keep round turret mounts at (17%, 44%), (35%, 40%), (65%, 40%) and (83%, 44%).",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A fictional modern heavy jet bomber with four engine pods, sweeping wings, steel-blue armor, amber markings and a bright core at (50%, 55%). Keep round turret mounts at (17%, 44%), (35%, 40%), (65%, 40%) and (83%, 44%).\n\nOrientation: nose pointing DOWN.\nImage size: 800x560 pixels (aspect ratio 200:140)."
+    },
+    {
+      "key": "boss_battleship",
+      "file": "boss_battleship.png",
+      "group": "Bosses",
+      "width": 140,
+      "height": 320,
+      "make_width": 560,
+      "make_height": 1280,
+      "facing": "bow (front) pointing DOWN",
+      "turret_mounts": [
+        [
+          0.5,
+          0.17
+        ],
+        [
+          0.5,
+          0.29
+        ],
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.75,
+          0.5
+        ],
+        [
+          0.5,
+          0.74
+        ],
+        [
+          0.5,
+          0.86
+        ]
+      ],
+      "description": "A fictional modern missile cruiser with an angular gray hull, inset launch-cell details and a glowing bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A fictional modern missile cruiser with an angular gray hull, inset launch-cell details and a glowing bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).\n\nOrientation: bow (front) pointing DOWN.\nImage size: 560x1280 pixels (aspect ratio 140:320)."
+    },
+    {
+      "key": "bullet_player",
+      "file": "bullet_player.png",
+      "group": "Shots",
+      "width": 6,
+      "height": 16,
+      "make_width": 24,
+      "make_height": 64,
+      "facing": "pointing UP",
+      "description": "A glowing yellow-white tracer bullet, a short bright capsule shape with a soft warm glow, pointing up.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A glowing yellow-white tracer bullet, a short bright capsule shape with a soft warm glow, pointing up.\n\nOrientation: pointing UP.\nImage size: 24x64 pixels (aspect ratio 6:16)."
+    },
+    {
+      "key": "bullet_beam",
+      "file": "bullet_beam.png",
+      "group": "Shots",
+      "width": 10,
+      "height": 28,
+      "make_width": 40,
+      "make_height": 112,
+      "facing": "pointing UP",
+      "description": "A piercing energy bolt: long cyan-white glowing streak with a bright white core, pointing up.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A piercing energy bolt: long cyan-white glowing streak with a bright white core, pointing up.\n\nOrientation: pointing UP.\nImage size: 40x112 pixels (aspect ratio 10:28)."
+    },
+    {
+      "key": "missile",
+      "file": "missile.png",
+      "group": "Shots",
+      "width": 8,
+      "height": 18,
+      "make_width": 32,
+      "make_height": 72,
+      "facing": "pointing UP",
+      "description": "A small homing rocket: slim gray body, red nose tip, tiny fins, orange flame at the back, pointing up.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A small homing rocket: slim gray body, red nose tip, tiny fins, orange flame at the back, pointing up.\n\nOrientation: pointing UP.\nImage size: 32x72 pixels (aspect ratio 8:18)."
+    },
+    {
+      "key": "bullet_enemy",
+      "file": "bullet_enemy.png",
+      "group": "Shots",
+      "width": 10,
+      "height": 10,
+      "make_width": 40,
+      "make_height": 40,
+      "facing": "round, any",
+      "description": "A round glowing enemy cannon shell: hot pink-orange orb with a white-hot center and soft glow.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round glowing enemy cannon shell: hot pink-orange orb with a white-hot center and soft glow.\n\nOrientation: round, any.\nImage size: 40x40 pixels (aspect ratio 10:10)."
+    },
+    {
+      "key": "pickup_spread",
+      "file": "pickup_spread.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "Amber beveled octagonal badge with white arrows fanning out.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Amber beveled octagonal badge with white arrows fanning out.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_rapid",
+      "file": "pickup_rapid.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "Violet beveled octagonal badge with three white stacked chevrons.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Violet beveled octagonal badge with three white stacked chevrons.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_beam",
+      "file": "pickup_beam.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "Cyan beveled octagonal badge with a white lightning bolt.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Cyan beveled octagonal badge with a white lightning bolt.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_homing",
+      "file": "pickup_homing.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "Scarlet beveled octagonal badge with a white rocket in targeting brackets.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Scarlet beveled octagonal badge with a white rocket in targeting brackets.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_energy",
+      "file": "pickup_energy.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "Green beveled octagonal badge with a white battery and bolt.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Green beveled octagonal badge with a white battery and bolt.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_bonus",
+      "file": "pickup_bonus.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "Gold beveled octagonal badge with a white star.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Gold beveled octagonal badge with a white star.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "explosion",
+      "file": "explosion.png",
+      "group": "Effects",
+      "width": 64,
+      "height": 64,
+      "make_width": 256,
+      "make_height": 256,
+      "facing": "round, any",
+      "description": "A single cartoon explosion burst seen from above: bright yellow-white core, orange fire, dark gray smoke puffs at the edge. Round overall shape.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A single cartoon explosion burst seen from above: bright yellow-white core, orange fire, dark gray smoke puffs at the edge. Round overall shape.\n\nOrientation: round, any.\nImage size: 256x256 pixels (aspect ratio 64:64)."
+    },
+    {
+      "key": "ocean_tile",
+      "file": "ocean_tile.png",
+      "group": "Background",
+      "width": 128,
+      "height": 128,
+      "make_width": 512,
+      "make_height": 512,
+      "facing": "seamless tile",
+      "description": "Seamless square deep navy-blue water texture with fine directional ripples. Fully opaque with a continuous wrap on all four edges.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Fills the whole square edge to edge.\n\nSubject: Seamless square deep navy-blue water texture with fine directional ripples. Fully opaque with a continuous wrap on all four edges.\n\nOrientation: seamless tile.\nImage size: 512x512 pixels (aspect ratio 128:128)."
+    },
+    {
+      "key": "island_1",
+      "file": "island_1.png",
+      "group": "Background",
+      "width": 160,
+      "height": 120,
+      "make_width": 640,
+      "make_height": 480,
+      "facing": "any",
+      "description": "A lush tropical island with two lobes, a central lagoon, turquoise reefs and a broken surf line.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A lush tropical island with two lobes, a central lagoon, turquoise reefs and a broken surf line.\n\nOrientation: any.\nImage size: 640x480 pixels (aspect ratio 160:120)."
+    },
+    {
+      "key": "island_2",
+      "file": "island_2.png",
+      "group": "Background",
+      "width": 120,
+      "height": 160,
+      "make_width": 480,
+      "make_height": 640,
+      "facing": "any",
+      "description": "A long narrow island with a jagged rock ridge, deep-green trees and thin pale beaches.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A long narrow island with a jagged rock ridge, deep-green trees and thin pale beaches.\n\nOrientation: any.\nImage size: 480x640 pixels (aspect ratio 120:160)."
+    },
+    {
+      "key": "island_3",
+      "file": "island_3.png",
+      "group": "Background",
+      "width": 200,
+      "height": 140,
+      "make_width": 800,
+      "make_height": 560,
+      "facing": "any",
+      "description": "A wide tropical island with a small airstrip and a dock, deep forest and mountain ridges.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A wide tropical island with a small airstrip and a dock, deep forest and mountain ridges.\n\nOrientation: any.\nImage size: 800x560 pixels (aspect ratio 200:140)."
+    },
+    {
+      "key": "cloud_1",
+      "file": "cloud_1.png",
+      "group": "Background",
+      "width": 160,
+      "height": 90,
+      "make_width": 640,
+      "make_height": 360,
+      "facing": "any",
+      "description": "A fluffy white cumulus cloud seen from above, soft edges, light blue-gray shading underneath.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A fluffy white cumulus cloud seen from above, soft edges, light blue-gray shading underneath.\n\nOrientation: any.\nImage size: 640x360 pixels (aspect ratio 160:90)."
+    },
+    {
+      "key": "cloud_2",
+      "file": "cloud_2.png",
+      "group": "Background",
+      "width": 120,
+      "height": 70,
+      "make_width": 480,
+      "make_height": 280,
+      "facing": "any",
+      "description": "A small wispy white cloud seen from above, soft edges, light blue-gray shading.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A small wispy white cloud seen from above, soft edges, light blue-gray shading.\n\nOrientation: any.\nImage size: 480x280 pixels (aspect ratio 120:70)."
+    },
+    {
+      "key": "title_logo",
+      "file": "title_logo.png",
+      "group": "Title",
+      "width": 300,
+      "height": 90,
+      "make_width": 1200,
+      "make_height": 360,
+      "facing": "n/a",
+      "description": "A wide metallic AIRCOMBAT wordmark in bold italic lettering over a dark navy instrument panel with bright cyan rules and amber corner accents. Render the text exactly as AIRCOMBAT.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, lettering as specified below. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A wide metallic AIRCOMBAT wordmark in bold italic lettering over a dark navy instrument panel with bright cyan rules and amber corner accents. Render the text exactly as AIRCOMBAT.\n\nOrientation: n/a.\nImage size: 1200x360 pixels (aspect ratio 300:90)."
+    }
+  ]
+}
