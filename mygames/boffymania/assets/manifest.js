@@ -108,6 +108,81 @@ window.BOFFY_ASSETS = {
    512
   ]
  },
+ "boffy_idle_01": {
+  "file": "assets/boffy/boffy_idle_01.png",
+  "h": 150,
+  "anchor": "b",
+  "cat": "Boffy (screens)",
+  "desc": "Card idle 1/4 (level intro + pause cards)",
+  "ph": [
+   256,
+   256
+  ],
+  "rec": [
+   512,
+   512
+  ]
+ },
+ "boffy_idle_02": {
+  "file": "assets/boffy/boffy_idle_02.png",
+  "h": 150,
+  "anchor": "b",
+  "cat": "Boffy (screens)",
+  "desc": "Card idle 2/4 (level intro + pause cards)",
+  "ph": [
+   256,
+   256
+  ],
+  "rec": [
+   512,
+   512
+  ]
+ },
+ "boffy_idle_03": {
+  "file": "assets/boffy/boffy_idle_03.png",
+  "h": 150,
+  "anchor": "b",
+  "cat": "Boffy (screens)",
+  "desc": "Card idle 3/4 (level intro + pause cards)",
+  "ph": [
+   256,
+   256
+  ],
+  "rec": [
+   512,
+   512
+  ]
+ },
+ "boffy_idle_04": {
+  "file": "assets/boffy/boffy_idle_04.png",
+  "h": 150,
+  "anchor": "b",
+  "cat": "Boffy (screens)",
+  "desc": "Card idle 4/4 (level intro + pause cards)",
+  "ph": [
+   256,
+   256
+  ],
+  "rec": [
+   512,
+   512
+  ]
+ },
+ "boffy_sad": {
+  "file": "assets/boffy/boffy_sad.png",
+  "h": 150,
+  "anchor": "b",
+  "cat": "Boffy (screens)",
+  "desc": "Time's up: sad (game over when the goal was missed)",
+  "ph": [
+   256,
+   256
+  ],
+  "rec": [
+   512,
+   512
+  ]
+ },
  "boffy_cheer_01": {
   "file": "assets/boffy/boffy_cheer_01.png",
   "h": 150,
@@ -935,6 +1010,23 @@ window.BOFFY_ANIMS = {
    "boffy_cry_02"
   ],
   "fps": 3,
+  "loop": true
+ },
+ "rest": {
+  "frames": [
+   "boffy_idle_01",
+   "boffy_idle_02",
+   "boffy_idle_03",
+   "boffy_idle_04"
+  ],
+  "fps": 3,
+  "loop": true
+ },
+ "sad": {
+  "frames": [
+   "boffy_sad"
+  ],
+  "fps": 1,
   "loop": true
  },
  "wave": {

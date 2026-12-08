@@ -788,6 +788,7 @@
     const isBest = S.score > best;
     if (isBest) { best = S.score; save("bm.best", best); }
     $("oTitle").textContent = reason === "time" ? "Time's up!" : "Out of hearts!";
+    $("oAnim").dataset.anim = reason === "time" ? "sad" : "cry";
     $("oReason").textContent = reason === "time"
       ? `Boffy grabbed ${S.levelMinis} of ${S.cfg.goal} minis on level ${S.level}.`
       : `The toys got the better of Boffy on level ${S.level}.`;

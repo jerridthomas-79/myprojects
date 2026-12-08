@@ -24,6 +24,8 @@ Tips
   ("now the next frame…") so they stay consistent.
 - Floors fill the whole 9:16 screen; keep them fairly plain so toys and candy stand out.
 - Toy prompts describe generic toys on purpose (no brand names or logos).
+- `assets/boffy/spare/` holds front-view Boffy poses from the first version of the game (walk, hug, high
+  five, candy, ouch). The game doesn't use them, but they make good reference pictures to attach in ChatGPT.
 - To add frames or toys, edit the lists in `tools/make_assets.py` and run `python3 tools/make_assets.py`
   (it only draws placeholders for files that are missing, and rewrites this list and `assets/manifest.js`).
 
@@ -48,19 +50,21 @@ Tips
 | `grab` | `boffy_top_grab` | 1 | the moment Boffy grabs a mini |
 | `hurt` | `boffy_top_hurt` | 1 | stepping on / getting hit by a toy |
 | `cheer` | `boffy_cheer_01`, `boffy_cheer_02` | 4 | level cleared screen |
-| `cry` | `boffy_cry_01`, `boffy_cry_02` | 3 | game over screen |
+| `cry` | `boffy_cry_01`, `boffy_cry_02` | 3 | game over: out of hearts |
+| `rest` | `boffy_idle_01`, `boffy_idle_02`, `boffy_idle_03`, `boffy_idle_04` | 3 | level intro + pause cards |
+| `sad` | `boffy_sad` | 1 | game over: time's up |
 | `wave` | `boffy_wave_01`, `boffy_wave_02`, `boffy_wave_03`, `boffy_wave_02` | 5 | title screen |
 
 ## Checklist
 
 - Boffy (top-down): 7 files
-- Boffy (screens): 9 files
+- Boffy (screens): 14 files
 - Candy + pickups: 7 files
 - Toys: 14 files
 - Floors: 3 files
 - Achievements: 18 files
 - UI: 1 files
-- **Total: 59 files**
+- **Total: 64 files**
 
 ## Boffy (top-down)
 
@@ -78,6 +82,11 @@ Tips
 
 | ✓ | File | What it is | Rec. size | Game size | ChatGPT prompt |
 |---|---|---|---|---|---|
+| ☐ | `assets/boffy/boffy_idle_01.png` | Card idle 1/4 (level intro + pause cards) | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Standing relaxed, long arms hanging straight down beside the body, soft smile. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |
+| ☐ | `assets/boffy/boffy_idle_02.png` | Card idle 2/4 (level intro + pause cards) | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Same as idle 1 but breathing in: body very slightly taller, arms swaying a tiny bit outward. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |
+| ☐ | `assets/boffy/boffy_idle_03.png` | Card idle 3/4 (level intro + pause cards) | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Same as idle 1 with eyes gently closed in a slow blink. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |
+| ☐ | `assets/boffy/boffy_idle_04.png` | Card idle 4/4 (level intro + pause cards) | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Same as idle 1, breathing out, arms back to hanging. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |
+| ☐ | `assets/boffy/boffy_sad.png` | Time's up: sad (game over when the goal was missed) | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Standing sad with drooping shoulders, arms hanging, small frown, eyebrows tilted up. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |
 | ☐ | `assets/boffy/boffy_cheer_01.png` | Level clear 1/2: both arms up | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Both arms thrown up in the air cheering, big open smile. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |
 | ☐ | `assets/boffy/boffy_cheer_02.png` | Level clear 2/2: little hop, arms up | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Small happy hop with both feet off the ground, arms up in a V, eyes closed happily. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |
 | ☐ | `assets/boffy/boffy_cry_01.png` | Game over 1/2: crying | 512×512 | 150 | Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile. Crying with a couple of tears, paws near the face, frown. Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas (leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated. Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), no text, no logos, no shadow on the ground, centered on a square canvas. Size 512x512 px. |

@@ -77,6 +77,14 @@ add("boffy_top_hurt", "boffy", "Boffy (top-down)", B, TOP_H, "Top-down hurt: daz
 
 # ---- Boffy, front view (screens) ----------------------------------------
 BH = 150
+for i, (bob, arms, face) in enumerate([(0, (8, 8), "smile"), (-2, (11, 11), "smile"), (-3, (12, 12), "blink"), (-1, (9, 9), "smile")]):
+    add(f"boffy_idle_{i+1:02d}", "boffy", "Boffy (screens)", B, BH, f"Card idle {i+1}/4 (level intro + pause cards)",
+        ["standing relaxed, long arms hanging straight down beside the body, soft smile",
+         "same as idle 1 but breathing in: body very slightly taller, arms swaying a tiny bit outward",
+         "same as idle 1 with eyes gently closed in a slow blink",
+         "same as idle 1, breathing out, arms back to hanging"][i], dict(arms=arms, bob=bob, face=face), BR)
+add("boffy_sad", "boffy", "Boffy (screens)", B, BH, "Time's up: sad (game over when the goal was missed)",
+    "standing sad with drooping shoulders, arms hanging, small frown, eyebrows tilted up", dict(arms=(4, 4), face="sad", bob=3), BR)
 add("boffy_cheer_01", "boffy", "Boffy (screens)", B, BH, "Level clear 1/2: both arms up",
     "both arms thrown up in the air cheering, big open smile", dict(arms=(160, 160), face="big"), BR)
 add("boffy_cheer_02", "boffy", "Boffy (screens)", B, BH, "Level clear 2/2: little hop, arms up",
@@ -208,11 +216,14 @@ ANIMS = {
     "hurt":  dict(frames=["boffy_top_hurt"], fps=1, loop=True),
     "cheer": dict(frames=["boffy_cheer_01", "boffy_cheer_02"], fps=4, loop=True),
     "cry":   dict(frames=["boffy_cry_01", "boffy_cry_02"], fps=3, loop=True),
+    "rest":  dict(frames=["boffy_idle_01", "boffy_idle_02", "boffy_idle_03", "boffy_idle_04"], fps=3, loop=True),
+    "sad":   dict(frames=["boffy_sad"], fps=1, loop=True),
     "wave":  dict(frames=["boffy_wave_01", "boffy_wave_02", "boffy_wave_03", "boffy_wave_02"], fps=5, loop=True),
 }
 ANIM_USES = dict(walk="moving (top-down; the game rotates it to face the direction of travel)",
                  idle="standing still", grab="the moment Boffy grabs a mini", hurt="stepping on / getting hit by a toy",
-                 cheer="level cleared screen", cry="game over screen", wave="title screen")
+                 cheer="level cleared screen", cry="game over: out of hearts",
+                 rest="level intro + pause cards", sad="game over: time's up", wave="title screen")
 
 # ==========================================================================
 # Placeholder drawing (Pillow). Everything is drawn at 2x then shrunk.
@@ -820,6 +831,8 @@ def write_docs():
          "  (\"now the next frame…\") so they stay consistent.",
          "- Floors fill the whole 9:16 screen; keep them fairly plain so toys and candy stand out.",
          "- Toy prompts describe generic toys on purpose (no brand names or logos).",
+         "- `assets/boffy/spare/` holds front-view Boffy poses from the first version of the game (walk, hug, high",
+         "  five, candy, ouch). The game doesn't use them, but they make good reference pictures to attach in ChatGPT.",
          "- To add frames or toys, edit the lists in `tools/make_assets.py` and run `python3 tools/make_assets.py`",
          "  (it only draws placeholders for files that are missing, and rewrites this list and `assets/manifest.js`).", "",
          "### Shared style (already included in every prompt)", "", f"> {STYLE}", "",
