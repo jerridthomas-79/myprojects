@@ -39,22 +39,20 @@
 
 <div id="settings" class="panel hidden">
   <h2>Settings</h2>
-  <p class="small">This page uses your Spotify developer app. In the app's settings at
-    <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>,
-    add this Redirect URI (you can keep the visualizer one too):</p>
-  <code id="redirectUri"></code>
-  <p class="small">Client ID (shared with the visualizer page):</p>
-  <input id="clientId" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false">
+  <p id="spState"></p>
   <div class="row">
-    <button id="btnSaveConnect" class="pill">Save &amp; connect</button>
+    <button id="btnSaveConnect" class="pill">Connect Spotify</button>
     <button id="btnDisconnect" class="link">Disconnect</button>
   </div>
+  <p class="small dim">One Spotify connection works on every mygames page.</p>
+  <a id="spManage" class="small" href="../spotify/">Client ID &amp; Spotify setup</a>
   <p class="small dim">Playback control needs Spotify Premium. Music plays on your Spotify app (phone, computer or speaker), so open Spotify there first.</p>
   <button id="btnClose" class="big">Done</button>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 
+<script src="../spotify/spotify.js"></script>
 <script src="layout.js"></script>
 <script src="app.js"></script>
 </body>

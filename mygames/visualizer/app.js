@@ -342,61 +342,23 @@
   $('btnClose').onclick = () => { $('settings').classList.add('hidden'); poke(); };
   window.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'ArrowRight') nextMode(); if (e.key === 'f') $('btnFull').click(); });
 
-  // ---------- Spotify (optional, PKCE, no server needed) ----------
-  const REDIRECT = location.origin + location.pathname;
-  $('redirectUri').textContent = REDIRECT;
-  $('clientId').value = store.get('clientId', '');
-  const SCOPES = 'user-read-currently-playing user-read-playback-state';
-
-  const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  async function connectSpotify() {
-    const clientId = store.get('clientId', '');
-    if (!clientId) { $('settings').classList.remove('hidden'); $('clientId').focus(); return; }
-    const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
-    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-    sessionStorage.setItem('viz.verifier', verifier);
-    const p = new URLSearchParams({ client_id: clientId, response_type: 'code', redirect_uri: REDIRECT, scope: SCOPES,
-      code_challenge_method: 'S256', code_challenge: challenge });
-    location.href = 'https://accounts.spotify.com/authorize?' + p;
-  }
-  async function tokenRequest(params) {
-    const res = await fetch('https://accounts.spotify.com/api/token', {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_id: store.get('clientId', ''), ...params }),
-    });
-    if (!res.ok) throw new Error('token ' + res.status);
-    const j = await res.json();
-    store.set('token', { access: j.access_token, refresh: j.refresh_token || store.get('token', {}).refresh, exp: Date.now() + (j.expires_in - 60) * 1000 });
-  }
-  async function accessToken() {
-    const tk = store.get('token', null);
-    if (!tk) return null;
-    if (Date.now() < tk.exp) return tk.access;
-    try { await tokenRequest({ grant_type: 'refresh_token', refresh_token: tk.refresh }); return store.get('token').access; }
-    catch { store.del('token'); setSpState(); return null; }
-  }
-  async function handleRedirect() {
-    const q = new URLSearchParams(location.search);
-    if (!q.has('code') && !q.has('error')) return;
-    history.replaceState(null, '', REDIRECT);
-    if (q.has('error')) { $('spState').textContent = 'Spotify connection cancelled.'; return; }
-    try { await tokenRequest({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: sessionStorage.getItem('viz.verifier') || '' }); }
-    catch { $('spState').textContent = 'Spotify sign-in failed. Check the Client ID and Redirect URI in Settings.'; }
-  }
+  // ---------- Spotify (optional; shared sign-in for all mygames pages, see ../spotify/) ----------
+  const SP = window.MyGamesSpotify;
   function setSpState() {
-    const on = !!store.get('token', null);
+    const on = SP.connected();
     $('spState').textContent = on ? '✓ Spotify connected: song info and album colours are on' : 'Spotify not connected (optional: shows song, artist and album colours)';
     $('btnConnect').textContent = on ? 'Reconnect Spotify' : 'Connect Spotify';
+    $('spSettingsState').textContent = on ? '✓ Connected' : 'Not connected';
+    $('btnDisconnect').classList.toggle('hidden', !on);
   }
 
   let track = null, lastArt = '';
   async function pollSpotify() {
-    const tok = await accessToken();
-    if (tok) {
+    if (SP.connected()) {
       try {
-        const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing?additional_types=episode', { headers: { Authorization: 'Bearer ' + tok } });
-        if (res.status === 200) {
-          const j = await res.json(), it = j.item;
+        const res = await SP.api('GET', '/me/player/currently-playing?additional_types=episode');
+        if (res.status === 200 && res.data) {
+          const j = res.data, it = j.item;
           if (it) {
             track = {
               title: it.name,
@@ -406,7 +368,7 @@
             };
           }
         } else if (res.status === 204) track = null;
-        else if (res.status === 401) { store.del('token'); setSpState(); track = null; }
+        else if (res.status === 401) track = null;
       } catch {}
     } else track = null;
     updateTrackUI();
@@ -433,9 +395,11 @@
     $('progress').style.width = Math.min(100, (p / track.duration) * 100) + '%';
   }
 
-  $('btnConnect').onclick = connectSpotify;
-  $('btnSaveConnect').onclick = () => { store.set('clientId', $('clientId').value.trim()); connectSpotify(); };
-  $('btnDisconnect').onclick = () => { store.del('token'); track = null; updateTrackUI(); setSpState(); };
+  $('btnConnect').onclick = () => SP.login();
+  $('btnSpConnect').onclick = () => SP.login();
+  $('spManage').href = SP.ACCOUNT_PAGE + '?return=' + encodeURIComponent(location.href);
+  $('btnDisconnect').onclick = () => SP.disconnect();
+  SP.onChange(() => { setSpState(); if (!SP.connected()) { track = null; updateTrackUI(); } });
 
-  handleRedirect().then(() => { setSpState(); pollSpotify(); });
+  setSpState(); pollSpotify();
 })();

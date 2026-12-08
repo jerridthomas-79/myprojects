@@ -45,20 +45,16 @@
   <label>Sensitivity <input id="gain" type="range" min="0.5" max="4" step="0.1" value="1.6"></label>
   <label><input id="showTrack" type="checkbox" checked> Show song info</label>
   <h3>Spotify</h3>
-  <p class="small">To show the song and use album-art colours, the page needs a free Spotify app ID (one-time setup):</p>
-  <ol class="small">
-    <li>Go to <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and create an app (any name). Tick “Web API”.</li>
-    <li>Add this Redirect URI exactly:<br><code id="redirectUri"></code></li>
-    <li>Copy the app's Client ID and paste it here:</li>
-  </ol>
-  <input id="clientId" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false">
+  <p class="small"><span id="spSettingsState"></span>. Shows the song and uses album-art colours. One connection works on every mygames page.</p>
   <div class="row">
-    <button id="btnSaveConnect">Save &amp; connect</button>
+    <button id="btnSpConnect">Connect</button>
     <button id="btnDisconnect" class="link">Disconnect</button>
   </div>
+  <a id="spManage" class="small" href="../spotify/">Client ID &amp; Spotify setup</a>
   <button id="btnClose" class="big">Done</button>
 </div>
 
+<script src="../spotify/spotify.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

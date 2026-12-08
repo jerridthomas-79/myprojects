@@ -9,11 +9,7 @@
   const pct = (r, W, H) => ({ left: (r.x / W * 100) + '%', top: (r.y / H * 100) + '%', width: (r.w / W * 100) + '%', height: (r.h / H * 100) + '%' });
   const place = (e, r, W = L.body.w, H = L.body.h) => Object.assign(e.style, pct(r, W, H));
   const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const store = {
-    get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
-    del: (k) => localStorage.removeItem(k),
-  };
+
 
   let toastTimer;
   function toast(msg, ms = 4000) {
@@ -114,57 +110,12 @@
   // =====================================================================
   // Backends: Spotify and a demo
   // =====================================================================
-  const REDIRECT = location.origin + location.pathname;
-  const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
-  const CLIENT_KEY = 'viz.clientId'; // shared with the visualizer page
-  const TOKEN_KEY = 'boom.token';
-  const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
+  // Sign-in is shared by every mygames page (../spotify/spotify.js).
+  const SPOT = window.MyGamesSpotify;
   const spotify = {
-    async login() {
-      const clientId = store.get(CLIENT_KEY, '');
-      if (!clientId) { openSettings(); return; }
-      const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
-      const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-      sessionStorage.setItem('boom.verifier', verifier);
-      location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: clientId, response_type: 'code',
-        redirect_uri: REDIRECT, scope: SCOPES, code_challenge_method: 'S256', code_challenge: challenge });
-    },
-    async token(params) {
-      const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ client_id: store.get(CLIENT_KEY, ''), ...params }) });
-      if (!res.ok) throw new Error('token ' + res.status);
-      const j = await res.json();
-      store.set(TOKEN_KEY, { access: j.access_token, refresh: j.refresh_token || store.get(TOKEN_KEY, {}).refresh, exp: Date.now() + (j.expires_in - 60) * 1000 });
-    },
-    async handleRedirect() {
-      const q = new URLSearchParams(location.search);
-      if (!q.has('code') && !q.has('error')) return;
-      history.replaceState(null, '', REDIRECT);
-      if (q.has('error')) { toast('Spotify connection cancelled.'); return; }
-      try { await this.token({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: sessionStorage.getItem('boom.verifier') || '' }); }
-      catch { toast('Spotify sign-in failed. Check the Client ID and the Redirect URI in Settings.', 7000); }
-    },
-    connected: () => !!store.get(TOKEN_KEY, null),
-    async access() {
-      const tk = store.get(TOKEN_KEY, null);
-      if (!tk) return null;
-      if (Date.now() < tk.exp) return tk.access;
-      try { await this.token({ grant_type: 'refresh_token', refresh_token: tk.refresh }); return store.get(TOKEN_KEY).access; }
-      catch { store.del(TOKEN_KEY); return null; }
-    },
-    async api(method, path, body) {
-      const tok = await this.access();
-      if (!tok) return { status: 401 };
-      const res = await fetch('https://api.spotify.com/v1' + path, { method,
-        headers: { Authorization: 'Bearer ' + tok, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-        body: body ? JSON.stringify(body) : undefined });
-      let data = null;
-      try { data = await res.json(); } catch {}
-      if (res.status === 401) store.del(TOKEN_KEY);
-      return { status: res.status, ok: res.ok, data };
-    },
+    login: () => SPOT.login(),
+    connected: () => SPOT.connected(),
+    api: (method, path, body) => SPOT.api(method, path, body),
     explain(r) {
       const reason = r.data?.error?.reason || r.data?.error?.message || '';
       if (r.status === 403 && /PREMIUM/i.test(reason)) return 'Spotify only allows remote control with a Premium account.';
@@ -175,17 +126,17 @@
     },
     // Run a player command; if no device is active, wake one up and retry.
     async cmd(method, path, body) {
-      let r = await this.api(method, path, body);
+      let r = await spotify.api(method, path, body);
       if (r.status === 404) {
-        const id = await this.pickDevice();
-        if (!id) { toast(this.explain(r), 6000); return false; }
-        r = await this.api(method, path + (path.includes('?') ? '&' : '?') + 'device_id=' + id, body);
+        const id = await spotify.pickDevice();
+        if (!id) { toast(spotify.explain(r), 6000); return false; }
+        r = await spotify.api(method, path + (path.includes('?') ? '&' : '?') + 'device_id=' + id, body);
       }
-      if (!r.ok && r.status !== 202) { toast(this.explain(r), 6000); return false; }
+      if (!r.ok && r.status !== 202) { toast(spotify.explain(r), 6000); return false; }
       return true;
     },
     async pickDevice() {
-      const r = await this.api('GET', '/me/player/devices');
+      const r = await spotify.api('GET', '/me/player/devices');
       const list = r.data?.devices || [];
       const d = list.find((x) => x.is_active) || list.find((x) => x.type === 'Smartphone') || list[0];
       return d ? d.id : null;
@@ -194,7 +145,7 @@
       const out = [];
       let url = '/me/playlists?limit=50';
       while (url && out.length < 500) {
-        const r = await this.api('GET', url);
+        const r = await spotify.api('GET', url);
         if (!r.ok) break;
         for (const p of r.data.items || []) {
           if (!p) continue;
@@ -204,9 +155,9 @@
       }
       return out;
     },
-    async me() { const r = await this.api('GET', '/me'); return r.ok ? r.data : null; },
+    async me() { const r = await spotify.api('GET', '/me'); return r.ok ? r.data : null; },
     async state() {
-      const r = await this.api('GET', '/me/player?additional_types=episode');
+      const r = await spotify.api('GET', '/me/player?additional_types=episode');
       if (r.status !== 200 || !r.data) return null;
       const j = r.data, it = j.item;
       return {
@@ -518,19 +469,25 @@
   }
 
   function openSettings() {
-    $('redirectUri').textContent = REDIRECT;
-    $('clientId').value = store.get(CLIENT_KEY, '');
+    $('spState').textContent = SPOT.connected() ? '✓ Spotify connected' : 'Spotify not connected';
+    $('btnSaveConnect').textContent = SPOT.connected() ? 'Reconnect' : 'Connect Spotify';
+    $('btnDisconnect').classList.toggle('hidden', !SPOT.connected());
     $('settings').classList.remove('hidden');
   }
+  $('spManage').href = SPOT.ACCOUNT_PAGE + '?return=' + encodeURIComponent(location.href.split('?')[0]);
   $('btnSettings').onclick = openSettings;
   $('btnClose').onclick = () => $('settings').classList.add('hidden');
-  $('btnSaveConnect').onclick = () => { store.set(CLIENT_KEY, $('clientId').value.trim()); spotify.login(); };
-  $('btnDisconnect').onclick = () => { store.del(TOKEN_KEY); $('settings').classList.add('hidden'); setBackend(null); };
+  $('btnSaveConnect').onclick = () => spotify.login();
+  $('btnDisconnect').onclick = () => { $('settings').classList.add('hidden'); SPOT.disconnect(); };
   $('btnConnect').onclick = () => spotify.login();
   $('btnDemo').onclick = () => setBackend(demo);
+  // Signed in or out here or on another mygames page (also in another tab).
+  SPOT.onChange(() => {
+    if (SPOT.connected() && backend !== spotify) setBackend(spotify);
+    if (!SPOT.connected() && backend === spotify) setBackend(null);
+  });
 
   (async () => {
-    await spotify.handleRedirect();
     if (spotify.connected()) setBackend(spotify);
     else if (new URLSearchParams(location.search).has('demo')) setBackend(demo);
     else { await setBackend(null); $('welcome').classList.remove('hidden'); }
