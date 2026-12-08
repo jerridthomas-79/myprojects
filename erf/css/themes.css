@@ -1,0 +1,154 @@
+/* Find Your Flavor · themes
+   Each theme is a block of variables (see :root in style.css for what each one does).
+   Visitors pick one from the Theme menu; the default is the data-theme on <html> in index.html.
+   "classic" is the original look and uses style.css's :root values as they are. */
+
+/* ---------- 1 · Market: warm cream, terracotta, a serif headline ---------- */
+:root[data-theme="market"] {
+  --sky-accent: #ff8a6b; --sky-on-accent: #1d0f0a;
+  color-scheme: light; --hero-glow: none;
+  --bg: #fbf6ee; --bg-2: #ffffff; --bg-3: #f3eadc;
+  --text: #2a2320; --muted: #6b5f57;
+  --accent: #c4472c; --on-accent: #ffffff; --accent-2: #2b7462;
+  --line: #d9c9b4; --line-soft: #e9ddcc; --shadow: #8a6a48;
+  --radius: 18px;
+  --font-head: ui-serif, "New York", Georgia, "Times New Roman", serif; --head-weight: 600;
+  --sky-1: #2c2130; --sky-2: #1d1621; --sky-3: #110c14; --sky-text: #f7f1ea; --sky-muted: #cbbfb7; --star: #ffe9d6; --sky-accent-2: #7ed3b8;
+  --z-mellow: #6baa75; --z-bright: #f2b134; --z-calm: #9b8bd6; --z-clear: #3fa7c9; --z-spark: #e8657a;
+  --z-counter: #d9573b; --z-value: #2f9e6b; --z-shake: #c98a4b; --z-sale: #e8657a; --z-lab: #4c7dd9; --z-order: #8c6bc8;
+  --z-board: #f2b134; --z-building: #e0b48a;
+  --store-base: #ffffff; --store-line: #2a2320; --store-ink: #2a2320;
+  --stroke-mix: 55%; --stroke-w: 1.3; --text-mix: 45%;
+  --fill-top: 45%; --fill-left: 30%; --fill-right: 18%; --fill-top-on: 75%;
+  --store-floor: #f4ebdd; --store-wall: #faf3e8; --store-floor-line: #e3d3bd; --floor-w: 2; --store-dot: #dcc9ae;
+  --store-glow: drop-shadow(0 10px 18px rgba(110, 70, 30, 0.12));
+  --zone-glow: drop-shadow(0 8px 12px color-mix(in srgb, var(--zc, var(--accent)) 40%, transparent));
+  --lift: -4px; --jar-fill: #ffffff;
+  --sign-bg: #2a2320; --glass: #e3eef0;
+  --logo-filter: brightness(0) opacity(0.85);
+}
+
+/* ---------- 2 · Prairie: big sky blue, sunflower, clean white ---------- */
+:root[data-theme="prairie"] {
+  --sky-accent: #ffc933; --sky-on-accent: #1b1500;
+  color-scheme: light; --hero-glow: none;
+  --bg: #f3f7fb; --bg-2: #ffffff; --bg-3: #e6eef7;
+  --text: #13233a; --muted: #50607a;
+  --accent: #2563eb; --on-accent: #ffffff; --accent-2: #0d7f62;
+  --line: #c9d6e6; --line-soft: #dce5f0; --shadow: #5a7398;
+  --radius: 16px;
+  --sky-1: #16233d; --sky-2: #0e182b; --sky-3: #070d18; --sky-text: #f1f6ff; --sky-muted: #b8c6dc; --star: #dbe8ff; --sky-accent-2: #7cc4ff;
+  --z-mellow: #4caf6e; --z-bright: #f5b700; --z-calm: #8e7cf0; --z-clear: #22a6c9; --z-spark: #f25f8b;
+  --z-counter: #2563eb; --z-value: #16a34a; --z-shake: #e0913a; --z-sale: #f25f8b; --z-lab: #0ea5e9; --z-order: #7c3aed;
+  --z-board: #f5b700; --z-building: #9db8d6;
+  --store-base: #ffffff; --store-line: #13233a; --store-ink: #13233a;
+  --stroke-mix: 60%; --stroke-w: 1.2; --text-mix: 55%;
+  --fill-top: 40%; --fill-left: 26%; --fill-right: 15%; --fill-top-on: 70%;
+  --store-floor: #e8f0f8; --store-wall: #f7fafd; --store-floor-line: #d0dcea; --floor-w: 2; --store-dot: #c3d3e6;
+  --store-glow: drop-shadow(0 10px 18px rgba(30, 60, 110, 0.12));
+  --zone-glow: drop-shadow(0 8px 12px color-mix(in srgb, var(--zc, var(--accent)) 40%, transparent));
+  --lift: -4px; --jar-fill: #ffffff;
+  --sign-bg: #13233a; --glass: #dcebf7;
+  --logo-filter: brightness(0) opacity(0.85);
+}
+
+/* ---------- 3 · Dusk: deep indigo evening, coral and jewel tones ---------- */
+:root[data-theme="dusk"] {
+  --sky-accent: #ff7a66; --sky-on-accent: #1b0f12;
+  color-scheme: dark;
+  --bg: #17152b; --bg-2: #201d3a; --bg-3: #2a2748;
+  --text: #f4f1fa; --muted: #b9b3cf;
+  --accent: #ff7a66; --on-accent: #1b0f12; --accent-2: #8fd3ff;
+  --line: #4a4578; --line-soft: #34305a; --shadow: #000000;
+  --radius: 16px;
+  --sky-1: #221f3f; --sky-2: #17152b; --sky-3: #0c0b18; --sky-text: #f4f1fa; --sky-muted: #b9b3cf; --star: #e6e0ff; --sky-accent-2: #8fd3ff;
+  --z-mellow: #7bd389; --z-bright: #ffd166; --z-calm: #b79cff; --z-clear: #4fd1c5; --z-spark: #ff7aa2;
+  --z-counter: #ff7a66; --z-value: #7bd389; --z-shake: #f4a261; --z-sale: #ff7aa2; --z-lab: #8fd3ff; --z-order: #c4a1ff;
+  --z-board: #ffd166; --z-building: #6c63b5;
+  --store-base: #201d3a; --store-line: #8fd3ff; --store-ink: #17152b;
+  --stroke-mix: 75%; --stroke-w: 1.2; --text-mix: 85%;
+  --fill-top: 45%; --fill-left: 28%; --fill-right: 18%; --fill-top-on: 70%;
+  --store-floor: #1d1a35; --store-wall: #221f40; --store-floor-line: #3a3560; --floor-w: 2; --store-dot: #4a4478;
+  --store-glow: none;
+  --zone-glow: drop-shadow(0 0 10px color-mix(in srgb, var(--zc, var(--accent)) 55%, transparent));
+  --lift: -4px;
+  --sign-bg: #0d0c1c; --glass: #2c2a52;
+  --logo-filter: none;
+}
+
+/* ---------- 4 · Pop: bright, bold outlines, chunky and playful ---------- */
+:root[data-theme="pop"] {
+  --sky-accent: #ff5da2; --sky-on-accent: #1a1a1a;
+  color-scheme: light; --hero-glow: none;
+  --bg: #fffaf0; --bg-2: #ffffff; --bg-3: #fff0d6;
+  --text: #1a1a1a; --muted: #555555;
+  --accent: #ff3d7f; --on-accent: #1a1a1a; --accent-2: #5b34f0;
+  --line: #1a1a1a; --line-soft: #1a1a1a; --shadow: #1a1a1a;
+  --radius: 20px;
+  --font-head: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; --head-weight: 800;
+  --sky-1: #2b1650; --sky-2: #1a0d33; --sky-3: #0d061c; --sky-text: #fff6fb; --sky-muted: #d4c4e4; --star: #ffe1f0; --sky-accent-2: #5ef0c5;
+  --z-mellow: #3ddc84; --z-bright: #ffd23f; --z-calm: #a78bfa; --z-clear: #22d3ee; --z-spark: #ff5da2;
+  --z-counter: #ff8a3d; --z-value: #3ddc84; --z-shake: #f4a261; --z-sale: #ff3d7f; --z-lab: #4d96ff; --z-order: #8b6bff;
+  --z-board: #ffd23f; --z-building: #ffb4c8;
+  --store-base: #ffffff; --store-line: #1a1a1a; --store-ink: #1a1a1a;
+  --stroke-mix: 0%; --stroke-w: 1.8; --text-mix: 0%;
+  --fill-top: 80%; --fill-left: 60%; --fill-right: 42%; --fill-top-on: 100%;
+  --store-floor: #fff0d6; --store-wall: #fff8ea; --store-floor-line: #1a1a1a; --floor-w: 2; --store-dot: #f1d6a6;
+  --store-glow: drop-shadow(2px 3px 0 rgba(26, 26, 26, 0.22));
+  --zone-glow: none;
+  --lift: -6px; --jar-fill: #ffffff;
+  --sign-bg: #1a1a1a; --glass: #d9f6ff;
+  --logo-filter: brightness(0);
+}
+:root[data-theme="pop"] .btn { border-width: 2px; }
+:root[data-theme="pop"] .btn-gold, :root[data-theme="pop"] .chip.on { box-shadow: 3px 3px 0 #1a1a1a; }
+:root[data-theme="pop"] .card, :root[data-theme="pop"] .chip, :root[data-theme="pop"] .bubble { border-width: 2px; border-color: #1a1a1a; }
+:root[data-theme="pop"] .chip.on { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- 5 · Calm: quiet, airy, soft pastels and thin lines ---------- */
+:root[data-theme="calm"] {
+  --sky-accent: #8cc0e0; --sky-on-accent: #0d1a22;
+  color-scheme: light; --hero-glow: none;
+  --bg: #f6f7f5; --bg-2: #ffffff; --bg-3: #eceeea;
+  --text: #1f2a24; --muted: #5b6862;
+  --accent: #3b6e8f; --on-accent: #ffffff; --accent-2: #4f7c5c;
+  --line: #d5dbd4; --line-soft: #e4e8e2; --shadow: #6b7a72;
+  --radius: 12px; --head-weight: 600;
+  --sky-1: #1d2a33; --sky-2: #141e25; --sky-3: #0b1116; --sky-text: #eef3f1; --sky-muted: #b5c2bd; --star: #dfeaf0; --sky-accent-2: #9fd4c4;
+  --z-mellow: #8dbf9b; --z-bright: #e9c46a; --z-calm: #b7a7e0; --z-clear: #7fc4d6; --z-spark: #e9a0b0;
+  --z-counter: #6d9bbd; --z-value: #8dbf9b; --z-shake: #d9b38c; --z-sale: #e9a0b0; --z-lab: #8fb3e0; --z-order: #b7a7e0;
+  --z-board: #e9c46a; --z-building: #c9d3cc;
+  --store-base: #ffffff; --store-line: #1f2a24; --store-ink: #1f2a24;
+  --stroke-mix: 45%; --stroke-w: 1; --text-mix: 35%;
+  --fill-top: 32%; --fill-left: 20%; --fill-right: 11%; --fill-top-on: 55%;
+  --store-floor: #eef1ec; --store-wall: #f9faf8; --store-floor-line: #dde3db; --floor-w: 1.5; --store-dot: #d3dbd2;
+  --store-glow: drop-shadow(0 8px 16px rgba(30, 42, 36, 0.08));
+  --zone-glow: drop-shadow(0 6px 10px color-mix(in srgb, var(--zc, var(--accent)) 35%, transparent));
+  --lift: -3px; --jar-fill: #ffffff;
+  --sign-bg: #1f2a24; --glass: #e6eef0;
+  --logo-filter: brightness(0) opacity(0.8);
+}
+
+/* ---------- 6 · Neon: night mode, glowing lines in every color ---------- */
+:root[data-theme="neon"] {
+  --sky-accent: #b388ff; --sky-on-accent: #12081f;
+  color-scheme: dark;
+  --bg: #0f1014; --bg-2: #17181f; --bg-3: #20222b;
+  --text: #f2f2f5; --muted: #a9abb8;
+  --accent: #b388ff; --on-accent: #12081f; --accent-2: #4de1ff;
+  --line: #3a3d52; --line-soft: #2a2c3a; --shadow: #000000;
+  --radius: 14px;
+  --sky-1: #1a1b24; --sky-2: #101117; --sky-3: #08080c; --sky-text: #f2f2f5; --sky-muted: #a9abb8; --star: #e5e7ff; --sky-accent-2: #4de1ff;
+  --z-mellow: #5cff9d; --z-bright: #ffe45c; --z-calm: #b388ff; --z-clear: #4de1ff; --z-spark: #ff5ca8;
+  --z-counter: #ff9f43; --z-value: #5cff9d; --z-shake: #ffb86b; --z-sale: #ff5ca8; --z-lab: #4de1ff; --z-order: #b388ff;
+  --z-board: #ffe45c; --z-building: #4de1ff;
+  --store-base: #0f1014; --store-line: #4de1ff; --store-ink: transparent;
+  --stroke-mix: 85%; --stroke-w: 1.3; --text-mix: 100%;
+  --fill-top: 6%; --fill-left: 3%; --fill-right: 2%; --fill-top-on: 22%;
+  --store-floor: #121319; --store-wall: #14151c; --store-floor-line: #2b2d3a; --floor-w: 1.25; --store-dot: #3a3d52;
+  --store-glow: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
+  --zone-glow: drop-shadow(0 0 6px color-mix(in srgb, var(--zc, var(--accent)) 80%, transparent));
+  --lift: -2px;
+  --sign-bg: #0f1014; --glass: #16202a;
+  --logo-filter: none;
+}

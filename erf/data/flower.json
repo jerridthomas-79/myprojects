@@ -1,0 +1,3256 @@
+{
+ "source": "East River Farms Dutchie menu (medical prices)",
+ "pulled": "2026-12-03",
+ "note": "Snapshot. Menu effects are generic per type, so they are left out; terpenes are lab-tested.",
+ "products": [
+  {
+   "name": "Butter Cheese",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.37,
+   "cbd": null,
+   "totalTerpenes": 2.64,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.91,
+    "Pinene": 0.44,
+    "Limonene": 0.18,
+    "Linalool": 0.07,
+    "Humulene": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": {
+    "3.5g": 24.0,
+    "28g": 136.0
+   }
+  },
+  {
+   "name": "Face on Fire",
+   "brand": "Dakota Natural Growers",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 21.7,
+   "cbd": 0.01,
+   "totalTerpenes": 2.09,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.7,
+    "Linalool": 0.34,
+    "Myrcene": 0.31,
+    "Nerolidol": 0.13,
+    "Pinene": 0.1,
+    "Humulene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "French Toast",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.06,
+   "cbd": null,
+   "totalTerpenes": 1.9,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.71,
+    "Myrcene": 0.58,
+    "Linalool": 0.31,
+    "Pinene": 0.17,
+    "Humulene": 0.13
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Permanent Marker SHAKE",
+   "brand": "Dakota Natural Growers",
+   "type": "Indica",
+   "form": "Shake",
+   "thc": 18.01,
+   "cbd": null,
+   "totalTerpenes": 1.84,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 1.04,
+    "Linalool": 0.29,
+    "Pinene": 0.28,
+    "Humulene": 0.08,
+    "Bisabolol": 0.08,
+    "Myrcene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": {
+    "3.5g": 17.5,
+    "28g": 105.0
+   }
+  },
+  {
+   "name": "SHAKE Legend Haze $100 Oz",
+   "brand": "Dakota Natural Solutions",
+   "type": "Sativa",
+   "form": "Shake",
+   "thc": 23.06,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0
+   },
+   "sale": {
+    "3.5g": 10.5
+   }
+  },
+  {
+   "name": "Gruntz $100 Oz",
+   "brand": "Dakota Green Cultivators",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 18.79,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Mars Candy OG",
+   "brand": "Garden Valley Agriculture",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 26.57,
+   "cbd": null,
+   "totalTerpenes": 1.17,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.21,
+    "Myrcene": 0.13,
+    "Linalool": 0.13,
+    "Pinene": 0.1,
+    "Humulene": 0.08
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Glueball $75 Oz",
+   "brand": "Kindcare",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 19.28,
+   "cbd": null,
+   "totalTerpenes": 1.7,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.08,
+    "Humulene": 0.23,
+    "Linalool": 0.14,
+    "Limonene": 0.13,
+    "Bisabolol": 0.09,
+    "Pinene": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 4.0,
+    "3.5g": 15.0,
+    "7g": 25.0,
+    "14g": 45.0,
+    "28g": 75.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Candy Fumes",
+   "brand": "Grass Root Gardens",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 23.42,
+   "cbd": null,
+   "totalTerpenes": 1.92,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.75,
+    "Pinene": 0.67,
+    "Linalool": 0.23,
+    "Humulene": 0.21,
+    "Myrcene": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Sunset Mac",
+   "brand": "Garden Valley Agriculture",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 31.47,
+   "cbd": 0.01,
+   "totalTerpenes": 1.17,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.47,
+    "Pinene": 0.34,
+    "Linalool": 0.16,
+    "Humulene": 0.13,
+    "Myrcene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Killing Me Softly",
+   "brand": "Garden Valley Agriculture",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 20.79,
+   "cbd": null,
+   "totalTerpenes": 1.9,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.12,
+    "Pinene": 0.27,
+    "Humulene": 0.04,
+    "Limonene": 0.03,
+    "Linalool": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Strawberry Bubbles SHAKE",
+   "brand": "Grass Root Gardens",
+   "type": "Sativa",
+   "form": "Shake",
+   "thc": 20.02,
+   "cbd": null,
+   "totalTerpenes": 0.77,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.25,
+    "Myrcene": 0.23,
+    "Pinene": 0.2,
+    "Humulene": 0.05,
+    "Linalool": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0
+   },
+   "sale": {
+    "3.5g": 21.0
+   }
+  },
+  {
+   "name": "Sub Zero $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.22,
+   "cbd": null,
+   "totalTerpenes": 0.61,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.2,
+    "Myrcene": 0.13,
+    "Humulene": 0.11,
+    "Linalool": 0.09,
+    "Pinene": 0.08
+   },
+   "lineage": "(Chemdawg x Hindu Kush) x Strawberry Diesel",
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Limonoda Rosa",
+   "brand": "Dakota Natural Growers",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 21.1,
+   "cbd": 0.0,
+   "totalTerpenes": 2.07,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.6,
+    "Myrcene": 0.4,
+    "Linalool": 0.38,
+    "Pinene": 0.27,
+    "Nerolidol": 0.05,
+    "Humulene": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Gelato Grape Pie $100 Oz",
+   "brand": "Dakota Green Cultivators",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 16.66,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Strawberry Guava BX SHAKE",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Shake",
+   "thc": 22.68,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Grape Nutz",
+   "brand": "Grass Root Gardens",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 21.0,
+   "cbd": null,
+   "totalTerpenes": 2.48,
+   "dominantTerpene": "Pinene",
+   "terpenes": {
+    "Pinene": 1.08,
+    "Myrcene": 0.84,
+    "Limonene": 0.29,
+    "Linalool": 0.12,
+    "Nerolidol": 0.09,
+    "Humulene": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": {
+    "3.5g": 17.5,
+    "28g": 105.0
+   }
+  },
+  {
+   "name": "Gelato #41",
+   "brand": "Belushi farms",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 19.08,
+   "cbd": null,
+   "totalTerpenes": 1.1,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.28,
+    "Myrcene": 0.12,
+    "Linalool": 0.11,
+    "Humulene": 0.06,
+    "Pinene": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Nick's Mountain Girl $100 Oz",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 16.91,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "DMC",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 21.35,
+   "cbd": null,
+   "totalTerpenes": 1.75,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.82,
+    "Linalool": 0.42,
+    "Humulene": 0.15,
+    "Pinene": 0.15,
+    "Bisabolol": 0.11,
+    "Myrcene": 0.1
+   },
+   "lineage": "Gluetini x Supa Sour Sanders",
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": {
+    "3.5g": 24.0,
+    "28g": 136.0
+   }
+  },
+  {
+   "name": "Sour Garlic Cookies SHAKE",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Shake",
+   "thc": 24.82,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0
+   },
+   "sale": {
+    "3.5g": 17.5
+   }
+  },
+  {
+   "name": "Nostrovia $100 Oz",
+   "brand": "Garden Valley Agriculture",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 19.99,
+   "cbd": null,
+   "totalTerpenes": 1.15,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.76,
+    "Pinene": 0.24,
+    "Linalool": 0.05,
+    "Limonene": 0.05,
+    "Humulene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Gorilla Glue # 4",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 19.38,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Skinny Minnie 7",
+   "brand": "Garden Valley Agriculture",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 23.38,
+   "cbd": null,
+   "totalTerpenes": 1.14,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.19,
+    "Limonene": 0.18,
+    "Pinene": 0.07,
+    "Humulene": 0.05,
+    "Bisabolol": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Jungle Pie",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 26.1,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Massachusetts Super Skunk $100 Oz",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 12.31,
+   "cbd": 0.01,
+   "totalTerpenes": 1.04,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.82,
+    "Limonene": 0.11,
+    "Linalool": 0.06,
+    "Humulene": 0.03,
+    "Pinene": 0.02
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Zeldaz",
+   "brand": "Grass Root Gardens",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 17.53,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": {
+    "3.5g": 17.5,
+    "28g": 105.0
+   }
+  },
+  {
+   "name": "Oreo Blizzard SHAKE",
+   "brand": "Dakota Natural Growers",
+   "type": "Indica",
+   "form": "Shake",
+   "thc": 18.91,
+   "cbd": null,
+   "totalTerpenes": 1.78,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.96,
+    "Linalool": 0.27,
+    "Myrcene": 0.23,
+    "Pinene": 0.17,
+    "Humulene": 0.15
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0
+   },
+   "sale": {
+    "3.5g": 21.0
+   }
+  },
+  {
+   "name": "Redneck Wedding",
+   "brand": "Dakota Green Cultivators",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 35.33,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Headband",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 33.51,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Truffaloha",
+   "brand": "Dakota Green Cultivators",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 30.33,
+   "cbd": 0.0,
+   "totalTerpenes": 2.38,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.54,
+    "Limonene": 0.2,
+    "Linalool": 0.14,
+    "Pinene": 0.09,
+    "Humulene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Bubble's Blueberry $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 24.58,
+   "cbd": null,
+   "totalTerpenes": 2.3,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.21,
+    "Pinene": 0.53,
+    "Limonene": 0.23,
+    "Linalool": 0.11,
+    "Humulene": 0.11,
+    "Bisabolol": 0.11
+   },
+   "lineage": "DJ Short's Legendary Blueberry F3 line",
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Strawberry Candy $100 Oz",
+   "brand": "Big Sioux Bud",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 25.93,
+   "cbd": 0.01,
+   "totalTerpenes": 1.68,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.83,
+    "Limonene": 0.26,
+    "Linalool": 0.16,
+    "Pinene": 0.09,
+    "Humulene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Morning Diesel",
+   "brand": "Big Sioux Buds",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 31.33,
+   "cbd": null,
+   "totalTerpenes": 2.76,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.93,
+    "Limonene": 0.33,
+    "Humulene": 0.23,
+    "Linalool": 0.14,
+    "Pinene": 0.1
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Strawberry Candy",
+   "brand": "Dakota Green Cultivators",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 27.17,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Dry Ice B-Bud SHAKE",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Shake",
+   "thc": 26.92,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 8.0,
+    "3.5g": 20.0
+   },
+   "sale": {
+    "3.5g": 14.0
+   }
+  },
+  {
+   "name": "Wedding Cake",
+   "brand": "Dakota Green Cultivators",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 27.68,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Garlic Mintz $100 Oz",
+   "brand": "Belushi farms",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 23.61,
+   "cbd": null,
+   "totalTerpenes": 1.37,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.27,
+    "Limonene": 0.23,
+    "Humulene": 0.14,
+    "Bisabolol": 0.08,
+    "Pinene": 0.06,
+    "Linalool": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Orange A Tang",
+   "brand": "1889 Farms",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 30.17,
+   "cbd": 0.0,
+   "totalTerpenes": 1.97,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.95,
+    "Limonene": 0.74,
+    "Humulene": 0.12,
+    "Pinene": 0.1,
+    "Linalool": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Blueberry Haze $100 Oz",
+   "brand": "Big Sioux Buds",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 22.74,
+   "cbd": 0.0,
+   "totalTerpenes": 2.07,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.17,
+    "Pinene": 0.57,
+    "Linalool": 0.12,
+    "Humulene": 0.11,
+    "Limonene": 0.1
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Lilac Diesel $75 Oz",
+   "brand": "Dakota Natural Solutions",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 24.04,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 4.0,
+    "3.5g": 15.0,
+    "7g": 25.0,
+    "14g": 45.0,
+    "28g": 75.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Godfather OG $100 Oz",
+   "brand": "Dakota Natural Solutions",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 21.57,
+   "cbd": null,
+   "totalTerpenes": 1.31,
+   "dominantTerpene": "Pinene",
+   "terpenes": {
+    "Pinene": 0.78,
+    "Myrcene": 0.32,
+    "Limonene": 0.11,
+    "Humulene": 0.06,
+    "Linalool": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Mimosa $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 22.94,
+   "cbd": null,
+   "totalTerpenes": 0.75,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.27,
+    "Pinene": 0.21,
+    "Myrcene": 0.15,
+    "Humulene": 0.09,
+    "Linalool": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Motorbreath",
+   "brand": "Belushi farms",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 28.87,
+   "cbd": null,
+   "totalTerpenes": 2.34,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.23,
+    "Limonene": 0.61,
+    "Humulene": 0.17,
+    "Pinene": 0.13,
+    "Linalool": 0.11,
+    "Bisabolol": 0.09
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Dulce De Fresa",
+   "brand": "Grass Root Gardens",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 25.31,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Pixy",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 33.2,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Candy Glue x Green Crack",
+   "brand": "1889 Farms",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 24.23,
+   "cbd": null,
+   "totalTerpenes": 1.62,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.8,
+    "Pinene": 0.26,
+    "Limonene": 0.16,
+    "Humulene": 0.15,
+    "Bisabolol": 0.13,
+    "Linalool": 0.12
+   },
+   "lineage": "Gorilla Glue #4 x Zkittlez x Green Crack",
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Lemondary",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.47,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": {
+    "3.5g": 20.0,
+    "28g": 120.0
+   }
+  },
+  {
+   "name": "Apples and Bananas",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 28.3,
+   "cbd": null,
+   "totalTerpenes": 3.34,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.71,
+    "Pinene": 0.63,
+    "Linalool": 0.12,
+    "Limonene": 0.06,
+    "Humulene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Animals XJ-13",
+   "brand": "605 Cannabis",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 28.35,
+   "cbd": null,
+   "totalTerpenes": 3.36,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 1.06,
+    "Pinene": 0.52,
+    "Linalool": 0.36,
+    "Myrcene": 0.14,
+    "Humulene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Gushers x Deep Space",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 28.18,
+   "cbd": 0.01,
+   "totalTerpenes": 1.95,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.59,
+    "Pinene": 0.27,
+    "Myrcene": 0.24,
+    "Linalool": 0.08,
+    "Humulene": 0.08
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Gluetini",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 27.72,
+   "cbd": 0.0,
+   "totalTerpenes": 2.8,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.77,
+    "Myrcene": 0.26,
+    "Linalool": 0.25,
+    "Pinene": 0.22,
+    "Humulene": 0.19,
+    "Bisabolol": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Dante's Inferno $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 23.04,
+   "cbd": 0.0,
+   "totalTerpenes": 0.54,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.19,
+    "Myrcene": 0.17,
+    "Humulene": 0.1,
+    "Pinene": 0.06,
+    "Linalool": 0.02
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Camp Comfort",
+   "brand": "Dakota Green Cultivators",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 29.71,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Permanent Marker",
+   "brand": "King of ReLeaf",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 32.17,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Sherb Cream Pie SHAKE",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Shake",
+   "thc": 27.55,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 10.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Smokey #5",
+   "brand": "Dakota Natural Growers",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 28.24,
+   "cbd": 0.0,
+   "totalTerpenes": 3.27,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 1.2,
+    "Myrcene": 0.49,
+    "Linalool": 0.44,
+    "Pinene": 0.34,
+    "Bisabolol": 0.1,
+    "Humulene": 0.09,
+    "Terpinolene": 0.02
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Tahoe OG",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 28.0,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Hamantaschen Cookies X Sherbanger",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 29.48,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "LA Kush",
+   "brand": "Big Sioux Bud",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 30.63,
+   "cbd": 0.02,
+   "totalTerpenes": 1.48,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.38,
+    "Limonene": 0.3,
+    "Linalool": 0.18,
+    "Pinene": 0.13,
+    "Humulene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Banana Tree",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 31.69,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Lime Tai $100 Oz",
+   "brand": "Big Sioux Bud",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 21.45,
+   "cbd": null,
+   "totalTerpenes": 2.63,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.83,
+    "Limonene": 0.18,
+    "Pinene": 0.18,
+    "Humulene": 0.05,
+    "Linalool": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Lotto 95",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 25.77,
+   "cbd": null,
+   "totalTerpenes": 1.41,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.62,
+    "Humulene": 0.27,
+    "Linalool": 0.23,
+    "Pinene": 0.2,
+    "Myrcene": 0.09
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Hot Mint Sundae SHAKE",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Shake",
+   "thc": 27.5,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0
+   },
+   "sale": {
+    "3.5g": 21.0
+   }
+  },
+  {
+   "name": "Black Cherry Guava $100 Oz",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 17.57,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "C.R.E.A.M $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 21.98,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Superboof",
+   "brand": "Big Sioux Buds",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 24.06,
+   "cbd": 0.01,
+   "totalTerpenes": 0.91,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.19,
+    "Myrcene": 0.15,
+    "Linalool": 0.12,
+    "Humulene": 0.06,
+    "Pinene": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Superboof",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 32.81,
+   "cbd": 0.0,
+   "totalTerpenes": 1.4,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.4,
+    "Myrcene": 0.35,
+    "Linalool": 0.21,
+    "Pinene": 0.13,
+    "Humulene": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Black Ice",
+   "brand": "605 Cannabis",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 28.2,
+   "cbd": null,
+   "totalTerpenes": 0.92,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.33,
+    "Pinene": 0.24,
+    "Humulene": 0.14,
+    "Myrcene": 0.12,
+    "Linalool": 0.09
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Blue Dream",
+   "brand": "605 Cannabis",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 23.64,
+   "cbd": 0.0,
+   "totalTerpenes": 3.59,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 2.39,
+    "Pinene": 0.66,
+    "Limonene": 0.11,
+    "Linalool": 0.1,
+    "Humulene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Tuscan Gelato",
+   "brand": "Big Sioux Buds",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 27.55,
+   "cbd": null,
+   "totalTerpenes": 2.02,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.57,
+    "Pinene": 0.14,
+    "Linalool": 0.13,
+    "Limonene": 0.09,
+    "Humulene": 0.06,
+    "Bisabolol": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Strada",
+   "brand": "605 Cannabis",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 28.25,
+   "cbd": null,
+   "totalTerpenes": 0.73,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.34,
+    "Myrcene": 0.12,
+    "Pinene": 0.12,
+    "Linalool": 0.08,
+    "Humulene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Ice Cream Cake x Kush Mintz",
+   "brand": "1889 Farms",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 26.14,
+   "cbd": 0.0,
+   "totalTerpenes": 1.55,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.59,
+    "Limonene": 0.26,
+    "Linalool": 0.1,
+    "Pinene": 0.1,
+    "Humulene": 0.09
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Sour Ghost Dubb $50 Oz",
+   "brand": "Dakota Natural Growers",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 12.14,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 4.0,
+    "3.5g": 15.0,
+    "7g": 20.0,
+    "14g": 30.0,
+    "28g": 50.0
+   },
+   "sale": null
+  },
+  {
+   "name": "OG Kush Breath $100 Oz",
+   "brand": "Belushi farms",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 19.06,
+   "cbd": null,
+   "totalTerpenes": 1.22,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.56,
+    "Limonene": 0.35,
+    "Humulene": 0.14,
+    "Linalool": 0.09,
+    "Pinene": 0.08
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Banana Dubb",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 28.56,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Black Skunk",
+   "brand": "Dakota Green Cultivators",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 24.82,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Tahoe Dubb",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 28.88,
+   "cbd": null,
+   "totalTerpenes": 2.93,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.04,
+    "Limonene": 0.8,
+    "Linalool": 0.35,
+    "Pinene": 0.26,
+    "Bisabolol": 0.1,
+    "Humulene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Rubbles Reefer",
+   "brand": "Garden Valley Agriculture",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 22.32,
+   "cbd": 0.01,
+   "totalTerpenes": 2.38,
+   "dominantTerpene": "Terpinolene",
+   "terpenes": {
+    "Terpinolene": 1.15,
+    "Myrcene": 0.31,
+    "Pinene": 0.18,
+    "Limonene": 0.06,
+    "Humulene": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Sherbert Haze",
+   "brand": "Big Sioux Bud",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 23.4,
+   "cbd": 0.01,
+   "totalTerpenes": 2.53,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.19,
+    "Linalool": 0.12,
+    "Limonene": 0.11,
+    "Pinene": 0.11,
+    "Humulene": 0.09
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Secret Formula",
+   "brand": "1889 Farms",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 27.15,
+   "cbd": 0.0,
+   "totalTerpenes": 1.4,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.43,
+    "Myrcene": 0.12,
+    "Linalool": 0.11,
+    "Pinene": 0.11,
+    "Humulene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Swampwater Fumez",
+   "brand": "King of ReLeaf",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 29.75,
+   "cbd": 0.01,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Cereal Milk $100 Oz",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.85,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Dry Ice SHAKE",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Shake",
+   "thc": 26.92,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0
+   },
+   "sale": {
+    "3.5g": 28.0
+   }
+  },
+  {
+   "name": "Blueberry Sprinklez $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 20.77,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Cherry Paloma $100 Oz",
+   "brand": "Big Sioux Extracts",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 20.02,
+   "cbd": 0.01,
+   "totalTerpenes": 1.35,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.38,
+    "Linalool": 0.16,
+    "Pinene": 0.16,
+    "Bisabolol": 0.08,
+    "Humulene": 0.07,
+    "Myrcene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Buena Mierda $100 Oz",
+   "brand": "Big Sioux Buds",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 22.58,
+   "cbd": 0.0,
+   "totalTerpenes": 1.08,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.66,
+    "Pinene": 0.15,
+    "Limonene": 0.12,
+    "Humulene": 0.09,
+    "Linalool": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Crunch Berries $100 Oz",
+   "brand": "Grass Root Gardens",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 15.62,
+   "cbd": 0.0,
+   "totalTerpenes": 1.89,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.89,
+    "Limonene": 0.43,
+    "Linalool": 0.34,
+    "Humulene": 0.15,
+    "Pinene": 0.08
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Strawberry Outlaw $100 Oz SHAKE",
+   "brand": "Grass Root Gardens",
+   "type": "Hybrid",
+   "form": "Shake",
+   "thc": 20.62,
+   "cbd": 0.0,
+   "totalTerpenes": 1.98,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.98,
+    "Limonene": 0.72,
+    "Pinene": 0.13,
+    "Linalool": 0.09,
+    "Humulene": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0
+   },
+   "sale": {
+    "3.5g": 10.5
+   }
+  },
+  {
+   "name": "GTZ #4",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 18.44,
+   "cbd": null,
+   "totalTerpenes": 2.83,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 2.36,
+    "Linalool": 0.19,
+    "Limonene": 0.18,
+    "Humulene": 0.05,
+    "Pinene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Toad Venom",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 32.69,
+   "cbd": 0.0,
+   "totalTerpenes": 3.42,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.54,
+    "Limonene": 0.39,
+    "Linalool": 0.36,
+    "Pinene": 0.14,
+    "Humulene": 0.13,
+    "Bisabolol": 0.12
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Hazy Z $100 Oz",
+   "brand": "Pure Bliss",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 17.89,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Cat-Eye SHAKE",
+   "brand": "Dakota Natural Growers",
+   "type": "Sativa",
+   "form": "Shake",
+   "thc": 14.65,
+   "cbd": null,
+   "totalTerpenes": 1.32,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.46,
+    "Limonene": 0.46,
+    "Humulene": 0.15,
+    "Linalool": 0.15,
+    "Pinene": 0.1
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0
+   },
+   "sale": {
+    "3.5g": 17.5
+   }
+  },
+  {
+   "name": "MAC 1",
+   "brand": "Terp City",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 27.43,
+   "cbd": 0.03,
+   "totalTerpenes": 1.3,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.68,
+    "Pinene": 0.26,
+    "Linalool": 0.16,
+    "Myrcene": 0.13,
+    "Humulene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Nevilles Katsu Kush",
+   "brand": "Garden Valley Agriculture",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 21.73,
+   "cbd": null,
+   "totalTerpenes": 1.06,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.21,
+    "Linalool": 0.14,
+    "Myrcene": 0.08,
+    "Pinene": 0.08,
+    "Humulene": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Beer for Breakfast",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.84,
+   "cbd": 0.0,
+   "totalTerpenes": 1.4,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.65,
+    "Linalool": 0.35,
+    "Pinene": 0.2,
+    "Myrcene": 0.17,
+    "Humulene": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Sugar Baby",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 29.63,
+   "cbd": null,
+   "totalTerpenes": 1.6,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.6,
+    "Bisabolol": 0.18,
+    "Humulene": 0.11,
+    "Limonene": 0.11,
+    "Linalool": 0.07,
+    "Pinene": 0.02
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Designated Driver",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 20.7,
+   "cbd": 0.0,
+   "totalTerpenes": 2.24,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 1.02,
+    "Myrcene": 0.46,
+    "Linalool": 0.34,
+    "Humulene": 0.22,
+    "Pinene": 0.2
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Miss Clementine x Sour Diesel",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 26.04,
+   "cbd": 0.0,
+   "totalTerpenes": 1.4,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.74,
+    "Myrcene": 0.35,
+    "Pinene": 0.16,
+    "Humulene": 0.09,
+    "Linalool": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Yogurt Dip",
+   "brand": "1889 Farms",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 29.66,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Lemon Tree x Sour Dubb",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 25.95,
+   "cbd": 0.01,
+   "totalTerpenes": 3.13,
+   "dominantTerpene": "Pinene",
+   "terpenes": {
+    "Pinene": 1.27,
+    "Myrcene": 1.26,
+    "Limonene": 0.31,
+    "Linalool": 0.08
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 55.0,
+    "14g": 100.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Sticky Maple",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 30.34,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Face Melt",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 29.57,
+   "cbd": null,
+   "totalTerpenes": 1.34,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.63,
+    "Linalool": 0.29,
+    "Pinene": 0.19,
+    "Myrcene": 0.12,
+    "Humulene": 0.11
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Trop Cookies $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 17.43,
+   "cbd": null,
+   "totalTerpenes": 0.3,
+   "dominantTerpene": "Humulene",
+   "terpenes": {
+    "Humulene": 0.09,
+    "Linalool": 0.08,
+    "Myrcene": 0.07,
+    "Limonene": 0.06
+   },
+   "lineage": "GSC x Tangie",
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "White Russian $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 21.37,
+   "cbd": null,
+   "totalTerpenes": 0.83,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.56,
+    "Limonene": 0.15,
+    "Linalool": 0.06,
+    "Pinene": 0.04,
+    "Humulene": 0.02
+   },
+   "lineage": "AK-47 x White Widow",
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Washout",
+   "brand": "Dakota Health and Wellness",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 26.98,
+   "cbd": 0.0,
+   "totalTerpenes": 1.44,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.74,
+    "Pinene": 0.33,
+    "Limonene": 0.06,
+    "Humulene": 0.05,
+    "Linalool": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Wagyu",
+   "brand": "1889 Farms",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 24.53,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Grape Kush",
+   "brand": "Garden Valley Agriculture",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 17.34,
+   "cbd": 0.05,
+   "totalTerpenes": 1.17,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.67,
+    "Linalool": 0.05,
+    "Humulene": 0.04,
+    "Limonene": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Sour Diesel x GMODD",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 23.18,
+   "cbd": 0.0,
+   "totalTerpenes": 1.88,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.78,
+    "Myrcene": 0.36,
+    "Humulene": 0.33,
+    "Bisabolol": 0.25,
+    "Pinene": 0.1,
+    "Linalool": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Blue Blooded Haze $75 Oz",
+   "brand": "Dakota Green Cultivators",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 19.38,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 4.0,
+    "3.5g": 15.0,
+    "7g": 25.0,
+    "14g": 45.0,
+    "28g": 75.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Legend Haze $100 Oz",
+   "brand": "Dakota Natural Solutions",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 24.39,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Hashburger",
+   "brand": "Big Sioux Buds",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 24.98,
+   "cbd": 0.0,
+   "totalTerpenes": 3.97,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 1.38,
+    "Myrcene": 1.13,
+    "Humulene": 0.24,
+    "Pinene": 0.18
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Rainbow Push Pop",
+   "brand": "1889 Farms",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 25.8,
+   "cbd": null,
+   "totalTerpenes": 1.39,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.59,
+    "Myrcene": 0.23,
+    "Pinene": 0.19,
+    "Linalool": 0.17,
+    "Humulene": 0.12,
+    "Bisabolol": 0.09
+   },
+   "lineage": "Orange Mints x TMZ",
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Dip N Dotz $100 Oz",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 17.94,
+   "cbd": null,
+   "totalTerpenes": 0.72,
+   "dominantTerpene": "Humulene",
+   "terpenes": {
+    "Humulene": 0.23,
+    "Linalool": 0.16,
+    "Myrcene": 0.13,
+    "Limonene": 0.12,
+    "Bisabolol": 0.06,
+    "Pinene": 0.02
+   },
+   "lineage": "Crunch Berriez x Fun Dip",
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Pebble Wreck $100 Oz",
+   "brand": "Big Sioux Buds",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.97,
+   "cbd": null,
+   "totalTerpenes": 1.39,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.56,
+    "Myrcene": 0.49,
+    "Humulene": 0.17,
+    "Pinene": 0.11,
+    "Linalool": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Mountain Girl",
+   "brand": "Pure Bliss",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 17.67,
+   "cbd": null,
+   "totalTerpenes": 0.98,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.39,
+    "Linalool": 0.28,
+    "Pinene": 0.09,
+    "Myrcene": 0.08,
+    "Humulene": 0.07,
+    "Bisabolol": 0.05,
+    "Caryophyllene Oxide": 0.02
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": {
+    "3.5g": 17.5,
+    "28g": 105.0
+   }
+  },
+  {
+   "name": "Fruity Pebbles $100 Oz",
+   "brand": "Dakota Green Cultivators",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 18.64,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Ocean Eye's $100 Oz",
+   "brand": "Dakota Green Cultivators",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 20.54,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "White Wedding $100 Oz",
+   "brand": "Big Sioux Bud",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 19.3,
+   "cbd": 0.0,
+   "totalTerpenes": 2.4,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.98,
+    "Humulene": 0.2,
+    "Linalool": 0.11,
+    "Limonene": 0.09,
+    "Pinene": 0.02
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Ghost Soda $100 Oz",
+   "brand": "Dakota Natural Solutions",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 18.79,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Mystic Mountain Blueberry $100 Oz",
+   "brand": "Pure Bliss",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 17.94,
+   "cbd": 0.0,
+   "totalTerpenes": 0.95,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.5,
+    "Linalool": 0.21,
+    "Pinene": 0.14,
+    "Humulene": 0.06,
+    "Myrcene": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "GovernMint Oasis",
+   "brand": "Big Sioux Bud",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 24.17,
+   "cbd": 0.0,
+   "totalTerpenes": 1.14,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.6,
+    "Humulene": 0.3,
+    "Pinene": 0.1,
+    "Myrcene": 0.09,
+    "Linalool": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Drunken Strawberry",
+   "brand": "Grass Root Gardens",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 29.58,
+   "cbd": null,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 15.0,
+    "3.5g": 40.0,
+    "7g": 70.0,
+    "14g": 130.0,
+    "28g": 220.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Pomelo Punch #8 $100 Oz",
+   "brand": "Grass Root Gardens",
+   "type": "Indica",
+   "form": "Flower",
+   "thc": 17.7,
+   "cbd": 0.0,
+   "totalTerpenes": 1.15,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.64,
+    "Limonene": 0.28,
+    "Linalool": 0.13,
+    "Humulene": 0.05,
+    "Pinene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 6.0,
+    "3.5g": 15.0,
+    "7g": 30.0,
+    "14g": 55.0,
+    "28g": 100.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Alien OG",
+   "brand": "Dakota Green Cultivators",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 32.1,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Cap Junky",
+   "brand": "Dakota Green Cultivators",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 29.74,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Cajun Mintz",
+   "brand": "Grass Root Gardens",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 26.49,
+   "cbd": 0.02,
+   "totalTerpenes": 2.23,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.86,
+    "Limonene": 0.71,
+    "Linalool": 0.44,
+    "Pinene": 0.13,
+    "Humulene": 0.09
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Dakota Gelato #41",
+   "brand": "Dakota Green Cultivators",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 26.31,
+   "cbd": 0.0,
+   "totalTerpenes": 2.1,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.6,
+    "Myrcene": 0.44,
+    "Pinene": 0.37,
+    "Linalool": 0.15,
+    "Humulene": 0.06
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Bananaconda",
+   "brand": "605 Cannabis",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 29.11,
+   "cbd": null,
+   "totalTerpenes": 1.93,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.01,
+    "Limonene": 0.38,
+    "Pinene": 0.15,
+    "Linalool": 0.09,
+    "Humulene": 0.05
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Super Buff Cherry",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 24.53,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Strawberry Fumez",
+   "brand": "King of ReLeaf",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 29.88,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 12.0,
+    "3.5g": 35.0,
+    "7g": 65.0,
+    "14g": 110.0,
+    "28g": 200.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Mad Honey",
+   "brand": "1889 Farms",
+   "type": "Sativa",
+   "form": "Flower",
+   "thc": 21.5,
+   "cbd": 0.0,
+   "totalTerpenes": null,
+   "dominantTerpene": null,
+   "terpenes": {},
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Scat Junky",
+   "brand": "Big Sioux Bud",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 27.12,
+   "cbd": 0.0,
+   "totalTerpenes": 2.57,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 1.67,
+    "Pinene": 0.42,
+    "Limonene": 0.15,
+    "Linalool": 0.1,
+    "Humulene": 0.03
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Skyfire OG Kush",
+   "brand": "Dakota Natural Growers",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 22.87,
+   "cbd": 0.01,
+   "totalTerpenes": 2.31,
+   "dominantTerpene": "Limonene",
+   "terpenes": {
+    "Limonene": 0.74,
+    "Myrcene": 0.68,
+    "Pinene": 0.27,
+    "Linalool": 0.23,
+    "Humulene": 0.04
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 10.0,
+    "3.5g": 30.0,
+    "7g": 50.0,
+    "14g": 90.0,
+    "28g": 170.0
+   },
+   "sale": null
+  },
+  {
+   "name": "Peach Crescendo",
+   "brand": "Big Sioux Bud",
+   "type": "Hybrid",
+   "form": "Flower",
+   "thc": 27.66,
+   "cbd": 0.0,
+   "totalTerpenes": 2.42,
+   "dominantTerpene": "Myrcene",
+   "terpenes": {
+    "Myrcene": 0.93,
+    "Limonene": 0.68,
+    "Pinene": 0.22,
+    "Linalool": 0.1,
+    "Humulene": 0.07
+   },
+   "lineage": null,
+   "prices": {
+    "1g": 9.0,
+    "3.5g": 25.0,
+    "7g": 45.0,
+    "14g": 80.0,
+    "28g": 150.0
+   },
+   "sale": null
+  }
+ ]
+}
