@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="graphite">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B0F">
+  <meta name="color-scheme" content="dark light">
+  <title>AiWidget — 20 AI visual trends, live</title>
+  <meta name="description" content="20 trending AI social-media visual formats, simulated live as stacked 3D boxes.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="apple-touch-icon" href="assets/logo.svg">
+  <script>
+    // Apply the saved theme before first paint.
+    try { var th = localStorage.getItem('aiw-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <img class="logo" src="assets/logo.svg" alt="" width="22" height="22">
+      <h1 class="wordmark">AiWidget</h1>
+      <p class="subtitle">20 AI visual trends, live.</p>
+    </div>
+    <div class="theme-picker" role="radiogroup" aria-label="Color theme"></div>
+  </header>
+
+  <main id="scene" class="scene" aria-label="AI visual trends"></main>
+
+  <p class="foot">Every preview is a procedural simulation drawn in your browser. No AI calls, no images.</p>
+
+  <div id="full" class="full" hidden role="dialog" aria-modal="true" aria-labelledby="full-title">
+    <div class="full-inner">
+      <canvas class="full-canvas"></canvas>
+      <button class="full-play" type="button" aria-label="Play animation" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="full-top">
+        <span id="full-title" class="full-label"></span>
+        <div class="full-tools">
+          <button class="tool" data-act="prev" type="button" aria-label="Previous widget" title="Previous (←)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="tool" data-act="next" type="button" aria-label="Next widget" title="Next (→)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="tool" data-act="pause" type="button" aria-label="Pause" title="Pause (Space)">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" class="fill"/></svg></button>
+          <button class="tool" data-act="save" type="button" aria-label="Save frame as PNG" title="Save frame (S)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+          <button class="tool full-close" data-act="close" type="button" aria-label="Close" title="Close (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </div>
+      <div class="full-bottom">
+        <div class="full-info">
+          <span class="full-cat"></span>
+          <p class="full-desc"></p>
+          <p class="full-try"></p>
+          <ul class="full-tags"></ul>
+        </div>
+        <div class="full-dock">
+          <div class="full-controls"></div>
+          <div class="seg speed" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-speed="2" aria-pressed="false">2×</button>
+          </div>
+        </div>
+      </div>
+      <p class="full-hint" aria-hidden="true">← → browse · Space pause · Esc close</p>
+    </div>
+  </div>
+
+  <noscript><p class="foot">AiWidget needs JavaScript to draw its previews.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+[
+  {
+    "id": "film-look",
+    "name": "Imperfect Film Look",
+    "category": "Photo style",
+    "description": "Photos made deliberately older, grainy and emotional.",
+    "accent": "#E8A15B",
+    "palette": [
+      "#2B1D14",
+      "#C9874A",
+      "#F2D8B0",
+      "#7A4E2D"
+    ],
+    "look": [
+      "film grain",
+      "light leaks",
+      "warm fade",
+      "soft halation"
+    ],
+    "motion": "An abstract portrait silhouette with animated grain, an orange light leak sweeping across every 4s, and a slight frame jitter.",
+    "full": "A toggle between clean and film plus a grain-intensity slider."
+  },
+  {
+    "id": "toy-box",
+    "name": "Toy-in-a-Box Figure",
+    "category": "Photo style",
+    "description": "You as a boxed action figure with accessories.",
+    "accent": "#FF4D6D",
+    "palette": [
+      "#FF4D6D",
+      "#FFD166",
+      "#FFFFFF",
+      "#1B1B1B"
+    ],
+    "look": [
+      "blister pack",
+      "plastic sheen",
+      "bold header bar",
+      "accessory slots"
+    ],
+    "motion": "A simple invented figure in a card-backed blister pack, with a specular shine sliding across the plastic and accessories popping in one by one.",
+    "full": "Type a name that prints on the box header."
+  },
+  {
+    "id": "chibi-avatar",
+    "name": "Chibi Avatar",
+    "category": "Photo style",
+    "description": "A big-head cute cartoon version of you.",
+    "accent": "#9B8CFF",
+    "palette": [
+      "#9B8CFF",
+      "#FFC8DD",
+      "#FFF5E1",
+      "#3D3A5C"
+    ],
+    "look": [
+      "pastel",
+      "thick outlines",
+      "oversized eyes",
+      "sparkle stickers"
+    ],
+    "motion": "An invented chibi character that blinks, tilts its head and has sparkles twinkling around it.",
+    "full": "Buttons to cycle hair and outfit colors."
+  },
+  {
+    "id": "movie-poster",
+    "name": "Fake Movie Poster",
+    "category": "Photo style",
+    "description": "Everyday photos turned into rom-com movie posters.",
+    "accent": "#F25C54",
+    "palette": [
+      "#1D1A2F",
+      "#F25C54",
+      "#F7B267",
+      "#FFFFFF"
+    ],
+    "look": [
+      "cinematic gradient",
+      "condensed title type",
+      "credits block",
+      "release date"
+    ],
+    "motion": "Two silhouettes in front of a sunset gradient, the title fading up and a lens flare drifting.",
+    "full": "Editable title and tagline text."
+  },
+  {
+    "id": "scrapbook",
+    "name": "Scrapbook Collage",
+    "category": "Photo style",
+    "description": "Handwritten notes, paper grain and tape over photos.",
+    "accent": "#C9B79C",
+    "palette": [
+      "#F3EBDD",
+      "#C9B79C",
+      "#6B8F71",
+      "#D96C4F"
+    ],
+    "look": [
+      "paper texture",
+      "washi tape",
+      "torn edges",
+      "handwritten script"
+    ],
+    "motion": "Polaroid frames drop in, rotate slightly and get taped down, while a doodle draws itself.",
+    "full": "Drag the frames around."
+  },
+  {
+    "id": "era-swap",
+    "name": "Y2K Era Swap",
+    "category": "Photo style",
+    "description": "Your photo restyled as the '70s, '90s or 2000s.",
+    "accent": "#00E5FF",
+    "palette": [
+      "#00E5FF",
+      "#FF00E5",
+      "#C0C0C0",
+      "#120024"
+    ],
+    "look": [
+      "chrome text",
+      "glossy gradients",
+      "low-res digicam date stamp"
+    ],
+    "motion": "A silhouette cycling through 3 era filters (70s warm, 90s VHS, Y2K chrome) every 2s with a glitch transition.",
+    "full": "An era picker."
+  },
+  {
+    "id": "younger-self",
+    "name": "Meet Your Younger Self",
+    "category": "Photo style",
+    "description": "The adult you hugging your childhood self.",
+    "accent": "#FFB4A2",
+    "palette": [
+      "#FFB4A2",
+      "#E5989B",
+      "#FFF1E6",
+      "#6D6875"
+    ],
+    "look": [
+      "soft warm light",
+      "gentle bloom",
+      "emotional and nostalgic"
+    ],
+    "motion": "A large and a small silhouette slowly move together into a hug as the light warms.",
+    "full": "A then / now crossfade slider."
+  },
+  {
+    "id": "time-machine",
+    "name": "Time Machine Aging",
+    "category": "Photo style",
+    "description": "The same face across every life stage.",
+    "accent": "#7BD389",
+    "palette": [
+      "#7BD389",
+      "#2E4032",
+      "#EAF4EA",
+      "#A3B18A"
+    ],
+    "look": [
+      "a clean grid of portraits with age labels"
+    ],
+    "motion": "A simple face icon morphs through child, teen, adult and elder, with the age counter ticking.",
+    "full": "An age scrubber slider."
+  },
+  {
+    "id": "sticker-cutout",
+    "name": "Sticker Cutout",
+    "category": "Photo style",
+    "description": "The subject cut out with a thick white sticker border.",
+    "accent": "#FFFFFF",
+    "palette": [
+      "#FFFFFF",
+      "#FFD60A",
+      "#3A86FF",
+      "#111111"
+    ],
+    "look": [
+      "white die-cut border",
+      "drop shadow",
+      "peel corner"
+    ],
+    "motion": "An outline traces around a shape, then the sticker lifts and its corner peels back.",
+    "full": "An export-as-PNG button that downloads the canvas."
+  },
+  {
+    "id": "snow-portrait",
+    "name": "Holiday Snow Portrait",
+    "category": "Seasonal",
+    "description": "A cozy winter portrait in falling snow.",
+    "accent": "#BDE0FE",
+    "palette": [
+      "#0D1B2A",
+      "#BDE0FE",
+      "#FFFFFF",
+      "#C1121F"
+    ],
+    "look": [
+      "night blue",
+      "bokeh lights",
+      "falling snow",
+      "warm scarf accent"
+    ],
+    "motion": "A parallax snowfall (3 layers) over a silhouette, with bokeh twinkle.",
+    "full": "Snow density control; tap to make a gust."
+  },
+  {
+    "id": "photo-to-video",
+    "name": "Photo-to-Video",
+    "category": "Video",
+    "description": "Still photos brought to life as short loops.",
+    "accent": "#4CC9F0",
+    "palette": [
+      "#4CC9F0",
+      "#4361EE",
+      "#F1FAEE",
+      "#1D3557"
+    ],
+    "look": [
+      "a subtle camera push-in",
+      "parallax depth layers"
+    ],
+    "motion": "A layered landscape (sky, hills, figure) with a slow Ken Burns zoom plus parallax.",
+    "full": "A still / alive toggle."
+  },
+  {
+    "id": "beat-morph",
+    "name": "Beat-Synced Morph",
+    "category": "Video",
+    "description": "Visuals that morph and flash with the music.",
+    "accent": "#B5179E",
+    "palette": [
+      "#B5179E",
+      "#7209B7",
+      "#F72585",
+      "#4CC9F0"
+    ],
+    "look": [
+      "neon",
+      "color-shift",
+      "pulse",
+      "strobing gradients"
+    ],
+    "motion": "A blob shape pulsing to a synthetic 120 BPM beat, with color hue-shifts on each downbeat.",
+    "full": "Optional WebAudio beat generator (muted by default; tap to unmute)."
+  },
+  {
+    "id": "figure-pov",
+    "name": "Collectible Figure POV",
+    "category": "Video",
+    "description": "A tiny desk figurine doing big things.",
+    "accent": "#FFBE0B",
+    "palette": [
+      "#FFBE0B",
+      "#FB5607",
+      "#8338EC",
+      "#F8F9FA"
+    ],
+    "look": [
+      "macro lens",
+      "shallow depth-of-field blur",
+      "tiny-hero framing"
+    ],
+    "motion": "An original small round mascot hops onto a vending machine and does a little victory spin.",
+    "full": "Tap to make it jump."
+  },
+  {
+    "id": "animal-jobs",
+    "name": "Animals With Day Jobs",
+    "category": "Video",
+    "description": "Surreal clips of animals working office jobs.",
+    "accent": "#06D6A0",
+    "palette": [
+      "#06D6A0",
+      "#118AB2",
+      "#EF476F",
+      "#F8F8F8"
+    ],
+    "look": [
+      "corporate fluorescent lighting",
+      "deadpan",
+      "cubicles"
+    ],
+    "motion": "A simple dolphin shape typing at a desk, with paper flying out of a printer.",
+    "full": "Cycle between animals (dolphin, cat, owl)."
+  },
+  {
+    "id": "dash-cam",
+    "name": "Animal Dash-Cam",
+    "category": "Video",
+    "description": "Fake security-camera footage of pets causing chaos.",
+    "accent": "#9EF01A",
+    "palette": [
+      "#9EF01A",
+      "#1B1B1B",
+      "#808080",
+      "#FF3B30"
+    ],
+    "look": [
+      "night-vision green",
+      "fisheye",
+      "timestamp",
+      "REC dot",
+      "scanlines"
+    ],
+    "motion": "A raccoon silhouette crosses the frame and knocks over a bin; the timestamp ticks; the REC dot blinks.",
+    "full": "Switch between doorbell, dash and nanny cam overlays."
+  },
+  {
+    "id": "fat-pet",
+    "name": "Fat Pet Prank",
+    "category": "Video",
+    "description": "Pets suddenly inflated for a reaction prank.",
+    "accent": "#FF8FAB",
+    "palette": [
+      "#FF8FAB",
+      "#FFE5EC",
+      "#FB6F92",
+      "#2B2D42"
+    ],
+    "look": [
+      "soft",
+      "comedic squash-and-stretch",
+      "rounded shapes"
+    ],
+    "motion": "A cat shape inflates to an absurd roundness, wobbles, then deflates.",
+    "full": "An inflate button with a bounce."
+  },
+  {
+    "id": "before-after",
+    "name": "Before / After Slider",
+    "category": "Post format",
+    "description": "Drag to compare the original with the AI version.",
+    "accent": "#F4F4F5",
+    "palette": [
+      "#F4F4F5",
+      "#18181B",
+      "#A1A1AA",
+      "#22D3EE"
+    ],
+    "look": [
+      "a minimal divider handle with BEFORE/AFTER tags"
+    ],
+    "motion": "The divider auto-sweeps left to right, revealing a flat scene vs a stylized scene.",
+    "full": "A draggable handle (pointer + touch)."
+  },
+  {
+    "id": "photo-dump",
+    "name": "Photo Dump Carousel",
+    "category": "Post format",
+    "description": "A swipeable set of mixed, casual shots.",
+    "accent": "#FFD6A5",
+    "palette": [
+      "#FFD6A5",
+      "#CAFFBF",
+      "#9BF6FF",
+      "#BDB2FF"
+    ],
+    "look": [
+      "4:5 tiles",
+      "page dots",
+      "casual pastel"
+    ],
+    "motion": "The carousel auto-slides through 6 tiles with dot indicators.",
+    "full": "A swipeable carousel with a 1/6 counter."
+  },
+  {
+    "id": "childhood-compare",
+    "name": "Childhood Comparison",
+    "category": "Post format",
+    "description": "Side-by-side posts of then vs now.",
+    "accent": "#E9C46A",
+    "palette": [
+      "#264653",
+      "#2A9D8F",
+      "#E9C46A",
+      "#F4A261"
+    ],
+    "look": [
+      "a split frame",
+      "a sepia left half",
+      "a vivid right half",
+      "year labels"
+    ],
+    "motion": "The left half fades in from sepia, the right pops in color, and the years count up (1999 to 2026).",
+    "full": "An editable then year."
+  },
+  {
+    "id": "infographic-carousel",
+    "name": "Infographic Carousel",
+    "category": "Post format",
+    "description": "Bold stat slides paired with AI art.",
+    "accent": "#3A86FF",
+    "palette": [
+      "#3A86FF",
+      "#FFBE0B",
+      "#FFFFFF",
+      "#0B0B0F"
+    ],
+    "look": [
+      "huge numerals",
+      "bold sans",
+      "1080×1350 safe area",
+      "progress bar"
+    ],
+    "motion": "A stat counts up (0 to 40%), a bar chart grows, then the slide advances.",
+    "full": "Arrow navigation through 4 slides."
+  }
+]

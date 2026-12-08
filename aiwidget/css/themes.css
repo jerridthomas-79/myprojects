@@ -1,0 +1,94 @@
+/*
+ * Color & design schemes.
+ * Every color the page chrome uses comes from these tokens. To add a scheme,
+ * copy a block, give it a new data-theme name and add it to js/themes.js.
+ *
+ * --face-base   color the accent is mixed toward for the box sides
+ * --tint-top    how much accent shows on the top face   (0–100%)
+ * --tint-side   how much accent shows on the side face  (0–100%)
+ */
+:root, [data-theme="graphite"] {
+  --bg: #0B0B0F;
+  --glow: #1A1A24;
+  --text: rgba(255,255,255,.92);
+  --text-2: rgba(255,255,255,.55);
+  --text-3: rgba(255,255,255,.3);
+  --hairline: rgba(255,255,255,.08);
+  --chip: rgba(255,255,255,.04);
+  --chip-border: rgba(255,255,255,.14);
+  --panel: rgba(18,18,24,.62);
+  --panel-border: rgba(255,255,255,.1);
+  --face-base: #0B0B0F;
+  --tint-top: 44%;
+  --tint-side: 28%;
+  --shadow: rgba(0,0,0,.5);
+  --scheme: dark;
+}
+[data-theme="midnight"] {
+  --bg: #070A12;
+  --glow: #121B33;
+  --text: rgba(232,240,255,.92);
+  --text-2: rgba(200,215,245,.55);
+  --text-3: rgba(200,215,245,.3);
+  --hairline: rgba(170,200,255,.09);
+  --chip: rgba(150,180,255,.05);
+  --chip-border: rgba(170,200,255,.16);
+  --panel: rgba(10,16,32,.65);
+  --panel-border: rgba(170,200,255,.12);
+  --face-base: #060914;
+  --tint-top: 38%;
+  --tint-side: 22%;
+  --shadow: rgba(0,0,10,.55);
+  --scheme: dark;
+}
+[data-theme="ink"] {
+  --bg: #000000;
+  --glow: #101010;
+  --text: rgba(255,255,255,.9);
+  --text-2: rgba(255,255,255,.5);
+  --text-3: rgba(255,255,255,.28);
+  --hairline: rgba(255,255,255,.07);
+  --chip: rgba(255,255,255,.03);
+  --chip-border: rgba(255,255,255,.12);
+  --panel: rgba(8,8,8,.7);
+  --panel-border: rgba(255,255,255,.09);
+  --face-base: #050505;
+  --tint-top: 12%;
+  --tint-side: 6%;
+  --shadow: rgba(0,0,0,.7);
+  --scheme: dark;
+}
+[data-theme="dusk"] {
+  --bg: #100C0F;
+  --glow: #261A20;
+  --text: rgba(255,244,240,.92);
+  --text-2: rgba(255,225,215,.55);
+  --text-3: rgba(255,225,215,.3);
+  --hairline: rgba(255,210,200,.08);
+  --chip: rgba(255,200,190,.04);
+  --chip-border: rgba(255,210,200,.15);
+  --panel: rgba(26,16,20,.65);
+  --panel-border: rgba(255,210,200,.1);
+  --face-base: #120B0E;
+  --tint-top: 48%;
+  --tint-side: 30%;
+  --shadow: rgba(10,0,4,.55);
+  --scheme: dark;
+}
+[data-theme="paper"] {
+  --bg: #EEECE7;
+  --glow: #FFFFFF;
+  --text: rgba(20,20,24,.92);
+  --text-2: rgba(20,20,24,.58);
+  --text-3: rgba(20,20,24,.35);
+  --hairline: rgba(0,0,0,.08);
+  --chip: rgba(0,0,0,.03);
+  --chip-border: rgba(0,0,0,.14);
+  --panel: rgba(18,18,24,.62);
+  --panel-border: rgba(255,255,255,.1);
+  --face-base: #FFFFFF;
+  --tint-top: 55%;
+  --tint-side: 75%;
+  --shadow: rgba(40,30,20,.18);
+  --scheme: light;
+}
