@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600">
-  <!-- PLACEHOLDER ART. Body shell only: speakers, display, knobs, switches, deck and keys are separate files placed by layout.js -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700">
+  <!-- PLACEHOLDER ART. Body shell only: speakers, display, knobs, switches, meters, deck and keys are separate files placed by layout.js -->
   <defs>
     <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#c9ccd1"/><stop offset=".08" stop-color="#9da1a8"/>
@@ -8,6 +8,12 @@
     <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#9ea2a8"/><stop offset="1" stop-color="#e2e4e7"/>
     </linearGradient>
+    <linearGradient id="bridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101418"/><stop offset="1" stop-color="#1c232b"/>
+    </linearGradient>
+    <radialGradient id="spill" cx=".5" cy=".5" r=".6">
+      <stop offset="0" stop-color="#4fb4ff" stop-opacity=".22"/><stop offset="1" stop-color="#4fb4ff" stop-opacity="0"/>
+    </radialGradient>
     <pattern id="grille" width="10" height="10" patternUnits="userSpaceOnUse">
       <rect width="10" height="10" fill="#26282c"/><circle cx="5" cy="5" r="2.2" fill="#111214"/>
     </pattern>
@@ -19,19 +25,25 @@
   <path d="M250 75 V40 Q250 14 280 14 H720 Q750 14 750 40 V75" fill="none" stroke="#2b2d31" stroke-width="22" stroke-linejoin="round"/>
   <path d="M250 75 V40 Q250 14 280 14 H720 Q750 14 750 40 V75" fill="none" stroke="#45484e" stroke-width="10"/>
   <!-- body -->
-  <rect x="10" y="62" width="980" height="528" rx="36" fill="#2b2d31"/>
-  <rect x="16" y="66" width="968" height="518" rx="32" fill="url(#shell)"/>
+  <rect x="10" y="62" width="980" height="628" rx="36" fill="#2b2d31"/>
+  <rect x="16" y="66" width="968" height="618" rx="32" fill="url(#shell)"/>
   <!-- top control strip -->
   <rect x="34" y="86" width="932" height="150" rx="18" fill="#3b3e44" stroke="#1d1e21" stroke-width="3"/>
+  <!-- meter bridge: dark glass strip with blue light spill behind the meters -->
+  <rect x="34" y="242" width="932" height="100" rx="12" fill="url(#bridge)" stroke="#0a0c0e" stroke-width="3"/>
+  <ellipse cx="158" cy="292" rx="150" ry="60" fill="url(#spill)"/>
+  <ellipse cx="500" cy="292" rx="230" ry="60" fill="url(#spill)"/>
+  <ellipse cx="842" cy="292" rx="150" ry="60" fill="url(#spill)"/>
   <!-- speaker grilles -->
-  <rect x="30" y="242" width="290" height="330" rx="24" fill="url(#grille)" stroke="#1b1c1f" stroke-width="4"/>
-  <rect x="680" y="242" width="290" height="330" rx="24" fill="url(#grille)" stroke="#1b1c1f" stroke-width="4"/>
+  <rect x="30" y="342" width="290" height="330" rx="24" fill="url(#grille)" stroke="#1b1c1f" stroke-width="4"/>
+  <rect x="680" y="342" width="290" height="330" rx="24" fill="url(#grille)" stroke="#1b1c1f" stroke-width="4"/>
   <!-- centre panel -->
-  <rect x="332" y="242" width="336" height="330" rx="16" fill="#46494f" stroke="#1d1e21" stroke-width="3"/>
-  <rect x="340" y="456" width="320" height="92" rx="8" fill="#26282c"/>
+  <rect x="332" y="342" width="336" height="330" rx="16" fill="#46494f" stroke="#1d1e21" stroke-width="3"/>
+  <rect x="340" y="556" width="320" height="92" rx="8" fill="#26282c"/>
   <!-- chrome trim + branding -->
-  <rect x="34" y="234" width="932" height="6" rx="3" fill="url(#chrome)"/>
-  <text x="500" y="572" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="15" letter-spacing="6" fill="#c9ccd1">STEREO RADIO CASSETTE</text>
-  <text x="80" y="562" font-family="Arial Black, Arial, sans-serif" font-size="12" letter-spacing="3" fill="#8a8e95">HI-FI</text>
-  <text x="920" y="562" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="12" letter-spacing="3" fill="#8a8e95">2-WAY</text>
+  <rect x="34" y="236" width="932" height="5" rx="2.5" fill="url(#chrome)"/>
+  <rect x="34" y="343" width="932" height="4" rx="2" fill="url(#chrome)" opacity=".8"/>
+  <text x="500" y="672" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="15" letter-spacing="6" fill="#c9ccd1">STEREO RADIO CASSETTE</text>
+  <text x="80" y="662" font-family="Arial Black, Arial, sans-serif" font-size="12" letter-spacing="3" fill="#8a8e95">HI-FI</text>
+  <text x="920" y="662" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="12" letter-spacing="3" fill="#8a8e95">2-WAY</text>
 </svg>

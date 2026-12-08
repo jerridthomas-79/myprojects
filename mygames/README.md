@@ -56,6 +56,7 @@ Your Spotify playlists as cassette cases stacked spine-out in a tape crate. Drag
 
 - Keys: previous, play, next, stop (pause), eject. Knobs: volume and tuning (scrub through the song). Switches: shuffle and repeat.
 - The tuner display shows the artist and song, and its needle follows the song's progress.
+- Meter bridge: two glowing analog VU meters and a 10-band LED EQ (`boombox/meters.js`). Spotify doesn't let web pages hear its audio, so by default they move to a simulated beat that follows play and pause; Settings can switch them to the microphone for real levels.
 - Uses the shared Spotify connection (see below). Playback control needs Spotify Premium and an open Spotify app (phone, computer or speaker).
 - Try it without Spotify: open `/boombox/?demo` or tap "Just look around".
 - All graphics are placeholders. `boombox/ASSETS.md` (and `boombox/assets/asset-map.json`) lists every graphic file with its repo path and rules; positions live in `boombox/layout.js`.

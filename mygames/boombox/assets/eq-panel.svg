@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 84" width="400" height="84">
+  <!-- PLACEHOLDER ART. EQ window behind the LED bars. Bars sit in the area x 22-378, y 8-66 (see layout.js "eq");
+       frequency labels along the bottom. -->
+  <rect x="0" y="0" width="400" height="84" rx="6" fill="#0b0f14"/>
+  <rect x="4" y="4" width="392" height="76" rx="4" fill="#06090d" stroke="#1d2a36"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="7.5" font-weight="700" fill="#5fb8ff" fill-opacity=".75"><text x="39.8" y="78" text-anchor="middle">32</text><text x="75.4" y="78" text-anchor="middle">64</text><text x="111.0" y="78" text-anchor="middle">125</text><text x="146.6" y="78" text-anchor="middle">250</text><text x="182.2" y="78" text-anchor="middle">500</text><text x="217.8" y="78" text-anchor="middle">1K</text><text x="253.4" y="78" text-anchor="middle">2K</text><text x="289.0" y="78" text-anchor="middle">4K</text><text x="324.6" y="78" text-anchor="middle">8K</text><text x="360.2" y="78" text-anchor="middle">16K</text></g>
+  <rect x="4" y="4" width="392" height="22" rx="4" fill="#fff" fill-opacity=".04"/>
+</svg>

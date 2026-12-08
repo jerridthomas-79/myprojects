@@ -68,6 +68,11 @@
     keys[k] = b;
   }
 
+  // Meter bridge (meters.js). Driven by a simulated beat, or the microphone if chosen in Settings.
+  const meters = window.createMeters({ root: bb, L, A, place, img, el,
+    getPlayback: () => ({ playing: !!(player && player.playing && deckTape), ms: progressNow(),
+      seed: player && player.track ? player.track.title + '|' + player.track.artist : '' }) });
+
   // =====================================================================
   // Cassettes
   // =====================================================================
@@ -476,6 +481,19 @@
   }
   $('spManage').href = SPOT.ACCOUNT_PAGE + '?return=' + encodeURIComponent(location.href.split('?')[0]);
   $('btnSettings').onclick = openSettings;
+
+  // Meter source setting (saved in this browser).
+  const METER_KEY = 'boom.meterSource';
+  async function chooseMeters(src, quiet) {
+    try { await meters.setSource(src); localStorage.setItem(METER_KEY, src); }
+    catch (e) {
+      await meters.setSource('sim'); localStorage.setItem(METER_KEY, 'sim');
+      if (!quiet) toast('Could not use the microphone (' + (e.name || e.message) + '). The meters stay on the simulated beat.', 6000);
+    }
+    document.querySelectorAll('input[name=meterSrc]').forEach((r) => { r.checked = r.value === meters.source; });
+  }
+  document.querySelectorAll('input[name=meterSrc]').forEach((r) => { r.onchange = () => chooseMeters(r.value); });
+  chooseMeters(localStorage.getItem(METER_KEY) === 'mic' ? 'mic' : 'sim', true);
   $('btnClose').onclick = () => $('settings').classList.add('hidden');
   $('btnSaveConnect').onclick = () => spotify.login();
   $('btnDisconnect').onclick = () => { $('settings').classList.add('hidden'); SPOT.disconnect(); };

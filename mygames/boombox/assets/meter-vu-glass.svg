@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 84" width="200" height="84">
+  <!-- PLACEHOLDER ART. Glass + bezel drawn over the VU face and needle. Keep the middle see-through. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <path fill="#2a2f36" fill-rule="evenodd" d="M6 0 H194 Q200 0 200 6 V78 Q200 84 194 84 H6 Q0 84 0 78 V6 Q0 0 6 0 Z M4 4 V80 H196 V4 Z"/>
+  <rect x="4" y="4" width="192" height="76" rx="4" fill="url(#g)"/>
+  <rect x="60" y="72" width="80" height="12" fill="#0b0f14"/>
+</svg>

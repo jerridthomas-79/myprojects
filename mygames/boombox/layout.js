@@ -1,12 +1,12 @@
 // Boombox layout: where each graphic sits.
-// All boombox coordinates are in the 1000 x 600 coordinate space of assets/boombox-body.svg.
+// All boombox coordinates are in the 1000 x 700 coordinate space of assets/boombox-body.svg.
 // When the body graphic is redrawn, move the parts here so they line up with it.
 // Cassette coordinates are in the 260 x 162 space of assets/cassette.svg.
 window.LAYOUT = {
-  body: { w: 1000, h: 600 },
+  body: { w: 1000, h: 700 },
 
-  speakerLeft:  { x: 40,  y: 250, w: 270, h: 270 },
-  speakerRight: { x: 690, y: 250, w: 270, h: 270 },
+  speakerLeft:  { x: 40,  y: 350, w: 270, h: 270 },
+  speakerRight: { x: 690, y: 350, w: 270, h: 270 },
 
   // Radio tuner display. Artist / song text is drawn inside "text"; the needle moves along "scale".
   display: { x: 330, y: 105, w: 340, h: 120,
@@ -19,12 +19,22 @@ window.LAYOUT = {
   switchShuffle: { x: 195, y: 130, w: 90, h: 50, label: 'SHUFFLE' },
   switchRepeat:  { x: 715, y: 130, w: 90, h: 50, label: 'REPEAT' },
 
+  // Meter bridge (glowing strip under the controls): two analog VU meters with a 10-band LED EQ between them.
+  // VU: the needle turns around a pivot below the face (outside the meter, so it is clipped), from minDeg (silence) to maxDeg (loud).
+  vuLeft:  { x: 58,  y: 250, w: 200, h: 84, label: 'L',
+    needle: { x: 98, y: 10, w: 4, h: 100 }, minDeg: -48, maxDeg: 48 },   // needle relative to the meter; pivot = its bottom centre
+  vuRight: { x: 742, y: 250, w: 200, h: 84, label: 'R',
+    needle: { x: 98, y: 10, w: 4, h: 100 }, minDeg: -48, maxDeg: 48 },
+  eq: { x: 300, y: 250, w: 400, h: 84,
+    bars: { x: 22, y: 8, w: 356, h: 58, count: 10 },   // relative to the EQ panel; bars are spread evenly across w
+    barW: 26, peakH: 4 },
+
   // Cassette deck: the window graphic, and the spot a cassette sits in once inserted.
-  deck:     { x: 345, y: 250, w: 310, h: 200 },
-  deckTape: { x: 370, y: 268, w: 260, h: 162 },
+  deck:     { x: 345, y: 350, w: 310, h: 200 },
+  deckTape: { x: 370, y: 368, w: 260, h: 162 },
 
   // Piano keys, left to right.
-  keys: { x: 345, y: 462, w: 310, h: 80, gap: 6,
+  keys: { x: 345, y: 562, w: 310, h: 80, gap: 6,
     order: ['prev', 'play', 'next', 'stop', 'eject'] },
 
   // Cassette shell (assets/cassette.svg, 260 x 162).

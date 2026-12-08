@@ -17,7 +17,7 @@ header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; flex: 1; font-famil
 main { max-width: 940px; margin: 0 auto; padding: 0 10px calc(env(safe-area-inset-bottom) + 30px); }
 
 /* ---------- Boombox (children are placed in % by app.js from layout.js) ---------- */
-.boombox { position: relative; width: 100%; aspect-ratio: 1000 / 600; user-select: none; -webkit-user-select: none; }
+.boombox { position: relative; width: 100%; aspect-ratio: 1000 / 700; user-select: none; -webkit-user-select: none; }
 .boombox > * { position: absolute; }
 .boombox .fill { width: 100%; height: 100%; display: block; }
 
@@ -56,6 +56,22 @@ main { max-width: 940px; margin: 0 auto; padding: 0 10px calc(env(safe-area-inse
 .key > img.icon { position: absolute; left: 50%; top: 42%; width: 42%; transform: translate(-50%, -50%); }
 .key:active, .key.down { transform: translateY(6%); }
 .key.latched { transform: translateY(6%); filter: brightness(.9); }
+
+/* ---------- Meter bridge ---------- */
+.vu { overflow: hidden; border-radius: 3%; }
+.vu > img, .vu-needle img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vu-needle { position: absolute; transform-origin: 50% 100%; will-change: transform; }
+.vu-label { position: absolute; left: 6%; top: 8%; font: italic 700 max(6px, 1.2cqw)/1 Georgia, serif; color: #0d2a47; }
+.vu-face { will-change: filter; }
+.eq-panel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eq-bars, .eq-band { position: absolute; }
+.eq-bars { filter: drop-shadow(0 0 2px rgba(110, 195, 255, .55)); }
+.eq-band img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.eq-band img.on { clip-path: inset(100% 0 0 0); }
+.eq-band img.peak { top: auto; bottom: 0; opacity: 0; }
+.radios { display: flex; flex-direction: column; gap: 8px; text-align: left; max-width: 380px; }
+.radios label { display: flex; gap: 8px; align-items: baseline; font-size: 15px; }
+.panel h3 { margin: 6px 0 0; }
 
 /* ---------- Cassette ---------- */
 .tape { position: relative; aspect-ratio: 260 / 162; container-type: inline-size; touch-action: pan-y; cursor: grab; }

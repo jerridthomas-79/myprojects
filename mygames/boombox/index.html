@@ -45,6 +45,12 @@
     <button id="btnDisconnect" class="link">Disconnect</button>
   </div>
   <p class="small dim">One Spotify connection works on every mygames page.</p>
+  <h3>Meters</h3>
+  <div class="radios">
+    <label><input type="radio" name="meterSrc" value="sim" checked> Simulated beat <span class="dim">(follows play and pause)</span></label>
+    <label><input type="radio" name="meterSrc" value="mic"> Microphone <span class="dim">(real levels from music playing out loud)</span></label>
+  </div>
+  <p class="small dim">Spotify doesn't let web pages hear its audio, so for real movement the page listens through the microphone. On an iPhone that is also playing the music, turning on the microphone may pause Spotify; press play again, or play the music on another device.</p>
   <a id="spManage" class="small" href="../spotify/">Client ID &amp; Spotify setup</a>
   <p class="small dim">Playback control needs Spotify Premium. Music plays on your Spotify app (phone, computer or speaker), so open Spotify there first.</p>
   <button id="btnClose" class="big">Done</button>
@@ -54,6 +60,7 @@
 
 <script src="../spotify/spotify.js"></script>
 <script src="layout.js"></script>
+<script src="meters.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 100" width="4" height="100">
+  <!-- PLACEHOLDER ART. VU needle. Rotates around its BOTTOM CENTRE (the pivot). Points straight up at 0 deg. -->
+  <path d="M1.4 0 H2.6 L3.4 100 H0.6 Z" fill="#1a1a1a"/>
+  <rect x="1.5" y="0" width="1" height="18" fill="#c0392b"/>
+</svg>
