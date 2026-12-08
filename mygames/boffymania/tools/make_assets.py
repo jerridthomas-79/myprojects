@@ -4,6 +4,7 @@
 The ASSETS list below is the single source of truth. Running this script:
   * writes assets/manifest.js  (what the game loads: files, sizes, animations, achievements)
   * writes ASSETS.md           (the asset list with ChatGPT prompts)
+  * writes CHATGPT_BRIEF.md    (step-by-step hand-off for ChatGPT, one chat per batch)
   * draws a simple placeholder PNG for every asset that does NOT exist yet
 
 Your own art is never overwritten unless you pass --force.
@@ -861,11 +862,129 @@ def write_docs():
     open(os.path.join(ROOT, "ASSETS.md"), "w").write("\n".join(L))
 
 
+# ==========================================================================
+# ChatGPT hand-off brief (CHATGPT_BRIEF.md)
+# ==========================================================================
+BATCHES = [
+    ("Boffy (top-down)", "Boffy, top-down gameplay frames",
+     "Attach your Boffy reference sheet (or a couple of the finished pictures in assets/boffy/, e.g. boffy_idle_01.png) "
+     "so he looks the same as the screen art.",
+     ["512×512 PNG, fully transparent background",
+      "Seen from directly above; Boffy walks toward the TOP edge (his face peeks toward the top)",
+      "Centered, whole body inside the canvas with about 6% margin on every side",
+      "Same size, position and proportions in every frame (they're shown one after another)",
+      "Thick white sticker outline, no ground shadow, no text"]),
+    ("Boffy (screens)", "Boffy, front-view poses for the title, cards and score bar",
+     "Attach your Boffy reference sheet so every pose matches.",
+     ["512×512 PNG (portraits 256×256), fully transparent background",
+      "Front view, facing the viewer; full body with feet touching the bottom of the canvas (about 4% margin)",
+      "Centered left-to-right; same size and scale as the other frames of the same animation",
+      "Portraits: head and shoulders filling the square",
+      "Thick white sticker outline, no ground shadow, no text"]),
+    ("Candy + pickups", "Candy bar minis and pickups",
+     "No reference needed. Ask for one image at a time.",
+     ["256×256 PNG, fully transparent background",
+      "The object fills the canvas with only a small margin (about 5%) — the game sizes it by the whole picture",
+      "Seen from above (lying on the floor), centered",
+      "No logos, brand names or text on wrappers",
+      "Thick white sticker outline, no ground shadow"]),
+    ("Toys", "Toy obstacles",
+     "No reference needed. Ask for one image at a time. Keep every toy generic: no brand names, logos or real characters.",
+     ["384×384 PNG, fully transparent background",
+      "Seen from directly above; anything that moves (car, figures, robot, dino, dart, teeth) points its FRONT toward the TOP edge",
+      "The toy fills the canvas with only a small margin (about 5%)",
+      "No logos, brand names or text (the wooden block's single letter A is the only exception)",
+      "Thick white sticker outline, no ground shadow"]),
+    ("Floors", "Level floors (one per level, they take turns)",
+     "No reference needed.",
+     ["1080×1920 PNG or JPG (9:16 portrait), OPAQUE — no transparency, no sticker outline",
+      "Top-down view filling the whole image, with a light baseboard frame about 1.5% wide around all four edges",
+      "Fairly plain and evenly lit so candy and toys stand out; no toys, furniture or people",
+      "The top ~13% sits under the score bar, so nothing important there"]),
+    ("Achievements", "Achievement badges",
+     "No reference needed. Ask for them one at a time but say they're a matching set.",
+     ["256×256 PNG, fully transparent background",
+      "A round medal with a short red-and-blue ribbon on top, centered, filling most of the canvas",
+      "One big simple picture in the middle that still reads at small size; numbers only where the prompt asks",
+      "All badges the same shape, size and gold rim so they look like a set",
+      "Thick white sticker outline, no ground shadow"]),
+    ("UI", "Title logo",
+     "No reference needed.",
+     ["1024×384 PNG (8:3), fully transparent background",
+      "Reads exactly Boffymania — check the spelling",
+      "Chunky rounded white letters with a royal-blue outline on a blue ribbon banner",
+      "Thick white sticker outline around the whole logo"]),
+]
+
+
+def art_status(a):
+    """'done' if the file is not the generated placeholder (different size than the placeholder)."""
+    path = os.path.join(ROOT, a["file"])
+    if not os.path.exists(path):
+        return "missing"
+    try:
+        from PIL import Image
+        w, h = Image.open(path).size
+    except Exception:
+        return "done"
+    pw, ph = a["size"]
+    if (w, h) == (pw, ph) or (a["anchor"] == "c" and w <= pw + 8 and h <= ph + 8):
+        return "todo"
+    return "done"
+
+
+def write_brief():
+    st = {a["key"]: art_status(a) for a in ASSETS}
+    todo = sum(1 for v in st.values() if v != "done")
+    L = ["# Boffymania: art brief for ChatGPT", "",
+         f"Hand this to ChatGPT to (re)make the game's pictures. {len(ASSETS)} pictures in all: "
+         f"**{len(ASSETS) - todo} done**, **{todo} still placeholders** (marked ⬜). Redo the done ones too if you like.", "",
+         "## How to use it", "",
+         "1. Work through the batches below, **one ChatGPT chat per batch** so each set stays consistent.",
+         "2. At the start of the chat, paste the batch's **setup message** (and attach the reference it mentions).",
+         "3. Then paste one picture's **prompt** at a time. Check the result against the batch's **must have** list;",
+         "   if it misses something, say what to fix (\"make the background transparent\", \"point it up\", \"less margin\").",
+         "4. Download it and save it with the **exact file name** shown, into the folder shown",
+         "   (`.png` preferred; `.webp` or `.jpg` with the same name also work).",
+         "5. Check it in the game: title screen → **🎨 Art** → **↻ Reload art**. The picture should say *new art*,",
+         "   and the Animations tab shows it moving at game size.", "",
+         "If you're handing this to Codex or another agent instead: the same rules apply; it must save each file over",
+         "the existing one in `boffymania/assets/…` without renaming anything, and must not edit `manifest.js`.", "",
+         "## Contents", ""]
+    for cat, title, _, _ in BATCHES:
+        items = [a for a in ASSETS if a["cat"] == cat]
+        left = sum(1 for a in items if st[a["key"]] != "done")
+        L.append(f"- [{title}](#{title.lower().replace(' ', '-').replace(',', '').replace('(', '').replace(')', '')}) — "
+                 f"{len(items)} picture{'s' if len(items) != 1 else ''}, {left} to do")
+    L.append("")
+    for cat, title, ref, must in BATCHES:
+        items = [a for a in ASSETS if a["cat"] == cat]
+        folder = os.path.dirname(items[0]["file"])
+        L += [f"## {title}", "", f"Folder: `boffymania/{folder}/`", "", "**Setup message** (paste once at the start of the chat):", "", "```"]
+        style = ("Cute bright cartoon style matching a plush-toy game, soft lighting." if cat == "Floors"
+                 else STYLE.replace("no text, ", "") if cat in ("Achievements", "UI") else STYLE)
+        setup = ("I'm making art for a cute mobile game called Boffymania. I'll ask for one picture at a time. "
+                 f"Every picture in this chat must follow these rules: {'; '.join(m.replace('—', '-') for m in must)}. "
+                 f"Art style: {style}")
+        if cat.startswith("Boffy"):
+            setup += f" The character is {BOFFY[len('Boffy: '):]}"
+        L += [setup, "```", "", f"Reference: {ref}", "", "**Must have** (check every picture):", ""]
+        L += [f"- {m}" for m in must]
+        L.append("")
+        for a in items:
+            mark = "✅ done" if st[a["key"]] == "done" else "⬜ to do"
+            name = os.path.basename(a["file"])
+            L += [f"### {mark} · `{name}`", "", f"{a['desc']}. Recommended size {a['rec'][0]}×{a['rec'][1]}; "
+                  f"shown {a['h']} px tall in the 540×960 game.", "", "```", prompt_for(a), "```", ""]
+    open(os.path.join(ROOT, "CHATGPT_BRIEF.md"), "w").write("\n".join(L))
+
+
 def main():
     force = "--force" in sys.argv
     docs_only = "--docs" in sys.argv
     write_manifest()
     write_docs()
+    write_brief()
     if docs_only:
         return
     made = 0
@@ -876,6 +995,7 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         draw(a).save(path)
         made += 1
+    write_brief()
     print(f"{len(ASSETS)} assets listed, {made} placeholder(s) drawn.")
 
 
