@@ -72,7 +72,13 @@
       const tryNext = () => {
         if (i >= EXTS.length) { A[k].missing = true; img[k] = im; return done(); }
         const f = EXTS[i++] ? stem + EXTS[i - 1] : base;
-        im.onload = () => { A[k].file = f + (bust ? `?v=${bust}` : ""); A[k].missing = false; img[k] = im; done(); };
+        im.onload = () => {
+          A[k].file = f + (bust ? `?v=${bust}` : ""); A[k].missing = false; img[k] = im;
+          // Centered sprites (candy, toys, badges) are trimmed to their visible outline, so empty margins in the
+          // art don't change how big they look. Boffy's top-down frames keep their canvas so frames line up.
+          if (A[k].anchor === "c" && !k.startsWith("boffy_top")) trim[k] = trimmed(im); else delete trim[k];
+          done();
+        };
         im.onerror = tryNext;
         im.src = f + (bust ? `?v=${bust}` : "");
       };
@@ -83,6 +89,27 @@
     return Promise.all(Object.keys(A).map((k) => loadOne(k, bust))).then(fillDomImages);
   }
   const ok = (k) => img[k] && img[k].complete && img[k].naturalWidth > 0;
+  const trim = {};
+  // Copy of a picture cut down to its non-transparent area (+2px). Returns null if the browser won't let us
+  // read the pixels (e.g. when the game is opened straight from a file instead of a web server).
+  function trimmed(im) {
+    try {
+      const W0 = im.naturalWidth, H0 = im.naturalHeight;
+      const c = document.createElement("canvas"); c.width = W0; c.height = H0;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, W0, H0).data;
+      let x0 = W0, y0 = H0, x1 = -1, y1 = -1;
+      for (let y = 0; y < H0; y++) for (let i = 0; i < W0; i++) {
+        if (d[(y * W0 + i) * 4 + 3] > 16) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return null;
+      x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(W0 - 1, x1 + 2); y1 = Math.min(H0 - 1, y1 + 2);
+      if (x1 - x0 + 1 >= W0 - 2 && y1 - y0 + 1 >= H0 - 2) return null; // nothing to trim
+      const o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+      o.getContext("2d").drawImage(im, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      return o;
+    } catch (e) { return null; }
+  }
   function fillDomImages() {
     document.querySelectorAll("img[data-key]").forEach((el) => { el.src = A[el.dataset.key]?.file || ""; });
   }
@@ -95,7 +122,8 @@
       c2.fillStyle = "#f0f"; c2.fillRect(x - h / 3, y - h / 2, h * 2 / 3, h);
       return;
     }
-    const im = img[k], w = h * im.naturalWidth / im.naturalHeight;
+    const im = trim[k] || img[k];
+    const w = h * (im.naturalWidth || im.width) / (im.naturalHeight || im.height);
     c2.save();
     c2.globalAlpha = o.alpha ?? 1;
     c2.translate(x, y);
