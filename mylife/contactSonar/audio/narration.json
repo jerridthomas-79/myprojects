@@ -1,0 +1,258 @@
+{
+ "duration": 498.28,
+ "recorded": "2026-12-03T17:23:20.263Z",
+ "cues": [
+  {
+   "slide": 1,
+   "t": 0.0
+  },
+  {
+   "slide": 2,
+   "t": 12.52
+  },
+  {
+   "slide": 3,
+   "t": 41.81
+  },
+  {
+   "slide": 4,
+   "t": 49.89
+  },
+  {
+   "slide": 5,
+   "t": 59.67
+  },
+  {
+   "slide": 6,
+   "t": 82.73
+  },
+  {
+   "slide": 7,
+   "t": 111.59
+  },
+  {
+   "slide": 8,
+   "t": 141.83
+  },
+  {
+   "slide": 9,
+   "t": 162.51
+  },
+  {
+   "slide": 10,
+   "t": 171.85
+  },
+  {
+   "slide": 11,
+   "t": 196.23
+  },
+  {
+   "slide": 12,
+   "t": 211.33
+  },
+  {
+   "slide": 13,
+   "t": 226.19
+  },
+  {
+   "slide": 14,
+   "t": 234.43
+  },
+  {
+   "slide": 15,
+   "t": 246.97
+  },
+  {
+   "slide": 16,
+   "t": 254.71
+  },
+  {
+   "slide": 17,
+   "t": 277.25
+  },
+  {
+   "slide": 18,
+   "t": 284.49
+  },
+  {
+   "slide": 19,
+   "t": 303.09
+  },
+  {
+   "slide": 20,
+   "t": 316.43
+  },
+  {
+   "slide": 21,
+   "t": 327.53
+  },
+  {
+   "slide": 22,
+   "t": 345.79
+  },
+  {
+   "slide": 23,
+   "t": 363.29
+  },
+  {
+   "slide": 24,
+   "t": 385.96
+  },
+  {
+   "slide": 25,
+   "t": 404.76
+  }
+ ],
+ "slides": [
+  {
+   "slide": 1,
+   "start": 0.0,
+   "end": 12.52,
+   "text": "Alright, contacts on our first product or module for a bigger idea, which we're just kind of dubbing project my life right now."
+  },
+  {
+   "slide": 2,
+   "start": 12.52,
+   "end": 41.81,
+   "text": "I want to make my contacts on my phone, a view from space that I can zoom in on, and then do stuff with, like, show certain contacts, don't show certain contacts, and then export those. Like, hey, if the wife needs the list for the Christmas card, I can take those contacts from my phone and export a quick file. I know I can do it another way, but this is way more cooler."
+  },
+  {
+   "slide": 3,
+   "start": 41.81,
+   "end": 49.89,
+   "text": "Put it on my GitHub. There's no backend static page. That way it's public. People can use it."
+  },
+  {
+   "slide": 4,
+   "start": 49.89,
+   "end": 59.67,
+   "text": "I put the pins in place. They shifted on the first deployment, and I told Claude to fix it, and he fixed it."
+  },
+  {
+   "slide": 5,
+   "start": 59.67,
+   "end": 82.73,
+   "text": "Address is hiding in notes. Well, sometimes on your contacts list, your contacts get messy. You know, you might have duplicates. You might have wrong addresses. You might have one with an address in notes, so I had it build a parser to look in the notes section if the address was empty and see if there was an address in notes, parse it out, and attempt to plot it."
+  },
+  {
+   "slide": 6,
+   "start": 82.73,
+   "end": 111.59,
+   "text": "I chose blue. I like blue. I also put the pin colors. You'll notice they're different colors. I actually have a scheme to the colors. They're dependent on the annual average temperature of the location of the address. So that's why the pins in Florida and Arizona are red. One in Texas is orange. Green on like the mid coast or the east coast, and then you get into the blues when you're up in the north Midwest."
+  },
+  {
+   "slide": 7,
+   "start": 111.59,
+   "end": 141.83,
+   "text": "You can grab from Google maps, or you can paste in coordinates or an address or anything into this system, and it'll try to geocode it. If it can't, it will get to the general area. And or you can just like navigate to where it is on the map and pin it and assign that location to any of your contacts that didn't resolve to a green check mark."
+  },
+  {
+   "slide": 8,
+   "start": 141.83,
+   "end": 162.51,
+   "text": "I'm a fun guy. People have moods. Some people are nerdy and probably in a nerd mode. Some people are party people like having good time. Some people are all about family. Some people are family. Some people are whatever. So we added moods. And that's kind of neat. And then"
+  },
+  {
+   "slide": 9,
+   "start": 162.51,
+   "end": 171.85,
+   "text": "The moods will show as we progress here later. And yeah,"
+  },
+  {
+   "slide": 10,
+   "start": 171.85,
+   "end": 196.23,
+   "text": "I didn't like just the text of contact sonar. Get it's plan word because it's contacts and sonar. So I just made the S right in the middle. I don't like the logo. It's kind of, you know, kitchen appliance looking or, I don't know, some kind of old people alert finder thing. So I will redo that. Anyway, we put a logo on there instead of text"
+  },
+  {
+   "slide": 11,
+   "start": 196.23,
+   "end": 211.33,
+   "text": "Add a hamburger menu so that we can share the VCF files. Basically the V cards. I first told an I call. So I was like, I can't figure out how to do your calendar into a contact. So I was like, Oh, my bad."
+  },
+  {
+   "slide": 12,
+   "start": 211.33,
+   "end": 226.19,
+   "text": "Troubleshooting. This save didn't work, but eventually it worked. We added the badges for the green check mark for verified address. If you hand placed or plotted one, I make that an orange pin. Yeah."
+  },
+  {
+   "slide": 13,
+   "start": 226.19,
+   "end": 234.43,
+   "text": "We fly to the best guess. Yep. And then you place the pin for manual ones."
+  },
+  {
+   "slide": 14,
+   "start": 234.43,
+   "end": 246.97,
+   "text": "I got rid of these license plates. I thought it would be cool at the top of the pins from like a really zoomed out view to just put like the state license plate in their name, but it looked kind of cheesy. So I got rid of the license plates"
+  },
+  {
+   "slide": 15,
+   "start": 246.97,
+   "end": 254.71,
+   "text": "I also didn't get to see the mood or the names when I zoomed way out. So we fixed that"
+  },
+  {
+   "slide": 16,
+   "start": 254.71,
+   "end": 277.25,
+   "text": "Dude, I totally thought it would be neat for like some people that live in mountainous areas to add some topology and elevation to like the wireframe map and street view and have the sonari type effect like blanket over that. Elevation change. So check it out."
+  },
+  {
+   "slide": 17,
+   "start": 277.25,
+   "end": 284.49,
+   "text": "It's a sonar man. I had to add a laser sweep. What else is there to it?"
+  },
+  {
+   "slide": 18,
+   "start": 284.49,
+   "end": 303.09,
+   "text": "Yeah. Timeline. Notice that elliptical circle at the bottom that says deck on it right now. And before it, we were just on the sweep. Next we're going to QA. I like the timeline, but this is really where we develop this presentation page."
+  },
+  {
+   "slide": 19,
+   "start": 303.09,
+   "end": 316.43,
+   "text": "Auto narration. That's what I'm testing out now. So if you're still with me at the five minute and 22nd mark good kudos to you for hitting the play button and not just advancing past it all."
+  },
+  {
+   "slide": 20,
+   "start": 316.43,
+   "end": 327.53,
+   "text": "I thought this template. This could be a really good template for a presentation deck. So I saved it as a skill. Which was super fast. It's not complicated been"
+  },
+  {
+   "slide": 21,
+   "start": 327.53,
+   "end": 345.79,
+   "text": "I had an issue like I signed in with my main account on Apple. And then I kept trying to open it on another device, but it was like choose a plan. I'm like, no, I already did, but it turned out I was signing in with the wrong login. So it was like your new got past that"
+  },
+  {
+   "slide": 22,
+   "start": 345.79,
+   "end": 363.29,
+   "text": "Oh, drop. Loop drop beacons. Think the division to exotic drops. If you don't know what I mean, just Google it. It looks really neat when this big beacon with like a cap on top with a logo shows up. So I added that effect"
+  },
+  {
+   "slide": 23,
+   "start": 363.29,
+   "end": 385.96,
+   "text": "And in the spirit of over designing stuff, I wanted to just test the waters to see what else I could do. So I said, hey, put like a semi transparent nebulous effect that rotates around the cap of the beacon. And use a complimentary color because I want to pick the colors and it worked. It looks kind of neat."
+  },
+  {
+   "slide": 24,
+   "start": 385.96,
+   "end": 404.76,
+   "text": "General under the hood stuff. The stack is simple. I did use some plug in API stuff for the maps and the train and various things. But for the most part, it's pretty simple and it allows V card in and out. So you can import to show on your map and export to share."
+  },
+  {
+   "slide": 25,
+   "start": 404.76,
+   "end": 498.28,
+   "text": "And what's next? This is all part of this bigger idea of my life. That's the project code name. I guess we can call it my life. Contact sonar is a product of my life or a module. However you want to call it. And I was kind of vision questing I guess that I would have some way to manage all the social stuff in my life into one cool like visualization. So this could plot not just contacts, but people or their photos vacation photos states that I've been to countries I visited places I've peed I don't know whatever you want. I want to make it customizable so that you can click on that temperature legend expand that out and toggle between different layers I guess or different features like maybe I have contacts. It's the contact sonar. Maybe I want to flip over in the my life suite to my vacation photos or something else I care about places that I want to go eat at, but I haven't been there yet. It doesn't matter. With AI the idea here is you could just talk to your phone or your agent and it can go update this with whatever you want it. You don't really have to do much work, but then you can just go visualize it and then share buttons to all your other socials I think would be cool. So that's what I built."
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+<!-- ===================== SCENE: GLOBE =====================
+ For stories about places: customers by city, offices, travel, a launch rolling out region by region.
+ A wireframe globe with a glowing outline, pins that rise as beams, sonar rings, a radar sweep and name tags.
+ Paste this whole block in place of the template's default SCENE <script>.
+
+ data-scene keys (all optional, numbers; omitted = 0 unless noted):
+   show   how many POINTS are visible (pins appear in list order; fractional fades the next one in)
+   beams  1 = pins rise as light beams        tags  1 = first-name + subtitle text at beam tips
+   rings  1 = sonar rings at the focus pin    sweep 1 = radar sweep at the focus pin
+   zoom   -1 (pull back, whole globe) … 0 (overview of CENTER) … 1 (street-level close-up of the focus pin)
+   focus  index into POINTS to fly toward when zoom > 0 (default 0)
+   extra  1 = gold EXTRA pins worldwide (a "what's next" reveal)   spin 1 = globe slowly turns
+   mono   1 = draw pins in the theme color instead of each point's own color
+-->
+<script>
+// ---- EDIT: the data ----
+const GLOBE={
+ center:[-97,38.5], // overview look-at [lon, lat]
+ // optional outline drawn on the globe (here: the contiguous US). Use [] for none.
+ outline:[[-124.7,48.4],[-123.9,46.2],[-124.1,42],[-124.2,40.4],[-122.4,37.8],[-120.6,34.6],[-117.1,32.5],[-114.7,32.7],[-111,31.3],[-108.2,31.3],[-106.5,31.8],[-104.5,29.6],[-103.1,29],[-101.4,29.8],[-99.5,27.5],[-97.4,25.9],[-97.2,27.8],[-94.7,29.4],[-93.8,29.7],[-90.2,29.1],[-89.4,30.2],[-87.6,30.3],[-85.3,29.7],[-84,30.1],[-82.7,28],[-81.6,25.1],[-80.1,25.8],[-80.6,28.4],[-81.4,30.7],[-79.2,33.2],[-75.5,35.3],[-76,37],[-75.2,38.8],[-74,40.5],[-71.9,41.3],[-70,41.7],[-70.6,42.7],[-70.2,43.7],[-67,44.8],[-67.8,47.1],[-69.2,47.4],[-71.5,45],[-74.9,45],[-76.8,43.6],[-79.1,43.3],[-79.8,42.3],[-83,42],[-82.4,43],[-83.5,46.1],[-84.6,46.5],[-88,48.2],[-89.6,48],[-95.2,49],[-123,49],[-124.7,48.4]],
+ points:[ // label, sub (small line under it), lon, lat, color (any CSS hex)
+  {label:'Seattle',sub:'Washington',lon:-122.33,lat:47.61,color:'#3f8cff'},
+  {label:'Denver',sub:'Colorado',lon:-104.99,lat:39.74,color:'#22d3ee'},
+  {label:'Austin',sub:'Texas',lon:-97.74,lat:30.27,color:'#ffb52e'},
+  {label:'Chicago',sub:'Illinois',lon:-87.63,lat:41.88,color:'#22b8ff'},
+  {label:'Miami',sub:'Florida',lon:-80.19,lat:25.76,color:'#ff5a3c'},
+  {label:'New York',sub:'New York',lon:-74.0,lat:40.71,color:'#3dff9a'}
+ ],
+ extra:[[-0.13,51.5],[2.35,48.86],[139.7,35.7],[-99.13,19.43],[151.2,-33.87],[28.98,41.0]]
+};
+Deck.start({
+ keys:['show','beams','tags','rings','sweep','zoom','extra','spin','mono','flon','flat'],
+ defaults:(i,s)=>{let j={};try{j=JSON.parse(s.dataset.scene||'{}')}catch(e){}const p=GLOBE.points[j.focus|0]||GLOBE.points[0]||{lon:GLOBE.center[0],lat:GLOBE.center[1]};return{flon:p.lon,flat:p.lat}},
+ draw(t,A,api){
+  const{g,W,H,D,calm,add,sub,mul,dot,cross,norm,rgba,mix,hex,pr,poly,GLOW}=api;
+  const v3=(lon,lat,r=1)=>{const a=lat*D,b=lon*D;return[r*Math.cos(a)*Math.sin(b),r*Math.sin(a),r*Math.cos(a)*Math.cos(b)]};
+  const basis=(lon,lat)=>{const a=lat*D,b=lon*D;return{e:[Math.cos(b),0,-Math.sin(b)],n:[-Math.sin(a)*Math.sin(b),Math.cos(a),-Math.sin(a)*Math.cos(b)],u:v3(lon,lat)}};
+  // camera
+  const zi=Math.max(0,A.zoom),zo=Math.max(0,-A.zoom);
+  let lon=GLOBE.center[0]+(A.flon-GLOBE.center[0])*zi,lat=GLOBE.center[1]+(A.flat-GLOBE.center[1])*zi;
+  lon+=(calm?0:Math.sin(t/9000)*6)*(1-zi)+A.spin*((t/140)%360)*(1-zi);
+  const tilt=10+52*zi,tgt=v3(lon,lat,zi),d=3.1-2.9*Math.pow(zi,.7)+2.6*zo;
+  const dir=norm(add(mul(v3(lon,lat),Math.cos(tilt*D)),mul(basis(lon,lat).n,-Math.sin(tilt*D))));
+  api.look(add(tgt,mul(dir,d)),tgt,1.05);
+  const cam=api.cam,facing=p=>dot(sub(p,cam.eye),p)<0;
+  // globe: true silhouette, graticule, outline
+  const L=Math.hypot(...cam.eye),eh=mul(cam.eye,1/L),cc=mul(eh,1/L),rad=Math.sqrt(1-1/(L*L));
+  const a1=norm(cross(eh,Math.abs(eh[1])<.9?[0,1,0]:[1,0,0])),a2=cross(eh,a1),limb=[];
+  for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;limb.push(add(cc,add(mul(a1,Math.cos(a)*rad),mul(a2,Math.sin(a)*rad))))}
+  g.fillStyle='#030d18';poly(limb,true);g.fill();g.strokeStyle=rgba(GLOW,.35);g.lineWidth=1.2;g.shadowColor=rgba(GLOW,.7);g.shadowBlur=18;g.stroke();g.shadowBlur=0;
+  const seg=(fn,a,b)=>{g.beginPath();let on=false;for(let x=a;x<=b;x+=4){const p=fn(x),q=facing(p)?pr(p):null;if(!q){on=false;continue}if(on)g.lineTo(q[0],q[1]);else{g.moveTo(q[0],q[1]);on=true}}g.stroke()};
+  g.lineWidth=.7;g.strokeStyle=rgba(GLOW,.12);
+  for(let la=-75;la<=75;la+=15)seg(l=>v3(l,la),-180,180);for(let lo=-180;lo<180;lo+=15)seg(l=>v3(lo,l),-88,88);
+  if(GLOBE.outline.length){g.lineWidth=1.3;g.strokeStyle=rgba(GLOBE.outline.length?GLOW:GLOW,.75);g.shadowColor=rgba(GLOW,.8);g.shadowBlur=8;poly(GLOBE.outline.map(([lo,la])=>v3(lo,la,1.001)).map(p=>facing(p)?p:null));g.stroke();g.shadowBlur=0}
+  // extra (gold) pins
+  if(A.extra>.01)for(const[lo,la]of GLOBE.extra){const p=v3(lo,la,1.002);if(!facing(p))continue;const q=pr(p);if(!q)continue;
+   g.fillStyle=`rgba(255,207,74,${A.extra})`;g.shadowColor='#ffcf4a';g.shadowBlur=12;g.beginPath();g.arc(q[0],q[1],3.4,0,7);g.fill();g.shadowBlur=0;
+   const ph=calm?.5:t/1600%1;g.strokeStyle=`rgba(255,207,74,${A.extra*.5*(1-ph)})`;g.beginPath();g.arc(q[0],q[1],3+12*ph,0,7);g.stroke()}
+  // rings + sweep at the focus pin
+  const b=basis(A.flon,A.flat),fp=GLOBE.points.find(p=>Math.abs(p.lon-A.flon)<1e-6&&Math.abs(p.lat-A.flat)<1e-6),fc=A.mono>.5||!fp?GLOW:hex(fp.color);
+  const R=.03+.012*zi,ring=(r,n=64)=>{const pts=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;pts.push(add(b.u,add(mul(b.e,Math.cos(a)*r),mul(b.n,Math.sin(a)*r))))}return pts};
+  if(facing(b.u)){
+   if(A.rings>.01)for(let k=0;k<3;k++){const q=calm?(k+1)/4:((t/2600)+k/3)%1;g.strokeStyle=rgba(fc,(1-q)*.9*A.rings);g.lineWidth=1.6;poly(ring(R*q+.0005));g.stroke()}
+   if(A.sweep>.01){const a0=calm?.7:(t/3200%1)*Math.PI*2,TR=75*D,at=a=>add(b.u,add(mul(b.e,Math.sin(a)*R),mul(b.n,Math.cos(a)*R)));
+    for(let i=0;i<15;i++){const a=a0-i*TR/15,pts=[b.u];for(let j=0;j<=3;j++)pts.push(at(a-TR/15*j/3));g.fillStyle=rgba(fc,.3*Math.pow(1-i/15,1.6)*A.sweep);poly(pts,true);g.fill()}
+    g.strokeStyle=rgba(fc,.95*A.sweep);g.lineWidth=2.2;g.shadowColor=rgba(fc,1);g.shadowBlur=10;poly([b.u,at(a0)]);g.stroke();g.shadowBlur=0}}
+  // pins & beams, far to near; then tags
+  const beamLen=(.035+.13*(1-zi))*A.beams+.0001,labels=[];
+  const items=GLOBE.points.map((p,i)=>({p,i,vis:Math.max(0,Math.min(1,A.show-i))})).filter(o=>o.vis>.01).map(o=>{const base=v3(o.p.lon,o.p.lat,1.001);return{...o,base,q:pr(base)}}).filter(o=>o.q&&facing(o.base)).sort((x,y)=>y.q[2]-x.q[2]);
+  for(const o of items){const c=A.mono>.5?GLOW:hex(o.p.color),isF=o.p===fp,qt=pr(v3(o.p.lon,o.p.lat,1+beamLen*(isF?1.25:1)));
+   if(A.beams>.01&&qt){const gr=g.createLinearGradient(o.q[0],o.q[1],qt[0],qt[1]);gr.addColorStop(0,rgba(c,.95*o.vis*A.beams));gr.addColorStop(1,rgba(c,.15*o.vis*A.beams));g.strokeStyle=gr;g.lineWidth=isF&&zi>.5?3:1.4;g.beginPath();g.moveTo(o.q[0],o.q[1]);g.lineTo(qt[0],qt[1]);g.stroke()}
+   g.fillStyle=rgba(c,o.vis);g.shadowColor=rgba(c,1);g.shadowBlur=10;g.beginPath();g.arc(o.q[0],o.q[1],isF?4:3,0,7);g.fill();g.shadowBlur=0;
+   if(!calm&&A.beams<.5){const ph=(t/2200+o.i*.13)%1;g.strokeStyle=rgba(c,(1-ph)*.6*o.vis);g.lineWidth=1;g.beginPath();g.arc(o.q[0],o.q[1],3+ph*14,0,7);g.stroke()}
+   const tip=A.beams>.01&&qt?qt:o.q;labels.push({o,c,x:tip[0],y:tip[1]})}
+  if(A.tags>.02){const boxes=[];g.textAlign='center';
+   for(const{o,c,x,y}of labels.reverse()){if(y>api.dialTop()-20)continue;g.font='600 13px "Chakra Petch",sans-serif';const w=g.measureText(o.p.label).width+8,h=30,bx=x-w/2,by=y-h-2;
+    if(boxes.some(r=>bx<r[2]&&bx+w>r[0]&&by<r[3]&&by+h>r[1]))continue;boxes.push([bx,by,bx+w,by+h]);
+    g.globalAlpha=A.tags*o.vis;g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fff';g.fillText(o.p.label,x,by+14);
+    if(o.p.sub){g.font='600 9px Inter,sans-serif';g.fillStyle=rgba(c,1);g.fillText(o.p.sub,x,by+26)}g.shadowBlur=0;g.globalAlpha=1}}
+ }
+});
+</script>
