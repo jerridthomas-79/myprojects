@@ -1,43 +1,66 @@
-/* Boffymania — Boffy the sloth strolls up the street giving kids hugs, high fives and candy.
- * All pictures come from assets/manifest.js (see ASSETS.md). Tuning values are in CFG. */
+/* Boffymania — Boffy the sloth roams the playroom grabbing candy bar minis before the timer runs out,
+ * dodging an ever-growing army of toys. All pictures come from assets/manifest.js (see ASSETS.md).
+ * Tuning values are in CFG and levelCfg(). */
 (() => {
   "use strict";
 
   const W = 540, H = 960;
+  const ARENA = { x0: 26, y0: 124, x1: 514, y1: 934 }; // walkable floor (the score bar covers the top)
   const CFG = {
-    boffyY: 770,              // Boffy's feet (game px from top)
-    minX: 70, maxX: 470,      // how far Boffy can walk left/right
-    moveSpeed: 420,           // px/s sideways with keys
-    startSpeed: 120,          // street scroll px/s
-    maxSpeed: 300,
-    speedUp: 2.2,             // px/s gained per second played
-    kidX: [100, 440],         // kids stand on the sidewalks
-    reachX: 170, reachY: 85,  // how close Boffy must be to help a kid
-    kidGap: [230, 340],       // distance between kids (shrinks as speed rises)
-    obstacleGap: [300, 520],
-    bagGap: [700, 1000],
+    speed: 250,             // Boffy's top speed (px/s)
+    accel: 12,              // how quickly Boffy reaches the stick's speed (lower = floatier)
+    slipAccel: 1.4,         // ...while sliding on marbles
+    slipTime: 1.2,
+    sneakerBoost: 1.5, sneakerTime: 6,
+    r: 26,                  // Boffy's collision radius
+    turnRate: 12,           // how fast Boffy turns to face where he's going
+    stick: 70,              // joystick radius (game px)
     lives: 3, maxLives: 5,
-    candy: 3, maxCandy: 9, bagCandy: 3,
-    points: 100, comboStep: 5, // multiplier goes up every 5 in a row
-    heartChance: 0.12,         // chance a pickup is a heart instead of a candy bag
-    hurtTime: 0.9, invulnTime: 1.6,
+    chainWindow: 1.6,       // seconds between grabs to keep a chain going
+    pointsMini: 10, pointsGold: 50, bagMinis: 5,
+    clockBonus: 5,
+    hurtTime: 0.55, invulnTime: 1.6, dropOnHit: 2,
   };
-  const KINDS = ["hug", "five", "candy"];
-  const KIDS = ["kid1", "kid2", "kid3", "kid4", "kid5", "kid6"];
-  const OBSTACLES = ["obstacle_puddle", "obstacle_cone", "obstacle_skateboard", "obstacle_banana"];
+  // Level recipe: time, goal, how many minis lie on the floor at once, and how many of each toy.
+  function levelCfg(L) {
+    const n = (from, ...more) => (L >= from ? 1 + more.filter((m) => L >= m).length : 0);
+    return {
+      time: 45,
+      goal: Math.min(50, 20 + (L - 1) * 3),
+      field: 6 + Math.min(L, 5),
+      floor: `bg_floor_${((L - 1) % 3) + 1}`,
+      toys: {
+        brick: 2 + Math.min(L, 7),
+        racecar: n(2, 6, 9),
+        ball: n(3, 8),
+        marbles: n(3, 7),
+        soldier: n(4, 9),
+        barbarian: n(5, 10),
+        top: n(6),
+        teeth: n(6, 10),
+        robot: n(7, 11),
+        block: L >= 7 ? 2 + (L >= 9 ? 1 : 0) : 0,
+        dino: n(8, 12),
+      },
+    };
+  }
 
   const A = window.BOFFY_ASSETS || {};
   const ANIMS = window.BOFFY_ANIMS || {};
+  const TOYINFO = window.BOFFY_TOYS || {};
   const $ = (id) => document.getElementById(id);
   const canvas = $("game"), ctx = canvas.getContext("2d");
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[(Math.random() * arr.length) | 0];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const angTo = (a, b) => Math.atan2(b.x - a.x, -(b.y - a.y)); // 0 = up
+  const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
   // ---------------------------------------------------------------- assets
-  const img = {};
   // Loads every picture in the manifest. If the listed file is missing, the same name is tried as
-  // .webp/.jpg/.jpeg too, so art saved in another format still works. bust=true skips the browser cache.
+  // .webp/.jpg/.jpeg too, so art saved in another format still works. bust skips the browser cache.
+  const img = {};
   const EXTS = ["", ".webp", ".jpg", ".jpeg"];
   const ORIG = {};
   function loadOne(k, bust) {
@@ -60,25 +83,28 @@
     return Promise.all(Object.keys(A).map((k) => loadOne(k, bust))).then(fillDomImages);
   }
   const ok = (k) => img[k] && img[k].complete && img[k].naturalWidth > 0;
-  // Draw a sprite by its manifest height, anchored at bottom-center (x, y).
-  function spr(k, x, y, scale = 1, flip = false, alpha = 1) {
-    const h = ((A[k] && A[k].h) || 64) * scale;
-    if (!ok(k)) { // missing file: magenta box with its name so it's easy to spot
-      ctx.fillStyle = "#f0f"; ctx.fillRect(x - h / 3, y - h, h * 2 / 3, h);
-      ctx.fillStyle = "#000"; ctx.font = "10px sans-serif"; ctx.textAlign = "center"; ctx.fillText(k, x, y - h / 2);
-      return;
-    }
-    const im = img[k], w = h * im.naturalWidth / im.naturalHeight;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(x, y);
-    if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(im, -w / 2, -h, w, h);
-    ctx.restore();
-  }
   function fillDomImages() {
     document.querySelectorAll("img[data-key]").forEach((el) => { el.src = A[el.dataset.key]?.file || ""; });
   }
+  // Draw a picture at its manifest size. anchor 'c' = (x, y) is its center and it can rotate (0 = pointing up);
+  // anchor 'b' = (x, y) is its bottom-center point.
+  function spr(k, x, y, o = {}, c2 = ctx) {
+    const a = A[k];
+    const h = ((a && a.h) || 64) * (o.scale || 1);
+    if (!ok(k)) {
+      c2.fillStyle = "#f0f"; c2.fillRect(x - h / 3, y - h / 2, h * 2 / 3, h);
+      return;
+    }
+    const im = img[k], w = h * im.naturalWidth / im.naturalHeight;
+    c2.save();
+    c2.globalAlpha = o.alpha ?? 1;
+    c2.translate(x, y);
+    if (o.ang) c2.rotate(o.ang);
+    if (a.anchor === "c") c2.drawImage(im, -w / 2, -h / 2, w, h);
+    else c2.drawImage(im, -w / 2, -h, w, h);
+    c2.restore();
+  }
+  const sizeOf = (k) => (A[k] && A[k].h) || 50;
 
   // ---------------------------------------------------------------- sound (tiny synth, no files)
   let actx = null, soundOn = localStorage.getItem("boffy.sound") !== "off";
@@ -94,12 +120,15 @@
     } catch (e) { /* audio not available */ }
   }
   const sfx = {
-    good: (n) => [0, 4, 7, 12].forEach((s, i) => tone(523 * Math.pow(2, (s + Math.min(n, 8)) / 12), 0.14, "triangle", 0.12, i * 0.06)),
-    wrong: () => { tone(330, 0.12, "square", 0.06); tone(262, 0.18, "square", 0.06, 0.1); },
-    bump: () => tone(160, 0.3, "sawtooth", 0.12, 0, 0.4),
-    miss: () => tone(392, 0.35, "sine", 0.12, 0, 0.6),
+    grab: (c) => tone(660 * Math.pow(2, Math.min(c, 12) / 12), 0.09, "triangle", 0.1),
+    gold: () => [0, 4, 7, 12].forEach((s, i) => tone(784 * Math.pow(2, s / 12), 0.12, "triangle", 0.1, i * 0.05)),
     pickup: () => { tone(880, 0.08, "triangle", 0.1); tone(1320, 0.1, "triangle", 0.1, 0.07); },
-    empty: () => tone(200, 0.15, "square", 0.05),
+    hurt: () => tone(180, 0.3, "sawtooth", 0.12, 0, 0.4),
+    slip: () => tone(500, 0.25, "sine", 0.06, 0, 1.8),
+    dart: () => tone(900, 0.08, "square", 0.04, 0, 0.5),
+    tick: () => tone(1000, 0.04, "square", 0.04),
+    goal: () => [0, 7, 12].forEach((s, i) => tone(523 * Math.pow(2, s / 12), 0.15, "triangle", 0.12, i * 0.08)),
+    clear: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(523 * Math.pow(2, s / 12), 0.2, "triangle", 0.12, i * 0.09)),
     achieve: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(659 * Math.pow(2, s / 12), 0.18, "sine", 0.1, i * 0.07)),
     over: () => [0, -3, -7, -12].forEach((s, i) => tone(392 * Math.pow(2, s / 12), 0.3, "triangle", 0.12, i * 0.2)),
   };
@@ -108,42 +137,43 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } };
   const MAX_SCORES = 10;
-  let scores = load("boffy.scores", []);          // [{name, score, kids, combo, date}]
-  let stats = load("boffy.stats", {});            // lifetime totals: games, hugs, fives, candies, bags, kids
-  let unlocked = load("boffy.ach", {});           // {achievementId: unlock time}
+  let scores = load("bm.scores", []);      // [{name, score, minis, level, date}]
+  let stats = load("bm.stats", {});        // lifetime totals: games, minis, bricks
+  let unlocked = load("bm.ach", {});       // {achievementId: unlock time}
   const ACH = window.BOFFY_ACHIEVEMENTS || [];
 
-  // Unlock rules. g = this walk, t = lifetime totals (including this walk).
+  // Unlock rules. g = this game, t = lifetime totals (including this game).
   const RULES = {
-    first_hug:   (g) => g.hugs >= 1,
-    first_five:  (g) => g.fives >= 1,
-    first_candy: (g) => g.candies >= 1,
-    combo5:      (g) => g.bestCombo >= 5,
-    combo10:     (g) => g.bestCombo >= 10,
-    combo20:     (g) => g.bestCombo >= 20,
-    kids25:      (g) => g.kidsHappy >= 25,
-    kids50:      (g) => g.kidsHappy >= 50,
-    score1000:   (g) => g.score >= 1000,
-    score5000:   (g) => g.score >= 5000,
-    score10000:  (g) => g.score >= 10000,
-    tiptoe:      (g) => g.score >= 1000 && g.bumps === 0,
-    big_heart:   (g) => g.lives >= 5,
-    marathon:    (g) => g.t >= 120,
-    hugs100:     (g, t) => t.hugs >= 100,
-    bags50:      (g, t) => t.bags >= 50,
-    games10:     (g, t) => t.games >= 10,
+    first_mini: (g) => g.minis >= 1,
+    minis50:    (g) => g.minis >= 50,
+    minis150:   (g) => g.minis >= 150,
+    gold:       (g) => g.golds >= 1,
+    chain10:    (g) => g.bestChain >= 10,
+    level3:     (g) => g.cleared >= 3,
+    level5:     (g) => g.cleared >= 5,
+    level10:    (g) => g.cleared >= 10,
+    perfect:    (g) => g.perfects >= 1,
+    speedy:     (g) => g.speedy,
+    score2000:  (g) => g.score >= 2000,
+    score10000: (g) => g.score >= 10000,
+    score25000: (g) => g.score >= 25000,
+    big_heart:  (g) => g.lives >= 5,
+    bricks10:   (g, t) => t.bricks >= 10,
+    minis1000:  (g, t) => t.minis >= 1000,
+    games10:    (g, t) => t.games >= 10,
   };
-  const STAT_KEYS = ["hugs", "fives", "candies", "bags", "kidsHappy"];
-  function lifetime() { // saved totals + this walk so far
+  const STAT_KEYS = ["minis", "bricks"];
+  function lifetime() {
     const t = { games: stats.games || 0 };
     for (const k of STAT_KEYS) t[k] = (stats[k] || 0) + (S && !S.folded ? S[k] : 0);
     return t;
   }
   function checkAchievements() {
+    if (!S) return;
     const t = lifetime();
     for (const a of ACH) {
       if (unlocked[a.id] || !RULES[a.id] || !RULES[a.id](S, t)) continue;
-      unlocked[a.id] = Date.now(); save("boffy.ach", unlocked);
+      unlocked[a.id] = Date.now(); save("bm.ach", unlocked);
       S.newAch.push(a.id);
       toastQueue.push(a);
     }
@@ -156,18 +186,18 @@
     if (!a) return;
     $("toastImg").src = A[`badge_${a.id}`]?.file || "";
     $("toastName").textContent = a.name;
-    const el = $("toast"); el.hidden = true; void el.offsetWidth; el.hidden = false; // restart animation
+    const el = $("toast"); el.hidden = true; void el.offsetWidth; el.hidden = false;
     toastT = 2.6;
     sfx.achieve();
   }
 
   const qualifies = (score) => score > 0 && (scores.length < MAX_SCORES || score > scores[scores.length - 1].score);
   function addScore(name, g) {
-    const entry = { name, score: g.score, kids: g.kidsHappy, combo: g.bestCombo, date: Date.now() };
+    const entry = { name, score: g.score, minis: g.minis, level: g.level, date: Date.now() };
     scores.push(entry);
     scores.sort((a, b) => b.score - a.score || a.date - b.date);
     scores = scores.slice(0, MAX_SCORES);
-    save("boffy.scores", scores);
+    save("bm.scores", scores);
     return entry;
   }
   function renderScores(ol, highlight) {
@@ -175,9 +205,9 @@
     scores.forEach((e, i) => {
       const li = document.createElement("li");
       if (e === highlight) li.className = "me";
-      const cells = [[`${i + 1}`, "rk"], [e.name, "nm"], [e.score.toLocaleString(), "sc"], [`${e.kids} kids`, "kd"]];
+      const cells = [[`${i + 1}`, "rk"], [e.name, "nm"], [e.score.toLocaleString(), "sc"], [`lvl ${e.level}`, "kd"]];
       for (const [txt, cls] of cells) { const sp = document.createElement("span"); sp.className = cls; sp.textContent = txt; li.append(sp); }
-      li.title = `${new Date(e.date).toLocaleDateString()} · best combo ${e.combo}`;
+      li.title = `${new Date(e.date).toLocaleDateString()} · ${e.minis} minis`;
       ol.append(li);
     });
   }
@@ -198,258 +228,379 @@
 
   // ---------------------------------------------------------------- state
   let S = null;            // current game, or null on the title screen
-  let mode = "loading";    // loading | title | play | pause | over
-  let best = Math.max(+localStorage.getItem("boffy.best") || 0, scores[0]?.score || 0);
-  let scroll = 0;          // background offset (keeps moving on the title screen)
+  let mode = "loading";    // loading | title | intro | play | pause | clear | over | scores | ach | art
+  let best = load("bm.best", 0);
   let titleT = 0;
 
   function newGame() {
     S = {
-      t: 0, speed: CFG.startSpeed, dist: 0, score: 0, kidsHappy: 0, combo: 0, bestCombo: 0,
-      hugs: 0, fives: 0, candies: 0, bags: 0, bumps: 0, newAch: [], saved: false,
-      lives: CFG.lives, candy: CFG.candy,
-      x: W / 2, targetX: W / 2, dir: 0, facing: false,
-      anim: "idle", animT: 0, actT: 0, hurtT: 0, invulnT: 0, sadT: 0,
-      kids: [], obs: [], items: [], deco: [], fx: [], texts: [],
-      nextKid: 200, nextOb: 600, nextBag: 500, nextDeco: 0,
-      shake: 0,
+      level: 0, score: 0, lives: CFG.lives, minis: 0, golds: 0, bricks: 0,
+      chain: 0, bestChain: 0, lastGrab: -9, cleared: 0, perfects: 0, speedy: false,
+      newAch: [], saved: false, folded: false,
+      fx: [], texts: [],
     };
-    for (let y = -200; y < H + 200; y += 170) spawnDeco(y);
+    setupLevel(1);
   }
 
-  // ---------------------------------------------------------------- spawning
-  function spawnKid() {
-    const side = Math.random() < 0.5 ? 0 : 1;
-    // keep the same side from stacking right on top of another kid
-    S.kids.push({ id: pick(KIDS), side, x: CFG.kidX[side], y: -60, want: pick(KINDS), state: "wait", t: 0, wrongT: 0 });
+  function setupLevel(L) {
+    const c = levelCfg(L);
+    Object.assign(S, {
+      level: L, cfg: c, t: 0, time: c.time, levelMinis: 0, hits: 0, goalHit: false, lastTick: 99,
+      boffy: { x: (ARENA.x0 + ARENA.x1) / 2, y: (ARENA.y0 + ARENA.y1) / 2 + 120, vx: 0, vy: 0, ang: 0 },
+      hurtT: 0, invulnT: 0, slipT: 0, sneakerT: 0, grabT: 0, animT: 0, walkPhase: 0, shake: 0,
+      toys: [], items: [], fx: [], texts: [],
+      nextGold: rand(8, 13), nextClock: rand(14, 20), nextBag: rand(11, 16), nextSneaker: L >= 2 ? rand(16, 24) : 1e9,
+      heartAt: S.lives < CFG.maxLives && Math.random() < 0.6 ? rand(10, 30) : 1e9,
+    });
+    for (const [type, n] of Object.entries(c.toys)) for (let i = 0; i < n; i++) addToy(type);
+    for (let i = 0; i < c.field; i++) spawnItem("mini", true);
   }
-  function spawnObstacle() {
-    const k = pick(S.t < 15 ? ["obstacle_puddle", "obstacle_cone"] : OBSTACLES);
-    const o = { k, x: rand(150, 390), y: -60, vx: 0, r: k === "obstacle_puddle" ? 42 : 26 };
-    if (k === "obstacle_skateboard") { o.x = rand(160, 380); o.vx = pick([-1, 1]) * rand(80, 150); o.r = 34; }
-    // never put an obstacle right where a kid is about to need Boffy
-    S.obs.push(o);
-  }
-  function spawnItem() {
-    const heart = S.lives < CFG.maxLives && Math.random() < CFG.heartChance;
-    S.items.push({ k: heart ? "pickup_heart" : "pickup_candy_bag", x: rand(120, 420), y: -50, t: Math.random() * 6 });
-  }
-  function spawnDeco(y) {
-    for (const side of [0, 1]) {
-      if (Math.random() < 0.25) continue;
-      const k = pick(["tree", "tree", "bush", "lamp"]);
-      const x = k === "lamp" ? (side ? 488 : 52) : (side ? rand(505, 540) : rand(0, 35));
-      S.deco.push({ k, x, y: y + rand(-40, 40), flip: side === 1 });
+
+  // ---------------------------------------------------------------- toys
+  // r = collision radius (fraction of picture size); harm = hurts Boffy; solid = blocks movement; slip = marbles.
+  const TOY = {
+    brick:     { keys: ["toy_brick_red", "toy_brick_blue", "toy_brick_yellow"], r: 0.42, harm: true },
+    block:     { keys: ["toy_block"], solid: true },
+    marbles:   { keys: ["toy_marbles"], r: 0.45, slip: true },
+    racecar:   { keys: ["toy_racecar"], r: 0.3, harm: true, moving: true },
+    ball:      { keys: ["toy_ball"], r: 0.45, harm: true, moving: true },
+    top:       { keys: ["toy_top"], r: 0.45, harm: true, moving: true },
+    teeth:     { keys: ["toy_teeth"], r: 0.42, harm: true, moving: true },
+    robot:     { keys: ["toy_robot"], r: 0.38, harm: true, moving: true },
+    soldier:   { keys: ["toy_soldier"], r: 0.34, harm: true, moving: true },
+    barbarian: { keys: ["toy_barbarian"], r: 0.32, harm: true, moving: true },
+    dino:      { keys: ["toy_dino"], r: 0.34, harm: true, moving: true },
+    dart:      { keys: ["toy_dart"], r: 0.3, harm: true, moving: true },
+  };
+  const nameOfType = (type) => TOYINFO[TOY[type].keys[0]] || { name: type, tip: "" };
+
+  function freeSpot(r, minFromBoffy, tries = 60) {
+    for (let i = 0; i < tries; i++) {
+      const p = { x: rand(ARENA.x0 + r + 6, ARENA.x1 - r - 6), y: rand(ARENA.y0 + r + 6, ARENA.y1 - r - 6) };
+      if (S.boffy && dist(p, S.boffy) < minFromBoffy) continue;
+      if (S.toys.some((t) => !t.moving && dist(p, t) < t.r + r + 26)) continue;
+      if (S.items.some((t) => dist(p, t) < r + 30)) continue;
+      return p;
     }
+    return null;
+  }
+
+  const setVel = (o, sp, a = o.ang) => { o.vx = Math.sin(a) * sp; o.vy = -Math.cos(a) * sp; };
+
+  function addToy(type, at) {
+    const d = TOY[type], k = pick(d.keys), size = sizeOf(k);
+    const o = { type, k, r: d.solid ? size * 0.46 : size * d.r, harm: !!d.harm, solid: !!d.solid, slip: !!d.slip,
+                moving: !!d.moving, vx: 0, vy: 0, ang: d.moving ? rand(-Math.PI, Math.PI) : rand(-0.4, 0.4), t: rand(0, 3), st: 0, spin: 0 };
+    const p = at || freeSpot(o.r, type === "brick" || type === "block" || type === "marbles" ? 150 : 230);
+    if (!p) return null;
+    Object.assign(o, p);
+    const L = S.level;
+    if (type === "racecar") { o.ang = pick([0.5, 1.1, 2.0, 2.6, -0.5, -1.1, -2.0, -2.6]) + rand(-0.2, 0.2); setVel(o, 280 + L * 8); }
+    if (type === "ball") setVel(o, 190 + L * 5);
+    if (type === "top") setVel(o, 100);
+    if (type === "robot") { o.ang = pick([0, Math.PI / 2, Math.PI, -Math.PI / 2]); setVel(o, 95 + L * 3); }
+    if (type === "soldier") { setVel(o, 60); o.st = rand(1.5, 2.5); }
+    if (type === "dino") { o.mode = "rest"; o.st = rand(1, 2.5); }
+    if (type === "teeth") o.st = rand(0.2, 0.8);
+    S.toys.push(o);
+    return o;
+  }
+
+  // bounce a moving thing off the arena walls and solid blocks. Returns true if it bounced.
+  function bounce(o) {
+    let hit = false;
+    if (o.x < ARENA.x0 + o.r) { o.x = ARENA.x0 + o.r; o.vx = Math.abs(o.vx); hit = true; }
+    if (o.x > ARENA.x1 - o.r) { o.x = ARENA.x1 - o.r; o.vx = -Math.abs(o.vx); hit = true; }
+    if (o.y < ARENA.y0 + o.r) { o.y = ARENA.y0 + o.r; o.vy = Math.abs(o.vy); hit = true; }
+    if (o.y > ARENA.y1 - o.r) { o.y = ARENA.y1 - o.r; o.vy = -Math.abs(o.vy); hit = true; }
+    for (const b of S.toys) if (b.solid && pushOut(o, b, true)) hit = true;
+    return hit;
+  }
+  // circle o vs square block b; pushes o out. reflect = also bounce its velocity.
+  function pushOut(o, b, reflect) {
+    const hs = b.r * 0.92;
+    const cx = clamp(o.x, b.x - hs, b.x + hs), cy = clamp(o.y, b.y - hs, b.y + hs);
+    const dx = o.x - cx, dy = o.y - cy, d = Math.hypot(dx, dy);
+    if (d >= o.r) return false;
+    if (d === 0) { o.y = b.y - hs - o.r; return true; }
+    const push = o.r - d;
+    o.x += dx / d * push; o.y += dy / d * push;
+    if (reflect) { if (Math.abs(dx) > Math.abs(dy)) o.vx = Math.sign(dx) * Math.abs(o.vx); else o.vy = Math.sign(dy) * Math.abs(o.vy); }
+    return true;
+  }
+
+  function tickToy(o, dt) {
+    const B = S.boffy, L = S.level;
+    o.t += dt;
+    switch (o.type) {
+      case "top":
+        o.st -= dt;
+        if (o.st <= 0) { o.st = rand(1.2, 2); o.ang = rand(-Math.PI, Math.PI); setVel(o, 100 + L * 3); }
+        o.spin += dt * 14;
+        break;
+      case "robot":
+        o.st += dt;
+        if (o.st > 1.6) { o.st = 0; o.ang += Math.PI / 2; setVel(o, 95 + L * 3); }
+        break;
+      case "teeth":
+        o.st -= dt;
+        o.vx *= Math.exp(-4 * dt); o.vy *= Math.exp(-4 * dt);
+        if (o.st <= 0) { o.st = 0.75; o.ang = angTo(o, B); setVel(o, 230 + L * 6); tone(300, 0.05, "square", 0.03); }
+        o.hop = Math.max(0, Math.sin((0.75 - o.st) / 0.75 * Math.PI));
+        break;
+      case "barbarian":
+        o.ang += clamp(angDiff(o.ang, angTo(o, B)), -2.5 * dt, 2.5 * dt);
+        setVel(o, Math.min(115, 58 + L * 4));
+        break;
+      case "soldier":
+        o.st -= dt;
+        if (o.aim > 0) {
+          o.aim -= dt; o.vx = o.vy = 0; o.ang = angTo(o, B);
+          if (o.aim <= 0) {
+            const d = addToy("dart", { x: o.x + Math.sin(o.ang) * o.r * 1.6, y: o.y - Math.cos(o.ang) * o.r * 1.6 });
+            if (d) { d.ang = o.ang; setVel(d, 270 + L * 6); sfx.dart(); }
+            o.ang = rand(-Math.PI, Math.PI); setVel(o, 60); o.st = rand(2.2, 3.2);
+          }
+        } else {
+          if (Math.hypot(o.vx, o.vy) > 5) o.ang = Math.atan2(o.vx, -o.vy);
+          if (o.st <= 0) o.aim = 0.55;
+        }
+        break;
+      case "dino":
+        o.st -= dt;
+        if (o.mode === "rest") {
+          o.vx *= Math.exp(-5 * dt); o.vy *= Math.exp(-5 * dt);
+          if (o.st <= 0) { o.mode = "wind"; o.st = 0.65; }
+        } else if (o.mode === "wind") {
+          o.ang = angTo(o, B); o.shake = 3;
+          if (o.st <= 0) { o.mode = "charge"; o.st = 0.8; o.shake = 0; setVel(o, 390 + L * 6); tone(120, 0.3, "sawtooth", 0.06, 0, 0.7); }
+        } else if (o.st <= 0) { o.mode = "rest"; o.st = rand(1.2, 2.2); }
+        break;
+    }
+    o.x += o.vx * dt; o.y += o.vy * dt;
+    if (o.type === "dart") {
+      if (o.x < ARENA.x0 || o.x > ARENA.x1 || o.y < ARENA.y0 || o.y > ARENA.y1 ||
+          S.toys.some((b) => b.solid && Math.abs(o.x - b.x) < b.r && Math.abs(o.y - b.y) < b.r)) o.dead = true;
+      return;
+    }
+    if (bounce(o)) {
+      if (o.type === "robot") { o.ang += Math.PI / 2; setVel(o, 95 + L * 3); }
+      if (o.type === "dino" && o.mode === "charge") { o.mode = "rest"; o.st = rand(1.2, 2); }
+    }
+    if (o.type === "ball") o.spin += dt * Math.hypot(o.vx, o.vy) / 30;
+    else if (["racecar", "robot", "teeth", "barbarian"].includes(o.type) || (o.type === "dino" && o.mode === "charge")) {
+      if (Math.hypot(o.vx, o.vy) > 5) o.ang = Math.atan2(o.vx, -o.vy);
+    }
+  }
+
+  // ---------------------------------------------------------------- items
+  const ITEM_KEY = { mini: "mini", gold: "mini_gold", bag: "mini_bag", clock: "pickup_clock", heart: "pickup_heart", sneaker: "pickup_sneaker" };
+  function spawnItem(kind, quiet, at) {
+    const k = ITEM_KEY[kind], r = sizeOf(k) * 0.55;
+    const p = at || freeSpot(r, 110);
+    if (!p) return null;
+    const it = { kind, k, x: p.x, y: p.y, r, t: 0, ang: rand(-0.5, 0.5), life: { gold: 6, bag: 7, clock: 8, heart: 9, sneaker: 8 }[kind] || 0, pop: quiet ? 1 : 0 };
+    S.items.push(it);
+    return it;
   }
 
   // ---------------------------------------------------------------- input
   const keys = {};
   addEventListener("keydown", (e) => {
-    if (e.repeat || e.target.tagName === "INPUT") return; // typing a name
-    keys[e.key] = true;
+    if (e.target.tagName === "INPUT") return; // typing a name
     const k = e.key.toLowerCase();
-    if (mode === "play") {
-      if (k === "1" || k === "j" || k === "z") act("hug");
-      if (k === "2" || k === "k" || k === "x") act("five");
-      if (k === "3" || k === "l" || k === "c") act("candy");
-      if (k === "p" || k === "escape") setMode("pause");
-    } else if (mode === "pause" && (k === "p" || k === "escape")) setMode("play");
-    else if (mode === "title" && (k === "enter" || k === " ")) start();
-    else if (mode === "over" && (k === "enter" || k === " ") && $("nameForm").hidden) start();
-    else if ((mode === "scores" || mode === "ach" || mode === "art") && (k === "escape" || k === "enter")) setMode(backTo);
-    if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+    keys[k] = true;
+    if (k.startsWith("arrow") || k === " ") e.preventDefault();
+    if (e.repeat) return;
+    if (mode === "play" && (k === "p" || k === "escape")) setMode("pause");
+    else if (mode === "pause" && (k === "p" || k === "escape")) setMode("play");
+    else if (k === "enter" || k === " ") {
+      if (mode === "title") start();
+      else if (mode === "intro") go();
+      else if (mode === "clear") next();
+      else if (mode === "over" && $("nameForm").hidden) start();
+      else if (mode === "scores" || mode === "ach" || mode === "art") setMode(backTo);
+    } else if (k === "escape" && (mode === "scores" || mode === "ach" || mode === "art")) setMode(backTo);
   });
-  addEventListener("keyup", (e) => { keys[e.key] = false; });
+  addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+  addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 
-  // drag anywhere on the street to steer Boffy
-  let dragId = null;
-  function toGameX(clientX) {
+  // floating joystick: touch/click anywhere and drag
+  let stick = null;
+  function toGame(e) {
     const r = canvas.getBoundingClientRect();
-    return (clientX - r.left) / r.width * W;
+    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
   }
   canvas.addEventListener("pointerdown", (e) => {
     if (mode !== "play") return;
-    dragId = e.pointerId; canvas.setPointerCapture(dragId);
-    S.targetX = clamp(toGameX(e.clientX), CFG.minX, CFG.maxX); S.dragging = true;
+    const p = toGame(e);
+    stick = { id: e.pointerId, ox: p.x, oy: p.y, x: p.x, y: p.y };
+    canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== dragId || mode !== "play") return;
-    S.targetX = clamp(toGameX(e.clientX), CFG.minX, CFG.maxX);
+    if (!stick || e.pointerId !== stick.id) return;
+    const p = toGame(e);
+    stick.x = p.x; stick.y = p.y;
+    // drag the base along if the finger goes past the rim, so direction changes stay quick
+    const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy);
+    if (d > CFG.stick) { stick.ox = stick.x - dx / d * CFG.stick; stick.oy = stick.y - dy / d * CFG.stick; }
   });
-  const endDrag = (e) => { if (e.pointerId === dragId) { dragId = null; if (S) S.dragging = false; } };
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
+  const endStick = (e) => { if (stick && e.pointerId === stick.id) stick = null; };
+  canvas.addEventListener("pointerup", endStick);
+  canvas.addEventListener("pointercancel", endStick);
 
-  document.querySelectorAll(".act").forEach((b) => {
-    b.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      b.classList.add("pressed"); setTimeout(() => b.classList.remove("pressed"), 120);
-      if (mode === "play") act(b.dataset.act);
-    });
-  });
-
-  // ---------------------------------------------------------------- actions
-  function kidInReach() {
-    let best = null, bd = 1e9;
-    for (const k of S.kids) {
-      if (k.state !== "wait") continue;
-      const dx = Math.abs(k.x - S.x), dy = Math.abs(k.y - CFG.boffyY);
-      if (dx < CFG.reachX && dy < CFG.reachY && dy + dx * 0.3 < bd) { best = k; bd = dy + dx * 0.3; }
+  function inputVec() {
+    let x = 0, y = 0;
+    if (keys.arrowleft || keys.a) x -= 1;
+    if (keys.arrowright || keys.d) x += 1;
+    if (keys.arrowup || keys.w) y -= 1;
+    if (keys.arrowdown || keys.s) y += 1;
+    if (x || y) { const d = Math.hypot(x, y); return { x: x / d, y: y / d }; }
+    if (stick) {
+      const dx = (stick.x - stick.ox) / CFG.stick, dy = (stick.y - stick.oy) / CFG.stick, d = Math.hypot(dx, dy);
+      if (d < 0.15) return { x: 0, y: 0 };
+      const m = Math.min(1, d);
+      return { x: dx / d * m, y: dy / d * m };
     }
-    return best;
-  }
-
-  function act(kind) {
-    if (S.hurtT > 0 || S.actT > 0.15) return;
-    if (kind === "candy" && S.candy <= 0) {
-      sfx.empty(); text("No candy!", S.x, CFG.boffyY - 150, "#ff6b6b"); return;
-    }
-    S.anim = kind; S.animT = 0; S.actT = 0.5;
-    S.facing = false;
-    const kid = kidInReach();
-    if (!kid) return; // nobody close enough: Boffy just does the move (candy isn't used up)
-    S.facing = kid.side === 0;
-    if (kid.want !== kind) {
-      kid.wrongT = 0.7; S.combo = 0; sfx.wrong();
-      text(kind === "hug" ? "Not a hug!" : kind === "five" ? "No five!" : "No candy!", kid.x, kid.y - 140, "#ff6b6b");
-      return;
-    }
-    if (kind === "candy") S.candy--;
-    S[{ hug: "hugs", five: "fives", candy: "candies" }[kind]]++;
-    kid.state = "happy"; kid.t = 0;
-    S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); S.kidsHappy++;
-    const mult = 1 + Math.floor((S.combo - 1) / CFG.comboStep);
-    const pts = CFG.points * mult;
-    S.score += pts;
-    sfx.good(S.combo);
-    text(mult > 1 ? `+${pts}  x${mult}` : `+${pts}`, kid.x, kid.y - 140, "#ffe45c");
-    burst(kid.x, kid.y - 70, kind === "hug" ? "icon_hug" : kind === "candy" ? "icon_candy" : "icon_star", 10);
-    if (S.combo > 0 && S.combo % CFG.comboStep === 0) { text(`${S.combo} in a row!`, W / 2, 320, "#fff", 34); S.cheerT = 1.2; }
-  }
-
-  function hurt(msg) {
-    if (S.invulnT > 0) return;
-    S.lives--; S.bumps++; S.combo = 0; S.hurtT = CFG.hurtTime; S.invulnT = CFG.invulnTime; S.shake = 12;
-    S.anim = "ouch"; S.actT = 0;
-    sfx.bump();
-    text(msg, S.x, CFG.boffyY - 160, "#ff6b6b");
-    if (S.lives <= 0) gameOver();
+    return { x: 0, y: 0 };
   }
 
   // ---------------------------------------------------------------- effects
   function text(s, x, y, color = "#fff", size = 26) { S.texts.push({ s, x, y, color, size, t: 0 }); }
-  function burst(x, y, k, n) {
+  function burst(x, y, k, n, sc = 0.6) {
     for (let i = 0; i < n; i++) {
-      const a = rand(0, Math.PI * 2), v = rand(120, 300);
-      S.fx.push({ k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150, t: 0, life: rand(0.6, 1), s: rand(0.4, 0.8), rot: rand(-3, 3) });
+      const a = rand(0, Math.PI * 2), v = rand(100, 260);
+      S.fx.push({ k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t: 0, life: rand(0.5, 0.9), s: rand(sc * 0.6, sc), rot: rand(-4, 4) });
     }
   }
 
-  // ---------------------------------------------------------------- update
+  // ---------------------------------------------------------------- gameplay
+  function grab(it) {
+    it.got = true;
+    S.grabT = 0.18;
+    if (it.kind === "mini" || it.kind === "gold" || it.kind === "bag") {
+      const n = it.kind === "bag" ? CFG.bagMinis : 1;
+      S.chain = S.t - S.lastGrab < CFG.chainWindow ? S.chain + 1 : 1;
+      S.lastGrab = S.t;
+      S.bestChain = Math.max(S.bestChain, S.chain);
+      const mult = Math.min(5, 1 + Math.floor((S.chain - 1) / 5));
+      const pts = (it.kind === "gold" ? CFG.pointsGold : CFG.pointsMini * n) * mult;
+      S.score += pts; S.minis += n; S.levelMinis += n;
+      if (it.kind === "gold") { S.golds++; sfx.gold(); burst(it.x, it.y, "icon_star", 10); }
+      else { sfx.grab(S.chain); burst(it.x, it.y, "icon_star", it.kind === "bag" ? 8 : 3, 0.45); }
+      text(`+${pts}${mult > 1 ? ` x${mult}` : ""}`, it.x, it.y - 24, it.kind === "gold" ? "#ffd84a" : "#fff", it.kind === "mini" ? 22 : 28);
+      if (!S.goalHit && S.levelMinis >= S.cfg.goal) {
+        S.goalHit = true; sfx.goal();
+        if (S.time >= 20) S.speedy = true;
+        text("Goal reached!", W / 2, 320, "#8dffa0", 38);
+      }
+    } else if (it.kind === "clock") {
+      S.time += CFG.clockBonus; sfx.pickup(); text(`+${CFG.clockBonus} sec`, it.x, it.y - 24, "#9fd8ff", 28);
+    } else if (it.kind === "heart") {
+      S.lives = Math.min(CFG.maxLives, S.lives + 1); sfx.pickup(); text("+1 heart", it.x, it.y - 24, "#ff8fa3", 28);
+    } else if (it.kind === "sneaker") {
+      S.sneakerT = CFG.sneakerTime; sfx.pickup(); text("Zoom!", it.x, it.y - 24, "#9fd8ff", 30);
+    }
+  }
+
+  function hurt(o) {
+    const B = S.boffy;
+    S.lives--; S.hits++; S.chain = 0;
+    S.hurtT = CFG.hurtTime; S.invulnT = CFG.invulnTime; S.shake = 10;
+    if (o.type === "brick") S.bricks++;
+    sfx.hurt();
+    const words = { brick: "OUCH!", racecar: "Vroom!", ball: "Boing!", top: "Whirr!", teeth: "Chomp!", robot: "Bzzt!",
+                    soldier: "Hey!", barbarian: "Bonk!", dino: "RAWR!", dart: "Thwip!" };
+    text(words[o.type] || "Ouch!", B.x, B.y - 60, "#ff6b6b", 32);
+    // knock Boffy back and drop a couple of minis on the floor (he can grab them again)
+    const a = Math.atan2(B.x - o.x, -(B.y - o.y));
+    B.vx = Math.sin(a) * 320; B.vy = -Math.cos(a) * 320;
+    const drop = Math.min(CFG.dropOnHit, S.levelMinis);
+    S.levelMinis -= drop; S.minis -= drop;
+    for (let i = 0; i < drop; i++) {
+      const it = spawnItem("mini", true, { x: B.x, y: B.y });
+      if (it) { it.fly = { vx: rand(-220, 220), vy: rand(-220, 220) }; it.wait = 0.6; it.life = 6; }
+    }
+    if (o.type === "dart") o.dead = true;
+    if (S.lives <= 0) gameOver("hearts");
+  }
+
   function update(dt) {
     titleT += dt;
-    if (mode === "art") tickArt();
     if (mode !== "pause") tickToast(dt);
-    if (mode !== "play") {
-      if (mode === "title") scroll += 60 * dt;
-      if (mode === "over" && S) { S.animT += dt; tickFx(dt); }
-      return;
-    }
-    S.t += dt;
-    S.speed = Math.min(CFG.maxSpeed, CFG.startSpeed + S.t * CFG.speedUp);
-    const slow = S.hurtT > 0 ? 0.35 : 1;
-    const dy = S.speed * slow * dt;
-    S.dist += dy; scroll += dy;
-    S.score += dy * 0.05; // a little for distance walked
+    if (mode === "art") tickArt();
+    tickAnimImgs();
+    if (mode !== "play") return;
 
-    // timers
-    S.animT += dt;
-    S.actT = Math.max(0, S.actT - dt);
-    S.hurtT = Math.max(0, S.hurtT - dt);
-    S.invulnT = Math.max(0, S.invulnT - dt);
-    S.sadT = Math.max(0, (S.sadT || 0) - dt);
-    S.cheerT = Math.max(0, (S.cheerT || 0) - dt);
+    const B = S.boffy;
+    S.t += dt; S.time -= dt; S.animT += dt;
+    for (const k of ["hurtT", "invulnT", "slipT", "sneakerT", "grabT"]) S[k] = Math.max(0, S[k] - dt);
     S.shake = Math.max(0, S.shake - 40 * dt);
+    if (S.chain && S.t - S.lastGrab > CFG.chainWindow) S.chain = 0;
 
-    // steering
-    let move = 0;
-    if (keys.ArrowLeft || keys.a || keys.A) move -= 1;
-    if (keys.ArrowRight || keys.d || keys.D) move += 1;
-    if (move) S.targetX = clamp(S.x + move * CFG.moveSpeed * dt * 1.5, CFG.minX, CFG.maxX);
-    const canMove = S.hurtT <= 0;
-    const prevX = S.x;
-    if (canMove) {
-      const diff = S.targetX - S.x;
-      const step = clamp(diff, -CFG.moveSpeed * dt, CFG.moveSpeed * dt);
-      S.x = clamp(S.x + step, CFG.minX, CFG.maxX);
+    // movement
+    const iv = S.hurtT > 0 ? { x: 0, y: 0 } : inputVec();
+    const top = CFG.speed * (S.sneakerT > 0 ? CFG.sneakerBoost : 1);
+    const acc = S.slipT > 0 ? CFG.slipAccel : CFG.accel;
+    const f = 1 - Math.exp(-acc * dt);
+    B.vx += (iv.x * top - B.vx) * f; B.vy += (iv.y * top - B.vy) * f;
+    B.x += B.vx * dt; B.y += B.vy * dt;
+    B.r = CFG.r;
+    B.x = clamp(B.x, ARENA.x0 + CFG.r, ARENA.x1 - CFG.r);
+    B.y = clamp(B.y, ARENA.y0 + CFG.r, ARENA.y1 - CFG.r);
+    for (const b of S.toys) if (b.solid) pushOut(B, b, false);
+    const sp = Math.hypot(B.vx, B.vy);
+    if (sp > 25 && (iv.x || iv.y || S.slipT > 0)) {
+      B.ang += angDiff(B.ang, Math.atan2(B.vx, -B.vy)) * Math.min(1, CFG.turnRate * dt);
     }
-    S.dir = Math.abs(S.x - prevX) > 0.5 ? Math.sign(S.x - prevX) : 0;
+    S.walkPhase += dt * (2 + sp / 30); // walk frames per second follow Boffy's speed
 
-    // spawns (by distance walked)
-    const tight = 1 - (S.speed - CFG.startSpeed) / (CFG.maxSpeed - CFG.startSpeed) * 0.3;
-    if (S.dist >= S.nextKid) { spawnKid(); S.nextKid = S.dist + rand(...CFG.kidGap) * tight; }
-    if (S.dist >= S.nextOb) { spawnObstacle(); S.nextOb = S.dist + rand(...CFG.obstacleGap) * tight; }
-    if (S.dist >= S.nextBag) { spawnItem(); S.nextBag = S.dist + rand(...CFG.bagGap); }
-    if (S.dist >= S.nextDeco) { spawnDeco(-120); S.nextDeco = S.dist + 170; }
-
-    // world moves down
-    for (const list of [S.kids, S.obs, S.items, S.deco]) for (const o of list) o.y += dy;
-
-    // kids
-    for (const k of S.kids) {
-      k.t += dt; k.wrongT = Math.max(0, k.wrongT - dt);
-      if (k.state === "wait" && k.y > CFG.boffyY + CFG.reachY) {
-        k.state = "sad"; k.t = 0;
-        S.combo = 0; S.sadT = 1; sfx.miss();
-        text("Aww…", k.x, k.y - 140, "#cfe3ff");
-        if (S.invulnT <= 0) { S.lives--; S.shake = 6; if (S.lives <= 0) { gameOver(); return; } }
-      }
+    // toys
+    for (const o of S.toys) {
+      if (o.moving) tickToy(o, dt);
+      const d = dist(o, B);
+      if (o.slip && d < o.r + CFG.r * 0.6) { if (S.slipT < 0.3) sfx.slip(); S.slipT = CFG.slipTime; }
+      if (o.harm && S.invulnT <= 0 && d < o.r + CFG.r * 0.8) { hurt(o); if (mode !== "play") return; }
     }
-    // obstacles
-    for (const o of S.obs) {
-      if (o.vx) { o.x += o.vx * dt; if (o.x < 140 || o.x > 400) o.vx *= -1; }
-      if (!o.hit && Math.abs(o.x - S.x) < o.r + 20 && Math.abs(o.y - CFG.boffyY) < 22) {
-        o.hit = true;
-        hurt({ obstacle_puddle: "Splash!", obstacle_cone: "Bonk!", obstacle_skateboard: "Whoa!", obstacle_banana: "Slip!" }[o.k] || "Ouch!");
-        if (mode !== "play") return;
-      }
-    }
-    // pickups
+    S.toys = S.toys.filter((o) => !o.dead);
+
+    // items
     for (const it of S.items) {
-      it.t += dt;
-      if (!it.got && Math.abs(it.x - S.x) < 50 && Math.abs(it.y - CFG.boffyY) < 40) {
-        it.got = true; sfx.pickup();
-        if (it.k === "pickup_heart") { S.lives = Math.min(CFG.maxLives, S.lives + 1); text("+1 heart", it.x, it.y - 80, "#ff8fa3"); }
-        else { S.bags++; S.candy = Math.min(CFG.maxCandy, S.candy + CFG.bagCandy); text(`+${CFG.bagCandy} candy`, it.x, it.y - 80, "#ffb3de"); }
-        burst(it.x, it.y - 30, "icon_star", 6);
+      it.t += dt; it.pop = Math.min(1, it.pop + dt * 4);
+      if (it.fly) {
+        it.x += it.fly.vx * dt; it.y += it.fly.vy * dt; it.fly.vx *= Math.exp(-4 * dt); it.fly.vy *= Math.exp(-4 * dt);
+        it.x = clamp(it.x, ARENA.x0 + 20, ARENA.x1 - 20); it.y = clamp(it.y, ARENA.y0 + 20, ARENA.y1 - 20);
       }
+      if (it.wait > 0) { it.wait -= dt; continue; }
+      if (it.life && it.t > it.life) { it.gone = true; continue; }
+      if (dist(it, B) < it.r + CFG.r + 4) grab(it);
     }
-    // tidy up
-    S.kids = S.kids.filter((k) => k.y < H + 160);
-    S.obs = S.obs.filter((o) => o.y < H + 100);
-    S.items = S.items.filter((i) => !i.got && i.y < H + 100);
-    S.deco = S.deco.filter((d) => d.y < H + 220);
+    S.items = S.items.filter((it) => !it.got && !it.gone);
+
+    // keep the floor stocked, plus timed specials
+    const minisOut = S.items.filter((i) => i.kind === "mini" && !i.fly).length;
+    if (minisOut < S.cfg.field && Math.random() < dt * 4) spawnItem("mini");
+    if (S.t >= S.nextGold) { spawnItem("gold"); S.nextGold = S.t + rand(9, 15); }
+    if (S.t >= S.nextBag) { spawnItem("bag"); S.nextBag = S.t + rand(12, 18); }
+    if (S.t >= S.nextClock) { if (!S.items.some((i) => i.kind === "clock")) spawnItem("clock"); S.nextClock = S.t + rand(14, 20); }
+    if (S.t >= S.nextSneaker) { spawnItem("sneaker"); S.nextSneaker = S.t + rand(18, 26); }
+    if (S.t >= S.heartAt) { if (S.lives < CFG.maxLives) spawnItem("heart"); S.heartAt = 1e9; }
+
     tickFx(dt);
     checkAchievements();
 
-    // which animation should Boffy play?
-    let want;
-    if (S.hurtT > 0) want = "ouch";
-    else if (S.actT > 0) want = S.anim;
-    else if (S.cheerT > 0) want = "cheer";
-    else if (S.sadT > 0 && !S.dir) want = "sad";
-    else want = "walk";
-    if (want !== S.anim) { S.anim = want; S.animT = 0; }
-    if (want === "walk" && S.dir) S.facing = S.dir < 0;
-
+    // timer
+    const sec = Math.ceil(S.time);
+    if (sec <= 5 && sec < S.lastTick && sec > 0) sfx.tick();
+    S.lastTick = sec;
+    if (S.time <= 0) { S.time = 0; endLevel(); return; }
     updateHud();
   }
 
   function tickFx(dt) {
-    for (const p of S.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; }
+    for (const p of S.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt; }
     S.fx = S.fx.filter((p) => p.t < p.life);
-    for (const t of S.texts) { t.t += dt; t.y -= 50 * dt; }
+    for (const t of S.texts) { t.t += dt; t.y -= 45 * dt; }
     S.texts = S.texts.filter((t) => t.t < 1.1);
   }
 
@@ -458,46 +609,62 @@
     const i = Math.floor(t * a.fps);
     return a.frames[a.loop ? i % a.frames.length : Math.min(i, a.frames.length - 1)];
   }
+  // <img class="anim" data-anim="cheer"> elements on the cards play their animation
+  function tickAnimImgs() {
+    document.querySelectorAll("img.anim").forEach((el) => {
+      if (el.closest("[hidden]")) return;
+      const f = A[frameOf(el.dataset.anim, titleT)]?.file;
+      if (f && el.getAttribute("src") !== f) el.src = f;
+    });
+  }
 
   // ---------------------------------------------------------------- draw
-  function drawBg() {
-    const k = "bg_street";
-    if (ok(k)) {
-      const im = img[k], h = W * im.naturalHeight / im.naturalWidth; // tile height at full width
-      const off = scroll % h;
-      for (let y = off - h; y < H; y += h) ctx.drawImage(im, 0, y, W, h + 1);
-    } else { ctx.fillStyle = "#6c707c"; ctx.fillRect(0, 0, W, H); }
+  function drawFloor(k) {
+    if (ok(k)) ctx.drawImage(img[k], 0, 0, W, H);
+    else { ctx.fillStyle = "#d9b27c"; ctx.fillRect(0, 0, W, H); }
+  }
+  function shadow(x, y, rx, ry = rx * 0.4) {
+    ctx.fillStyle = "#0000002a"; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill();
   }
 
   function draw() {
     ctx.save();
     if (S && S.shake) ctx.translate(rand(-S.shake, S.shake), rand(-S.shake, S.shake));
-    drawBg();
-    if (!S || mode === "title") {
+    if (!S || mode === "title" || ((mode === "scores" || mode === "ach" || mode === "art") && backTo === "title")) {
+      drawFloor("bg_floor_1");
       ctx.restore();
-      spr(frameOf("wave", titleT), W / 2, 410, 1.45);
+      spr(frameOf("wave", titleT), W / 2, 420, { scale: 1.3 });
       return;
     }
+    drawFloor(S.cfg.floor);
 
-    // flat things first (puddles, items), then everything that stands, sorted by feet
-    for (const o of S.obs) if (o.k === "obstacle_puddle") spr(o.k, o.x, o.y + 18);
+    // flat things on the floor first
+    for (const o of S.toys) if (o.slip) spr(o.k, o.x, o.y, { ang: o.ang });
+    // candy + pickups
     for (const it of S.items) {
-      const bob = Math.sin(it.t * 5) * 5;
-      ctx.fillStyle = "#0002"; ctx.beginPath(); ctx.ellipse(it.x, it.y, 22, 7, 0, 0, 7); ctx.fill();
-      spr(it.k, it.x, it.y - 6 + bob);
+      const blink = it.life && it.t > it.life - 2 && Math.floor(it.t * 8) % 2 === 0;
+      const pulse = 1 + Math.sin(it.t * 5) * 0.06;
+      const sc = (0.4 + it.pop * 0.6) * pulse;
+      if (it.kind !== "mini") { ctx.fillStyle = "#ffffff66"; ctx.beginPath(); ctx.arc(it.x, it.y, it.r * 1.25 * pulse, 0, 7); ctx.fill(); }
+      shadow(it.x + 3, it.y + it.r * 0.7, it.r * 0.8);
+      spr(it.k, it.x, it.y - Math.sin(it.t * 4) * 2, { ang: it.ang, scale: sc, alpha: blink ? 0.35 : (it.wait > 0 ? 0.7 : 1) });
     }
-    const stand = [];
-    for (const d of S.deco) stand.push({ y: d.y, f: () => spr(d.k, d.x, d.y, 1, d.flip) });
-    for (const o of S.obs) if (o.k !== "obstacle_puddle") stand.push({ y: o.y, f: () => spr(o.k, o.x, o.y + 10, 1, o.vx < 0) });
-    for (const k of S.kids) stand.push({ y: k.y, f: () => drawKid(k) });
-    stand.push({ y: CFG.boffyY, f: drawBoffy });
-    stand.sort((a, b) => a.y - b.y).forEach((s) => s.f());
-    for (const k of S.kids) if (k.state === "wait") drawBubble(k);
+    // toys
+    for (const o of S.toys) {
+      if (o.slip) continue;
+      const hop = o.hop ? o.hop * 10 : 0;
+      if (!o.solid) shadow(o.x + 4, o.y + o.r * 0.6 + 2, o.r * 0.9);
+      const jit = o.shake ? rand(-o.shake, o.shake) : 0;
+      const ang = o.type === "top" || o.type === "ball" ? o.spin : o.ang;
+      spr(o.k, o.x + jit, o.y - hop, { ang, scale: 1 + (o.hop ? o.hop * 0.08 : 0) });
+      if (o.type === "soldier" && o.aim > 0) {
+        ctx.strokeStyle = "#ff4d4d88"; ctx.setLineDash([8, 8]); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(S.boffy.x, S.boffy.y); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    drawBoffy();
 
-    for (const p of S.fx) {
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * p.t);
-      spr(p.k, 0, 0, p.s, false, 1 - p.t / p.life); ctx.restore();
-    }
+    for (const p of S.fx) spr(p.k, p.x, p.y, { scale: p.s, ang: p.rot * p.t, alpha: 1 - p.t / p.life });
     ctx.textAlign = "center";
     for (const t of S.texts) {
       ctx.globalAlpha = 1 - Math.max(0, t.t - 0.6) / 0.5;
@@ -507,106 +674,132 @@
     }
     ctx.globalAlpha = 1;
     ctx.restore();
-  }
 
-  function drawKid(k) {
-    const hop = k.state === "happy" ? Math.abs(Math.sin(k.t * 9)) * 12 : 0;
-    const wob = k.wrongT > 0 ? Math.sin(k.t * 40) * 4 : 0;
-    ctx.fillStyle = "#0002"; ctx.beginPath(); ctx.ellipse(k.x, k.y, 26, 8, 0, 0, 7); ctx.fill();
-    spr(`${k.id}_${k.state}`, k.x + wob, k.y - hop, 1, k.side === 1);
-  }
-
-  function drawBubble(k) {
-    const inReach = Math.abs(k.x - S.x) < CFG.reachX && Math.abs(k.y - CFG.boffyY) < CFG.reachY;
-    const s = (inReach ? 1.15 : 0.95) + Math.sin(k.t * 6) * 0.04;
-    const bx = k.x + (k.side === 0 ? 34 : -34), by = k.y - 104;
-    if (inReach) {
-      ctx.fillStyle = "#fff36a66"; ctx.beginPath(); ctx.arc(bx, by - 34 * s, 46 * s, 0, 7); ctx.fill();
+    if (stick && mode === "play") {
+      ctx.fillStyle = "#ffffff30"; ctx.strokeStyle = "#ffffffaa"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(stick.ox, stick.oy, CFG.stick, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffffcc"; ctx.beginPath(); ctx.arc(stick.x, stick.y, 26, 0, 7); ctx.fill();
     }
-    spr("bubble", bx, by, s);
-    spr(`icon_${k.want}`, bx, by - 18 * s, s);
-    if (k.wrongT > 0) {
-      ctx.font = "900 34px system-ui, sans-serif"; ctx.textAlign = "center";
-      ctx.fillStyle = "#ff4d4d"; ctx.fillText("?", bx + 34, by - 60);
+    if (mode === "play" && S.time < 5) { // red edge pulse in the last seconds
+      ctx.strokeStyle = `rgba(255,60,60,${0.25 + 0.25 * Math.sin(titleT * 12)})`; ctx.lineWidth = 18; ctx.strokeRect(0, 0, W, H);
     }
   }
 
   function drawBoffy() {
-    const x = S.x, y = CFG.boffyY;
-    ctx.fillStyle = "#0003"; ctx.beginPath(); ctx.ellipse(x, y, 36, 10, 0, 0, 7); ctx.fill();
+    const B = S.boffy;
+    shadow(B.x + 4, B.y + 30, 34, 13);
+    if (S.sneakerT > 0) { ctx.fillStyle = "#7fc4ff55"; ctx.beginPath(); ctx.arc(B.x, B.y, 52, 0, 7); ctx.fill(); }
+    const sp = Math.hypot(B.vx, B.vy);
+    let k;
+    if (S.hurtT > 0) k = frameOf("hurt", S.animT);
+    else if (S.grabT > 0) k = frameOf("grab", S.animT);
+    else if (sp > 30) { const fr = ANIMS.walk.frames; k = fr[Math.floor(S.walkPhase) % fr.length]; }
+    else k = frameOf("idle", S.animT);
     const blink = S.invulnT > 0 && S.hurtT <= 0 && Math.floor(S.invulnT * 12) % 2 === 0;
-    const name = mode === "over" ? "cry" : mode === "pause" ? "idle" : S.anim;
-    spr(frameOf(name, mode === "pause" ? titleT : S.animT), x, y + 4, 1, S.facing, blink ? 0.35 : 1);
+    const wob = S.hurtT > 0 ? Math.sin(S.hurtT * 40) * 0.25 : 0;
+    spr(k, B.x, B.y, { ang: B.ang + wob, alpha: blink ? 0.35 : 1 });
   }
 
-  // ---------------------------------------------------------------- HUD + screens
-  const hud = { score: -1, lives: -1, candy: -1, combo: -1, portrait: "" };
+  // ---------------------------------------------------------------- HUD
+  const hud = {};
+  const hudReset = () => { for (const k in hud) delete hud[k]; };
   function updateHud() {
-    const sc = Math.floor(S.score);
-    if (sc !== hud.score) { $("score").textContent = sc.toLocaleString(); hud.score = sc; }
-    if (S.lives !== hud.lives) {
-      $("lives").innerHTML = Array.from({ length: Math.max(0, S.lives) }, () => `<img src="${A.pickup_heart.file}" alt="">`).join("");
-      $("lives").setAttribute("aria-label", `${S.lives} lives`); hud.lives = S.lives;
-    }
-    if (S.candy !== hud.candy) { $("candy").innerHTML = `<img src="${A.icon_candy.file}" alt="candy">×${S.candy}`; hud.candy = S.candy; }
-    if (S.combo !== hud.combo) {
-      const mult = 1 + Math.floor(Math.max(0, S.combo - 1) / CFG.comboStep);
-      $("combo").textContent = S.combo > 1 ? `${S.combo} in a row${mult > 1 ? ` · x${mult}` : ""}` : "";
-      hud.combo = S.combo;
-    }
-    const p = S.hurtT > 0 || S.sadT > 0 || S.lives <= 1 ? "boffy_bust_sad" : "boffy_bust_happy";
-    if (p !== hud.portrait) { $("portrait").src = A[p].file; hud.portrait = p; }
+    const set = (id, v, fn) => { if (hud[id] !== v) { hud[id] = v; fn(v); } };
+    set("score", Math.floor(S.score), (v) => ($("score").textContent = v.toLocaleString()));
+    const mult = Math.min(5, 1 + Math.floor(Math.max(0, S.chain - 1) / 5));
+    set("chain", S.chain, (v) => ($("chain").textContent = v > 1 ? `${v} chain${mult > 1 ? ` · x${mult}` : ""}` : ""));
+    set("level", S.level, (v) => ($("level").textContent = `Level ${v}`));
+    set("timer", Math.ceil(S.time), (v) => { $("timer").textContent = v; $("timer").classList.toggle("low", v <= 5); });
+    set("minis", `${S.levelMinis}/${S.cfg.goal}`, (v) => { $("minisText").textContent = v; $("minis").classList.toggle("done", S.goalHit); });
+    set("lives", S.lives, (v) => {
+      $("lives").innerHTML = Array.from({ length: Math.max(0, v) }, () => `<img src="${A.pickup_heart.file}" alt="">`).join("");
+      $("lives").setAttribute("aria-label", `${v} hearts`);
+    });
+    const p = S.hurtT > 0 || S.lives <= 1 ? "boffy_bust_sad" : "boffy_bust_happy";
+    set("portrait", p, (v) => ($("portrait").src = A[v].file));
   }
 
+  // ---------------------------------------------------------------- flow
   function setMode(m) {
     mode = m;
     $("loading").hidden = true;
-    $("title").hidden = m !== "title";
-    $("pause").hidden = m !== "pause";
-    $("over").hidden = m !== "over";
-    $("scores").hidden = m !== "scores";
-    $("ach").hidden = m !== "ach";
-    $("art").hidden = m !== "art";
+    for (const id of ["title", "intro", "clear", "pause", "over", "scores", "ach", "art"]) $(id).hidden = m !== id;
+    $("hud").hidden = !["intro", "play", "pause", "clear"].includes(m);
     $("achCount").textContent = achCountText();
     $("stage").classList.toggle("toast-low", m !== "play" && m !== "pause");
-    $("hud").hidden = !(m === "play" || m === "pause");
-    $("actions").hidden = !(m === "play" || m === "pause");
     $("best").textContent = best ? `Best: ${best.toLocaleString()}` : "";
     $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`;
+    stick = null;
     last = performance.now();
   }
 
-  function start() {
-    newGame();
-    Object.assign(hud, { score: -1, lives: -1, candy: -1, combo: -1, portrait: "" });
-    setMode("play");
-    updateHud();
-    tone(1, 0.01, "sine", 0.0001); // unlock audio on iOS
+  function showIntro() {
+    const L = S.level, c = S.cfg, prev = L > 1 ? levelCfg(L - 1).toys : {};
+    $("iTitle").textContent = `Level ${L}`;
+    $("iGoal").textContent = `Grab ${c.goal} minis in ${c.time} seconds!`;
+    const box = $("iNew"); box.innerHTML = "";
+    const fresh = Object.keys(c.toys).filter((t) => c.toys[t] > 0 && !(prev[t] > 0));
+    if (fresh.length) {
+      const h = document.createElement("div"); h.className = "hdr"; h.textContent = L === 1 ? "Watch out for" : "New toys!"; box.append(h);
+      for (const t of fresh) {
+        const info = nameOfType(t), row = document.createElement("div"); row.className = "toy";
+        const im = document.createElement("img"); im.src = A[TOY[t].keys[0]].file; im.alt = "";
+        const d = document.createElement("div"), b = document.createElement("b"), sp = document.createElement("span");
+        b.textContent = info.name; sp.textContent = info.tip; d.append(b, sp); row.append(im, d); box.append(row);
+      }
+    }
+    hudReset(); updateHud();
+    setMode("intro");
   }
+  function go() { setMode("play"); tone(1, 0.01, "sine", 0.0001); }
 
-  function gameOver() {
+  function endLevel() {
+    if (S.levelMinis < S.cfg.goal) { gameOver("time"); return; }
+    const L = S.level, bonus = 100 * L, perfect = S.hits === 0 ? 250 : 0;
+    S.score += bonus + perfect; S.cleared = Math.max(S.cleared, L);
+    if (perfect) S.perfects++;
+    checkAchievements();
+    $("cTitle").textContent = `Level ${L} cleared!`;
+    const lines = [["Minis grabbed", `${S.levelMinis} / ${S.cfg.goal}`], ["Level bonus", `+${bonus}`]];
+    if (perfect) lines.push(["No hits bonus", `+${perfect}`]);
+    lines.push(["Score", Math.floor(S.score).toLocaleString()]);
+    $("cLines").innerHTML = "";
+    for (const [a, b] of lines) {
+      const d = document.createElement("div"), s1 = document.createElement("span"), s2 = document.createElement("b");
+      s1.textContent = a; s2.textContent = b; d.append(s1, s2); $("cLines").append(d);
+    }
+    sfx.clear();
+    updateHud();
+    setMode("clear");
+  }
+  function next() { setupLevel(S.level + 1); showIntro(); }
+  function start() { newGame(); showIntro(); }
+
+  function gameOver(reason) {
     S.score = Math.floor(S.score);
-    S.anim = "cry"; S.animT = 0; S.hurtT = 0; S.invulnT = 0;
-    checkAchievements(); // final score / totals
-    // fold this walk into the lifetime totals
+    S.hurtT = 0;
+    checkAchievements();
     stats.games = (stats.games || 0) + 1;
     for (const k of STAT_KEYS) stats[k] = (stats[k] || 0) + S[k];
-    save("boffy.stats", stats);
+    save("bm.stats", stats);
     S.folded = true;
-    checkAchievements(); // "play 10 games"
+    checkAchievements();
 
     const isBest = S.score > best;
-    if (isBest) { best = S.score; localStorage.setItem("boffy.best", best); }
+    if (isBest) { best = S.score; save("bm.best", best); }
+    $("oTitle").textContent = reason === "time" ? "Time's up!" : "Out of hearts!";
+    $("oReason").textContent = reason === "time"
+      ? `Boffy grabbed ${S.levelMinis} of ${S.cfg.goal} minis on level ${S.level}.`
+      : `The toys got the better of Boffy on level ${S.level}.`;
     $("oScore").textContent = S.score.toLocaleString();
-    $("oKids").textContent = S.kidsHappy;
-    $("oCombo").textContent = S.bestCombo;
+    $("oMinis").textContent = S.minis;
+    $("oLevel").textContent = S.level;
     $("oBest").textContent = isBest ? "New best score!" : `Best: ${best.toLocaleString()}`;
 
     const canSave = qualifies(S.score);
     $("nameForm").hidden = !canSave;
     $("oTable").hidden = true;
     if (canSave) $("nameInput").value = localStorage.getItem("boffy.name") || "";
-
     const oa = $("oAch"); oa.innerHTML = "";
     oa.hidden = !S.newAch.length;
     if (S.newAch.length) {
@@ -641,6 +834,14 @@
     setMode("scores");
   }
   function showAch(from) { backTo = from; renderAchievements(); setMode("ach"); }
+  $("playBtn").onclick = start;
+  $("againBtn").onclick = start;
+  $("goBtn").onclick = go;
+  $("nextBtn").onclick = next;
+  $("pauseBtn").onclick = () => mode === "play" && setMode("pause");
+  $("resumeBtn").onclick = () => setMode("play");
+  $("quitBtn").onclick = () => { S = null; setMode("title"); };
+  $("menuBtn").onclick = () => { S = null; setMode("title"); };
   $("scoresBtn").onclick = () => showScores("title");
   $("oScoresBtn").onclick = () => showScores("over");
   $("achBtn").onclick = () => showAch("title");
@@ -648,17 +849,10 @@
   document.querySelectorAll(".backBtn").forEach((b) => (b.onclick = () => setMode(backTo)));
   $("clearScores").onclick = () => {
     if (!confirm("Clear all high scores on this device?")) return;
-    scores = []; save("boffy.scores", scores);
-    best = 0; localStorage.removeItem("boffy.best");
+    scores = []; save("bm.scores", scores);
+    best = 0; save("bm.best", 0);
     showScores(backTo);
   };
-
-  $("playBtn").onclick = start;
-  $("againBtn").onclick = start;
-  $("pauseBtn").onclick = () => setMode("pause");
-  $("resumeBtn").onclick = () => setMode("play");
-  $("quitBtn").onclick = () => { S = null; setMode("title"); };
-  $("menuBtn").onclick = () => { S = null; setMode("title"); };
   $("soundBtn").onclick = () => {
     soundOn = !soundOn; localStorage.setItem("boffy.sound", soundOn ? "on" : "off");
     $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`;
@@ -667,14 +861,16 @@
 
   // ---------------------------------------------------------------- art preview
   // Shows every picture from the manifest, whether it loaded, its real size, and whether it is still the
-  // generated placeholder (same pixel size as the placeholder) or new art. Animations play on the street.
+  // generated placeholder or new art. Animations play at game size; top-down ones turn like they do in play.
   let artTab = "Animations";
   let artCanvases = [];
   function artStatus(k) {
     const a = A[k], im = img[k];
     if (a.missing || !ok(k)) return ["miss", "missing"];
     const ph = a.ph || [];
-    const same = im.naturalWidth === ph[0] && im.naturalHeight === ph[1] && /\.png(\?|$)/.test(a.file);
+    // trimmed placeholders can be smaller than their listed size, so a small untouched .png still counts as placeholder
+    const same = /\.png(\?|$)/.test(a.file) && ((im.naturalWidth === ph[0] && im.naturalHeight === ph[1]) ||
+      (a.anchor === "c" && im.naturalWidth <= ph[0] + 8 && im.naturalHeight <= ph[1] + 8));
     return same ? ["ph", "placeholder"] : ["new", "new art"];
   }
   function showArt(from) { backTo = from; renderArt(); setMode("art"); }
@@ -698,11 +894,11 @@
       for (const [name, an] of Object.entries(ANIMS)) {
         const card = document.createElement("div"); card.className = "art-card anim-card";
         const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240;
-        const t = document.createElement("b"); t.textContent = `${name} · ${an.frames.length} frames · ${an.fps} fps`;
+        const t = document.createElement("b"); t.textContent = `${name} · ${an.frames.length} frame${an.frames.length > 1 ? "s" : ""} · ${an.fps} fps`;
         const strip = document.createElement("div"); strip.className = "strip";
         const thumbs = an.frames.map((f) => { const im = document.createElement("img"); im.src = A[f]?.file || ""; im.alt = im.title = f; strip.append(im); return im; });
         card.append(cv, t, strip); body.append(card);
-        artCanvases.push({ cv, an, thumbs });
+        artCanvases.push({ cv, an, name, thumbs });
       }
       return;
     }
@@ -721,20 +917,14 @@
     }
   }
   function tickArt() {
-    for (const { cv, an, thumbs } of artCanvases) {
+    for (const { cv, an, name, thumbs } of artCanvases) {
       const c = cv.getContext("2d");
       const i = Math.floor(titleT * an.fps) % an.frames.length;
-      // a slice of the street behind, then the frame at its in-game size (2x for a sharp canvas)
-      if (ok("bg_street")) {
-        const bg = img.bg_street, sx = bg.naturalWidth * 0.3, sw = bg.naturalWidth * 0.4;
-        c.drawImage(bg, sx, 0, sw, sw, 0, 0, 240, 240);
-      } else { c.fillStyle = "#6c707c"; c.fillRect(0, 0, 240, 240); }
+      if (ok("bg_floor_1")) { const bg = img.bg_floor_1, sw = bg.naturalWidth * 0.5; c.drawImage(bg, sw * 0.5, bg.naturalHeight * 0.4, sw, sw, 0, 0, 240, 240); }
+      else { c.fillStyle = "#d9b27c"; c.fillRect(0, 0, 240, 240); }
       const k = an.frames[i];
-      c.fillStyle = "#0003"; c.beginPath(); c.ellipse(120, 222, 44, 12, 0, 0, 7); c.fill();
-      if (ok(k)) {
-        const im = img[k], h = Math.min(220, (A[k].h || 128) * 1.6), w = h * im.naturalWidth / im.naturalHeight;
-        c.drawImage(im, 120 - w / 2, 226 - h, w, h);
-      }
+      if (A[k]?.anchor === "c") spr(k, 120, 120, { scale: 1.5, ang: name === "walk" ? Math.sin(titleT * 0.8) * 0.8 : 0 }, c);
+      else spr(k, 120, 232, { scale: Math.min(1.4, 220 / sizeOf(k)) }, c);
       thumbs.forEach((t, j) => t.classList.toggle("on", j === i));
     }
   }
@@ -769,5 +959,5 @@
   loadAll().then(() => { setMode("title"); requestAnimationFrame(loop); });
 
   // for quick testing from the console
-  window.boffy = { CFG, get state() { return S; }, start };
+  window.boffy = { CFG, levelCfg, get state() { return S; }, start, go, next };
 })();

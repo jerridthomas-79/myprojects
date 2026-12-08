@@ -74,14 +74,14 @@ Every page signs in to Spotify through `spotify/spotify.js`, so the Client ID an
 
 # Boffymania (`boffymania/`)
 
-A vertical scroller: Boffy the blue sloth strolls up the street and every kid on the sidewalk wants a **hug**, a **high five** or **candy**. Play at `/boffymania/` on the Pages site.
+Top-down candy grab: Boffy the blue sloth roams the playroom floor grabbing candy bar minis before the level timer runs out, while an ever-growing army of toys gets in the way. Play at `/boffymania/` on the Pages site.
 
-- Steer by dragging on the street (or ← →); tap Hug / Five / Candy (or 1 2 3) when a kid is close. The kid's speech bubble glows when Boffy is close enough.
-- Right gift: points and a combo (x2 at 5 in a row, x3 at 10…). Wrong gift: combo lost, try again. Walking past a kid: lose a heart.
-- Pick up candy bags (+3 candy) and the odd heart. Cones, puddles, banana peels and runaway skateboards cost a heart.
-- The street speeds up over time.
-- **High scores:** top 10 saved on the device. Make the list and you're asked for a name (it remembers the last one). View them from the title or game-over screen.
-- **Achievements:** 17 badges for milestones (first hug/five/candy, 5/10/20 in a row, 25/50 kids in one walk, 1K/5K/10K points, no bumps to 1,000, 5 hearts, 2 minutes walking, 100 hugs and 50 candy bags in total, 10 games). A banner pops up when one unlocks; see them all under Badges. Names live in `tools/make_assets.py`, unlock rules in `RULES` in `game.js`.
-- Tuning values are in `CFG` at the top of `boffymania/game.js`.
+- **Controls:** drag anywhere for a floating joystick (or arrows / WASD). Boffy turns to face the way he walks.
+- **Levels:** 45 seconds each. Grab the goal number of minis (20 on level 1, +3 per level) to move on; keep grabbing for points. Miss the goal and it's game over.
+- **Candy + pickups:** minis (10 pts), golden minis (50 pts, vanish fast), bags (5 minis), alarm clocks (+5 sec), sneakers (run faster), hearts (+1 life). Quick grabs build a chain that multiplies points (x2 at 6, up to x5).
+- **Toys (a new one most levels):** building bricks, race car, bouncy ball, marbles (slippery), army figure (shoots foam darts), barbarian figure (chases you), spinning top, wind-up teeth, tin robot, wooden blocks (solid walls), rubber dino (charges). Getting hit costs a heart and drops 2 minis you can grab back.
+- **High scores** (top 10 with names) and **17 achievements** with badges, saved on the device.
+- **🎨 Art** on the title screen previews every picture (new art / placeholder / missing) and plays each animation.
+- Tuning values are in `CFG` and `levelCfg()` at the top of `boffymania/game.js`.
 
-**Art:** every sprite is a separate placeholder PNG in `boffymania/assets/`. `boffymania/ASSETS.md` lists all 79 files (including one badge per achievement) with a ready-to-paste ChatGPT prompt each. Save a new picture over the old file (same name; `.png`, `.webp` or `.jpg`) and reload. The title screen's **🎨 Art** button previews every picture (new art / placeholder / missing) and plays each animation. `boffymania/tools/make_assets.py` holds the list and redraws only missing placeholders.
+**Art:** every sprite is a separate placeholder PNG in `boffymania/assets/`. `boffymania/ASSETS.md` lists all 59 files with a ready-to-paste ChatGPT prompt each (toys are generic, with no brand names or logos). Save a new picture over the old file (same name; `.png`, `.webp` or `.jpg`) and reload. `boffymania/tools/make_assets.py` holds the list and redraws only missing placeholders.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#2a5fd0">
   <title>Boffymania</title>
-  <meta name="description" content="Help Boffy the blue sloth deliver hugs, high fives and candy to every kid on the street.">
+  <meta name="description" content="Help Boffy the blue sloth grab every candy bar mini in the playroom before time runs out, dodging an army of toys.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,35 +14,34 @@
 
     <div id="hud" hidden>
       <img id="portrait" alt="">
-      <div class="hud-mid">
+      <div class="hud-left">
         <div id="score">0</div>
-        <div id="combo"></div>
+        <div id="chain"></div>
+      </div>
+      <div class="hud-mid">
+        <div id="level">Level 1</div>
+        <div id="timer">45</div>
       </div>
       <div class="hud-right">
+        <div id="minis"><img data-key="mini" alt="minis"><span id="minisText">0/10</span></div>
         <div id="lives"></div>
-        <div id="candy"></div>
       </div>
       <button id="pauseBtn" class="icon-btn" aria-label="Pause">❚❚</button>
-    </div>
-
-    <div id="actions" hidden>
-      <button class="act" data-act="hug" aria-label="Hug (1 or J)"><img data-key="icon_hug" alt=""><span>Hug</span><kbd>1</kbd></button>
-      <button class="act" data-act="five" aria-label="High five (2 or K)"><img data-key="icon_five" alt=""><span>Five</span><kbd>2</kbd></button>
-      <button class="act" data-act="candy" aria-label="Candy (3 or L)"><img data-key="icon_candy" alt=""><span>Candy</span><kbd>3</kbd></button>
     </div>
 
     <div id="title" class="screen">
       <img data-key="logo" class="logo" alt="Boffymania">
       <div class="spacer"></div>
       <div class="panel">
-        <p>Boffy the sloth is strolling down the street. Every kid wants something!</p>
+        <p>Boffy is crazy about candy bar minis! Grab as many as you can before the timer runs out, and watch out for the toys.</p>
         <ul class="how">
-          <li><img data-key="icon_hug" alt=""> Hug</li>
-          <li><img data-key="icon_five" alt=""> High five</li>
-          <li><img data-key="icon_candy" alt=""> Candy</li>
+          <li><img data-key="mini" alt=""> Mini</li>
+          <li><img data-key="mini_gold" alt=""> Golden</li>
+          <li><img data-key="pickup_clock" alt=""> +5 sec</li>
+          <li><img data-key="toy_brick_red" alt=""> Ouch!</li>
         </ul>
-        <p class="small">Steer close to a kid and tap what they ask for. Grab candy bags, dodge cones, puddles and skateboards. Don't walk past a kid empty-handed!</p>
-        <p class="small keys">Keys: ← → to move · 1 2 3 (or J K L) to give · P to pause</p>
+        <p class="small">Drag anywhere to steer Boffy. Reach each level's goal before time's up!</p>
+        <p class="small keys">Keys: arrows or WASD to move · P to pause</p>
         <button id="playBtn" class="big">Play</button>
         <div class="row">
           <button id="scoresBtn">🏆 High scores</button>
@@ -50,6 +49,24 @@
           <button id="artBtn">🎨 Art</button>
         </div>
         <p id="best" class="small"></p>
+      </div>
+    </div>
+
+    <div id="intro" class="screen" hidden>
+      <div class="panel">
+        <h2 id="iTitle">Level 1</h2>
+        <p id="iGoal" class="goal"></p>
+        <div id="iNew" class="new-toys"></div>
+        <button id="goBtn" class="big">Go!</button>
+      </div>
+    </div>
+
+    <div id="clear" class="screen" hidden>
+      <div class="panel">
+        <img class="anim" data-anim="cheer" alt="">
+        <h2 id="cTitle">Level cleared!</h2>
+        <div id="cLines" class="lines"></div>
+        <button id="nextBtn" class="big">Next level</button>
       </div>
     </div>
 
@@ -64,11 +81,13 @@
 
     <div id="over" class="screen" hidden>
       <div class="panel">
-        <h2>Boffy needs a nap</h2>
+        <img class="anim small-anim" data-anim="cry" alt="">
+        <h2 id="oTitle">Time's up!</h2>
+        <p id="oReason" class="small"></p>
         <div class="stats">
           <div><b id="oScore">0</b><span>score</span></div>
-          <div><b id="oKids">0</b><span>happy kids</span></div>
-          <div><b id="oCombo">0</b><span>best combo</span></div>
+          <div><b id="oMinis">0</b><span>minis</span></div>
+          <div><b id="oLevel">1</b><span>level</span></div>
         </div>
         <p id="oBest" class="small"></p>
         <form id="nameForm" class="name-form" hidden>
@@ -92,10 +111,8 @@
       <div class="panel tall">
         <h2>🏆 High scores</h2>
         <ol id="scoreTable" class="score-table"></ol>
-        <p id="noScores" class="small">No scores yet. Go make some kids happy!</p>
-        <div class="row">
-          <button class="backBtn big">Back</button>
-        </div>
+        <p id="noScores" class="small">No scores yet. Go grab some minis!</p>
+        <button class="backBtn big">Back</button>
         <button id="clearScores" class="link">Clear high scores</button>
       </div>
     </div>

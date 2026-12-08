@@ -2,7 +2,7 @@
 """Boffymania asset list + placeholder art generator.
 
 The ASSETS list below is the single source of truth. Running this script:
-  * writes assets/manifest.js  (what the game loads: files, sizes, animations)
+  * writes assets/manifest.js  (what the game loads: files, sizes, animations, achievements)
   * writes ASSETS.md           (the asset list with ChatGPT prompts)
   * draws a simple placeholder PNG for every asset that does NOT exist yet
 
@@ -20,197 +20,181 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_DIR = os.path.join(ROOT, "assets")
 
 # --------------------------------------------------------------------------
-# Shared art direction (pasted at the top of every ChatGPT prompt)
+# Shared art direction (pasted into every ChatGPT prompt)
 # --------------------------------------------------------------------------
 STYLE = (
     "Cute 3D plush-toy look, soft fuzzy felt texture, bright saturated colors, gentle studio lighting, "
     "thick white sticker outline around the whole shape, fully transparent background (PNG with alpha), "
-    "no text, no shadow on the ground, centered on a square canvas."
+    "no text, no logos, no shadow on the ground, centered on a square canvas."
+)
+TOPDOWN = (
+    "Seen from directly above (top-down view, like a top-down video game), pointing UP: the front of the object "
+    "faces the top edge of the canvas. Centered on the canvas with a small margin."
 )
 BOFFY = (
     "Boffy: a friendly plush three-toed sloth with royal-blue fuzzy fur, long dangly arms with three small tan claws, "
     "short legs, a cream/beige face mask, dark brown eye patches, shiny black eyes, small dark nose and a little smile."
 )
-BOFFY_RULES = (
+BOFFY_FRONT = (
     "Show Boffy full body, facing the viewer, standing with feet touching the bottom center of the canvas "
     "(leave ~4% margin). Keep the same size and proportions in every frame so frames line up when animated."
+)
+BOFFY_TOP = (
+    "Show Boffy from directly above (top-down game view), walking toward the TOP of the canvas: we see the top of "
+    "his fuzzy head with his face mask peeking toward the top edge, his shoulders, arms and feet. Centered, same "
+    "size in every frame so frames line up when animated."
 )
 
 # --------------------------------------------------------------------------
 # Asset list
-#   key, file, category, placeholder size, game draw height (px in a 540x960 game),
-#   description, pose/prompt detail, placeholder drawing spec
+#   key, folder, category, placeholder size, game size (px in the 540x960 game),
+#   description, prompt detail, placeholder drawing spec, recommended size,
+#   anchor: "b" = stands on its bottom-center point, "c" = drawn around its center (top-down, can rotate)
 # --------------------------------------------------------------------------
 ASSETS = []
 
-def add(key, folder, cat, size, h, desc, prompt, draw, rec=None):
+def add(key, folder, cat, size, h, desc, prompt, draw, rec=None, anchor="b", top=False):
     ASSETS.append(dict(key=key, file=f"assets/{folder}/{key}.png", cat=cat, size=size,
-                       rec=rec or size, h=h, desc=desc, prompt=prompt, draw=draw))
+                       rec=rec or size, h=h, desc=desc, prompt=prompt, draw=draw, anchor=anchor, top=top))
 
-B = (256, 256)
-BR = (512, 512)
-BH = 128  # Boffy height on screen
+B, BR = (256, 256), (512, 512)
 
-# ---- Boffy -------------------------------------------------------------
-add("boffy_idle_01", "boffy", "Boffy", B, BH, "Idle 1/4: standing, arms hanging, soft smile",
-    "standing relaxed, long arms hanging straight down beside the body, soft smile",
-    dict(arms=(8, 8), bob=0), BR)
-add("boffy_idle_02", "boffy", "Boffy", B, BH, "Idle 2/4: breathe in (body 2% taller)",
-    "same as idle 1 but breathing in: body very slightly taller, arms swaying a tiny bit outward",
-    dict(arms=(11, 11), bob=-2), BR)
-add("boffy_idle_03", "boffy", "Boffy", B, BH, "Idle 3/4: slow blink",
-    "same as idle 1 with eyes gently closed in a slow blink",
-    dict(arms=(12, 12), bob=-3, face="blink"), BR)
-add("boffy_idle_04", "boffy", "Boffy", B, BH, "Idle 4/4: breathe out",
-    "same as idle 1, breathing out, arms back to hanging",
-    dict(arms=(9, 9), bob=-1), BR)
+# ---- Boffy, top-down (gameplay) -----------------------------------------
+TOP_H = 100
+for i, (desc, pose) in enumerate([
+        ("left foot forward, right arm reaching forward", "left foot stepping forward, right arm swinging forward, left arm back"),
+        ("feet together, arms at sides", "both feet together mid-stride, arms close to the sides"),
+        ("right foot forward, left arm reaching forward", "right foot stepping forward, left arm swinging forward, right arm back"),
+        ("feet together, arms at sides", "both feet together mid-stride, arms close to the sides (slightly different from frame 2)")]):
+    add(f"boffy_top_walk_{i+1:02d}", "boffy", "Boffy (top-down)", B, TOP_H, f"Top-down walk {i+1}/4: {desc}",
+        f"walk cycle frame {i+1} of 4: {pose}", dict(top=("walk", i)), BR, "c", True)
+add("boffy_top_idle", "boffy", "Boffy (top-down)", B, TOP_H, "Top-down idle: standing, arms resting",
+    "standing still, long arms resting at the sides, feet together", dict(top=("idle", 0)), BR, "c", True)
+add("boffy_top_grab", "boffy", "Boffy (top-down)", B, TOP_H, "Top-down grab: both paws reaching forward",
+    "both long arms stretched forward toward the top of the canvas grabbing a candy, happy", dict(top=("grab", 0)), BR, "c", True)
+add("boffy_top_hurt", "boffy", "Boffy (top-down)", B, TOP_H, "Top-down hurt: dazed, arms flung out",
+    "dazed after stepping on a toy, arms flung out to the sides, little swirly stars around his head", dict(top=("hurt", 0)), BR, "c", True)
 
-walk = [((-6, 22), (6, 0), (-20, 20)), ((-3, 10), (3, 4), (-10, 10)), ((0, 0), (0, 0), (0, 0)),
-        ((6, 0), (-6, 22), (20, -20)), ((3, 4), (-3, 10), (10, -10)), ((0, 0), (0, 0), (0, 0))]
-names = ["left leg lifted high, right arm swinging forward", "left leg coming down",
-         "both feet passing (contact pose)", "right leg lifted high, left arm swinging forward",
-         "right leg coming down", "both feet passing (contact pose)"]
-for i, (l, r, sw) in enumerate(walk):
-    add(f"boffy_walk_{i+1:02d}", "boffy", "Boffy", B, BH, f"Walk {i+1}/6: {names[i]}",
-        f"walking toward the viewer, frame {i+1} of a 6-frame loop: {names[i]}, happy expression",
-        dict(arms=(10 + sw[0] // 2, 10 + sw[1] // 2), legs=(l, r), bob=-3 if i in (0, 3) else 0,
-             armswing=sw), BR)
-
-add("boffy_hug_01", "boffy", "Boffy", B, BH, "Hug 1/2: arms wide open",
-    "arms stretched wide open to both sides ready for a big hug, big open happy smile",
-    dict(arms=(110, 110), face="big"), BR)
-add("boffy_hug_02", "boffy", "Boffy", B, BH, "Hug 2/2: arms wrapped around (hugging)",
-    "arms wrapped around in front of the chest giving a warm hug, eyes happily closed",
-    dict(arms=(("pt", 160, 150), ("pt", 96, 150)), face="closed"), BR)
-add("boffy_five_01", "boffy", "Boffy", B, BH, "High five 1/2: right paw raised high",
-    "right paw raised high above the head, palm out, ready for a high five, excited smile",
-    dict(arms=(10, 165), face="big"), BR)
-add("boffy_five_02", "boffy", "Boffy", B, BH, "High five 2/2: paw slapping sideways",
-    "right paw swinging out to the side at head height mid high-five slap, eyes squeezed happily",
-    dict(arms=(10, 125), face="closed", star=True), BR)
-add("boffy_candy_01", "boffy", "Boffy", B, BH, "Give candy 1/2: holding out a lollipop",
-    "holding a pink swirl lollipop in the right paw, arm stretched out to the side, smiling",
-    dict(arms=(12, 95), prop="lolly"), BR)
-add("boffy_candy_02", "boffy", "Boffy", B, BH, "Give candy 2/2: offering the lollipop",
-    "arm reaching further out offering the lollipop, head tilted, eyes happily closed",
-    dict(arms=(20, 80), prop="lolly", face="closed"), BR)
-add("boffy_cheer_01", "boffy", "Boffy", B, BH, "Cheer 1/2: both arms up",
-    "both arms thrown up in the air cheering, big open smile",
-    dict(arms=(160, 160), face="big"), BR)
-add("boffy_cheer_02", "boffy", "Boffy", B, BH, "Cheer 2/2: little jump, arms up",
+# ---- Boffy, front view (screens) ----------------------------------------
+BH = 150
+add("boffy_cheer_01", "boffy", "Boffy (screens)", B, BH, "Level clear 1/2: both arms up",
+    "both arms thrown up in the air cheering, big open smile", dict(arms=(160, 160), face="big"), BR)
+add("boffy_cheer_02", "boffy", "Boffy (screens)", B, BH, "Level clear 2/2: little hop, arms up",
     "small happy hop with both feet off the ground, arms up in a V, eyes closed happily",
     dict(arms=(145, 145), face="closed", bob=-10), BR)
-add("boffy_ouch", "boffy", "Boffy", B, BH, "Ouch: bumped into something (facepalm)",
-    "dazed after bumping into something, one paw on the forehead, wobbly swirly eyes",
-    dict(arms=(15, ("pt", 140, 52)), face="dizzy"), BR)
-add("boffy_sad", "boffy", "Boffy", B, BH, "Sad: a kid was missed",
-    "standing sad with drooping shoulders, arms hanging, small frown, eyebrows tilted up",
-    dict(arms=(4, 4), face="sad", bob=3), BR)
-add("boffy_cry_01", "boffy", "Boffy", B, BH, "Game over 1/2: crying",
+add("boffy_cry_01", "boffy", "Boffy (screens)", B, BH, "Game over 1/2: crying",
     "crying with a couple of tears, paws near the face, frown",
     dict(arms=(("pt", 104, 100), ("pt", 152, 100)), face="cry", bob=4), BR)
-add("boffy_cry_02", "boffy", "Boffy", B, BH, "Game over 2/2: crying (tears lower)",
+add("boffy_cry_02", "boffy", "Boffy (screens)", B, BH, "Game over 2/2: crying (tears lower)",
     "same as crying frame 1 with the tears further down the cheeks, shoulders shaking slightly",
     dict(arms=(("pt", 102, 104), ("pt", 154, 104)), face="cry2", bob=5), BR)
 for i, a in enumerate([150, 172, 140]):
-    add(f"boffy_wave_{i+1:02d}", "boffy", "Boffy", B, BH, f"Title wave {i+1}/3",
+    add(f"boffy_wave_{i+1:02d}", "boffy", "Boffy (screens)", B, BH, f"Title wave {i+1}/3",
         f"waving hello with the right paw raised (frame {i+1} of 3: paw {['tilted left','straight up','tilted right'][i]}), big friendly smile",
         dict(arms=(8, a), face="big" if i == 1 else "smile"), BR)
-add("boffy_bust_happy", "boffy", "Boffy", (128, 128), 56, "HUD portrait: happy",
+add("boffy_bust_happy", "boffy", "Boffy (screens)", (128, 128), 56, "Score bar portrait: happy",
     "head and shoulders portrait of Boffy, happy smile, square crop", dict(arms=(8, 8), bust=True), (256, 256))
-add("boffy_bust_sad", "boffy", "Boffy", (128, 128), 56, "HUD portrait: sad",
+add("boffy_bust_sad", "boffy", "Boffy (screens)", (128, 128), 56, "Score bar portrait: hurt/sad",
     "head and shoulders portrait of Boffy, sad frown, square crop", dict(arms=(8, 8), face="sad", bust=True), (256, 256))
 
-# ---- Kids --------------------------------------------------------------
-KIDS = [
-    ("kid1", "a boy with short brown hair, light skin, red t-shirt and blue jeans", dict(skin=(250, 214, 180), hair=(110, 70, 40), style="short", shirt=(225, 60, 60), pants=(60, 90, 170))),
-    ("kid2", "a girl with a black ponytail, brown skin, yellow dress-shirt and purple leggings", dict(skin=(160, 105, 70), hair=(30, 25, 25), style="pony", shirt=(250, 200, 40), pants=(140, 80, 170))),
-    ("kid3", "a boy with curly black hair, dark skin, green hoodie and grey shorts", dict(skin=(110, 70, 45), hair=(25, 20, 20), style="curly", shirt=(60, 170, 90), pants=(130, 130, 140))),
-    ("kid4", "a girl with blonde pigtails, fair skin, pink shirt and denim overalls", dict(skin=(255, 222, 196), hair=(240, 200, 90), style="pigtails", shirt=(245, 120, 170), pants=(80, 120, 190))),
-    ("kid5", "a boy in an orange baseball cap, tan skin, white t-shirt and green shorts", dict(skin=(215, 160, 115), hair=(70, 40, 20), style="cap", shirt=(245, 245, 245), pants=(70, 140, 80), cap=(250, 130, 40))),
-    ("kid6", "a girl with a red hair bun, freckles, light skin, teal sweater and orange skirt", dict(skin=(250, 205, 170), hair=(200, 80, 40), style="bun", shirt=(40, 170, 170), pants=(250, 150, 60))),
+# ---- Candy + pickups ------------------------------------------------------
+MINI = ("a fun-size mini candy bar (crispy peanut-butter crunch bar) in a shiny bright yellow wrapper with orange and "
+        "blue stripes and crimped silver ends, no logo or text")
+add("mini", "candy", "Candy + pickups", (128, 128), 30, "Candy bar mini (the main thing to grab, 1 mini)",
+    f"{MINI}, lying flat, seen from above", dict(pk="mini"), (256, 256), "c")
+add("mini_gold", "candy", "Candy + pickups", (128, 128), 36, "Golden mini (rare, 50 points, disappears after a few seconds)",
+    "the same fun-size mini candy bar but in a sparkling GOLD foil wrapper with little shine stars, no logo or text",
+    dict(pk="gold"), (256, 256), "c")
+add("mini_bag", "candy", "Candy + pickups", (160, 160), 56, "Bag of minis (counts as 5 minis)",
+    f"a small open party bag overflowing with several {MINI.split(' (')[0]}s in yellow wrappers", dict(pk="bag"), (256, 256), "c")
+add("pickup_clock", "candy", "Candy + pickups", (128, 128), 46, "Alarm clock (+5 seconds)",
+    "a cute red twin-bell alarm clock with a happy face dial", dict(pk="clock"), (256, 256), "c")
+add("pickup_heart", "candy", "Candy + pickups", (128, 128), 44, "Heart (+1 life) and the life icon in the score bar",
+    "a glowing golden-outlined red heart power-up with a soft shine", dict(pk="heart"), (256, 256), "c")
+add("pickup_sneaker", "candy", "Candy + pickups", (128, 128), 46, "Speedy sneaker (run faster for 6 seconds)",
+    "a bright blue-and-white kids' sneaker with little speed lines and a lightning bolt on the side", dict(pk="sneaker"), (256, 256), "c")
+add("icon_star", "candy", "Candy + pickups", (96, 96), 24, "Sparkle particle (effects)",
+    "a small shiny yellow five-pointed star sparkle", dict(pk="star"), (128, 128), "c")
+
+# ---- Toys (obstacles) -----------------------------------------------------
+# key, game size, name, tip shown in-game, prompt, top-down?
+TOYS = [
+    ("toy_brick_red", 64, "Building brick", "Ouch! Don't step on them.",
+     "a single red plastic toy building brick (2x4 studs), generic, no logo"),
+    ("toy_brick_blue", 38, "Building brick", "Ouch! Don't step on them.",
+     "a single blue plastic toy building brick (2x2 studs), generic, no logo"),
+    ("toy_brick_yellow", 52, "Building brick", "Ouch! Don't step on them.",
+     "a single yellow plastic toy building brick (2x3 studs), generic, no logo"),
+    ("toy_racecar", 74, "Race car", "Zooms across the floor and bounces off the walls.",
+     "a small die-cast toy race car with flame decals, bright orange with black wheels, generic, no logo"),
+    ("toy_ball", 50, "Bouncy ball", "Bounces all over the room.",
+     "a shiny rubber bouncy ball with a red and yellow star pattern"),
+    ("toy_marbles", 66, "Marbles", "Slippery! Boffy slides when he steps on them.",
+     "a small scattered cluster of six colorful glass marbles with swirls"),
+    ("toy_soldier", 70, "Army figure", "Stops and shoots foam darts at Boffy.",
+     "a 1980s-style toy army action figure in green camo with a helmet, holding a chunky toy dart blaster pointing "
+     "forward, generic original character, no logo"),
+    ("toy_dart", 36, "Foam dart", "Fired by the army figure.",
+     "a single orange foam toy dart with a blue rubber tip pointing up"),
+    ("toy_barbarian", 78, "Barbarian figure", "Slowly marches after Boffy.",
+     "a 1980s-style muscular toy barbarian action figure with a blonde bob haircut, tan skin, fur loincloth, chest "
+     "harness and a raised toy sword pointing forward, generic original character, no logo"),
+    ("toy_top", 58, "Spinning top", "Wanders around wherever it likes.",
+     "a colorful wooden spinning top with rainbow spiral stripes"),
+    ("toy_teeth", 52, "Wind-up teeth", "Hop, hop, chomp! Hops toward Boffy.",
+     "a pair of wind-up chattering toy teeth with big white teeth, pink gums, orange feet and a metal wind-up key"),
+    ("toy_robot", 66, "Tin robot", "Marches around in squares.",
+     "a retro silver tin wind-up toy robot with a red antenna, round eyes and a dial on its chest"),
+    ("toy_block", 70, "Wooden block", "Solid. Walk around it.",
+     "a chunky wooden alphabet toy block with a big colorful letter A on top, painted edges"),
+    ("toy_dino", 86, "Rubber dino", "Shakes, then charges!",
+     "a green rubber toy T-rex dinosaur with a big head and tiny arms, generic"),
 ]
-KID_STATES = [
-    ("wait", "standing on the sidewalk waiting hopefully, one hand raised a little, curious smile"),
-    ("happy", "jumping with joy, both arms up, huge grin, eyes closed happily"),
-    ("sad", "disappointed, arms down, small frown, looking down"),
+for key, h, name, tip, prompt in TOYS:
+    add(key, "toys", "Toys", (160, 160), h, f"{name}: {tip}", f"{prompt}, seen from directly above",
+        dict(toy=key), (384, 384), "c", True)
+
+# ---- Floors (one per level, cycling) ---------------------------------------
+FLOORS = [
+    ("bg_floor_1", "warm honey-colored wooden floorboards with a soft baseboard frame around the edge of the room"),
+    ("bg_floor_2", "a big round colorful kids' rug with rings of color on a light wooden floor, baseboard frame around the edge"),
+    ("bg_floor_3", "interlocking foam play-mat tiles in bright primary colors (plain, no letters), baseboard frame around the edge"),
 ]
-for k, look, spec in KIDS:
-    for st, pose in KID_STATES:
-        add(f"{k}_{st}", "kids", "Kids", B, 112, f"{k.upper()} ({look.split(',')[0]}): {st}",
-            f"a cute plush-toy style child character: {look}. Pose: {pose}. Full body, feet at the bottom center.",
-            dict(kid=spec, state=st), BR)
+for key, look in FLOORS:
+    add(key, "floors", "Floors", (540, 960), 960, f"Level floor ({look.split(' with')[0]})",
+        f"top-down view of a cozy kids' playroom floor for a mobile game, 9:16 portrait, {look}. Leave the floor "
+        "fairly plain and evenly lit so toys and candy stand out. No toys, no furniture, no people. Opaque, fills the "
+        "whole image, no sticker outline", dict(floor=key), (1080, 1920))
 
-# ---- Request icons (bubble + 3 kinds) ----------------------------------
-add("icon_hug", "icons", "Icons", (128, 128), 40, "Request icon: hug (red heart)",
-    "a puffy glossy red heart icon", dict(icon="heart"), (256, 256))
-add("icon_five", "icons", "Icons", (128, 128), 40, "Request icon: high five (open paw/hand)",
-    "a friendly open hand icon, palm facing the viewer, golden yellow, fingers spread for a high five", dict(icon="hand"), (256, 256))
-add("icon_candy", "icons", "Icons", (128, 128), 40, "Request icon: candy (wrapped sweet)",
-    "a wrapped candy sweet icon, pink and white stripes, twisted wrapper ends", dict(icon="candy"), (256, 256))
-add("bubble", "icons", "Icons", (160, 160), 64, "Speech bubble behind request icons",
-    "an empty rounded white speech bubble with a small tail pointing down, light blue outline, leave the inside empty", dict(icon="bubble"), (256, 256))
-add("icon_star", "icons", "Icons", (96, 96), 24, "Sparkle particle (success effect)",
-    "a small shiny yellow five-pointed star sparkle", dict(icon="star"), (128, 128))
-
-# ---- Pickups ------------------------------------------------------------
-add("pickup_candy_bag", "items", "Pickups", (160, 160), 56, "Candy bag pickup (+3 candy)",
-    "a small paper treat bag overflowing with colorful candies, lying on the street", dict(item="bag"), (256, 256))
-add("pickup_heart", "items", "Pickups", (128, 128), 44, "Heart pickup (+1 life) and HUD life icon",
-    "a glowing golden-outlined red heart power-up with a soft shine", dict(item="heart"), (256, 256))
-
-# ---- Obstacles ----------------------------------------------------------
-add("obstacle_puddle", "obstacles", "Obstacles", (192, 192), 50, "Puddle on the road (seen from above)",
-    "a shallow blue rain puddle on the ground seen from a high 3/4 view, wide oval with reflections", dict(ob="puddle"), (384, 384))
-add("obstacle_cone", "obstacles", "Obstacles", (192, 192), 70, "Traffic cone",
-    "an orange traffic cone with white stripes", dict(ob="cone"), (384, 384))
-add("obstacle_skateboard", "obstacles", "Obstacles", (192, 192), 40, "Runaway skateboard (rolls sideways)",
-    "a colorful skateboard with green wheels, side view, rolling", dict(ob="skate"), (384, 384))
-add("obstacle_banana", "obstacles", "Obstacles", (192, 192), 44, "Banana peel",
-    "a slippery yellow banana peel lying on the ground", dict(ob="banana"), (384, 384))
-
-# ---- Scenery ------------------------------------------------------------
-add("bg_street", "scenery", "Scenery", (540, 960), 960, "Scrolling street background (must tile top-to-bottom)",
-    "top-down view of a cheerful neighborhood street for a vertical scrolling game, 9:16 portrait. "
-    "Layout from left to right: grass strip 0-11%, light sidewalk 11-26%, curb, two-lane asphalt road 26-74% "
-    "with a dashed yellow center line, curb, sidewalk 74-89%, grass strip 89-100%. "
-    "The top and bottom edges must match exactly so the image tiles seamlessly vertically. No cars, no people, no trees "
-    "(those are separate sprites). Opaque, no sticker outline.", dict(bg=True), (1080, 1920))
-add("tree", "scenery", "Scenery", B, 170, "Tree on the grass edge",
-    "a round leafy cartoon tree with a short brown trunk", dict(sc="tree"), BR)
-add("bush", "scenery", "Scenery", (192, 192), 70, "Flower bush on the grass edge",
-    "a round green bush with a few pink flowers", dict(sc="bush"), (384, 384))
-add("lamp", "scenery", "Scenery", B, 190, "Street lamp on the sidewalk edge",
-    "a friendly old-fashioned street lamp, dark teal post, warm glowing lamp", dict(sc="lamp"), BR)
-
-# ---- Achievement badges -------------------------------------------------
-# id, name, how to unlock, badge color, badge symbol (icon name or short text)
-# The game reads names/descriptions from here (via manifest.js); the unlock rules live in game.js.
+# ---- Achievement badges -----------------------------------------------------
+# id, name, how to unlock, badge color, placeholder symbol, what the badge shows
+# The game reads names/descriptions from here (via manifest.js); the unlock rules live in RULES in game.js.
 ACHIEVEMENTS = [
-    ("first_hug",   "First Hug",          "Give your first hug",                         (235, 80, 110), "heart",  "a red heart"),
-    ("first_five",  "Up Top!",            "Give your first high five",                   (250, 190, 50), "hand",   "an open hand"),
-    ("first_candy", "Sweet Tooth",        "Give your first candy",                       (245, 120, 180), "candy", "a wrapped candy"),
-    ("combo5",      "On a Roll",          "Make 5 kids happy in a row",                  (90, 170, 240), "5",      "the number 5"),
-    ("combo10",     "Unstoppable",        "Make 10 kids happy in a row",                 (60, 120, 230), "10",     "the number 10"),
-    ("combo20",     "Boffymaniac",        "Make 20 kids happy in a row",                 (120, 70, 210), "20",     "the number 20"),
-    ("kids25",      "Neighborhood Friend", "Make 25 kids happy in one walk",             (90, 190, 110), "25",     "a smiling kid face with the number 25"),
-    ("kids50",      "Street Hero",        "Make 50 kids happy in one walk",              (40, 150, 80), "50",      "a little superhero cape with the number 50"),
-    ("score1000",   "Rising Star",        "Score 1,000 points",                          (250, 200, 60), "star",   "a single gold star"),
-    ("score5000",   "Superstar",          "Score 5,000 points",                          (250, 160, 40), "5K",     "two gold stars and the text 5K"),
-    ("score10000",  "Legend",             "Score 10,000 points",                         (230, 110, 30), "10K",    "a golden crown and the text 10K"),
-    ("tiptoe",      "Tiptoe",             "Reach 1,000 points without bumping into anything", (120, 200, 200), "✓", "a little feather"),
-    ("big_heart",   "Big Heart",          "Have 5 hearts at once",                       (220, 50, 70), "heart",   "a big glowing heart with a plus sign"),
-    ("marathon",    "Slow and Steady",    "Keep walking for 2 minutes in one go",        (150, 120, 90), "2:00",   "a small stopwatch"),
-    ("hugs100",     "Hug Machine",        "Give 100 hugs in total",                      (240, 100, 150), "100",   "two arms hugging a heart with the number 100"),
-    ("bags50",      "Candy Collector",    "Pick up 50 candy bags in total",              (200, 140, 90), "bag",    "a candy bag"),
-    ("games10",     "Regular",            "Play 10 games",                               (110, 130, 160), "10",    "a little street sign with the number 10"),
+    ("first_mini",  "First Bite",        "Grab your first mini",                      (250, 190, 50), "mini",   "a yellow-wrapped mini candy bar"),
+    ("minis50",     "Sugar Rush",        "Grab 50 minis in one game",                 (245, 150, 50), "50",     "the number 50 and a candy bar"),
+    ("minis150",    "Candy Hoarder",     "Grab 150 minis in one game",                (225, 100, 40), "150",    "a pile of candy bars with the number 150"),
+    ("gold",        "Gold Rush",         "Grab a golden mini",                        (240, 200, 60), "gold",   "a golden candy bar"),
+    ("chain10",     "Chomp Chain",       "Build a 10-mini chain",                     (90, 170, 240), "x10",    "a chain link and x10"),
+    ("level3",      "Toy Box Explorer",  "Clear level 3",                             (90, 190, 110), "3",      "an open toy box with the number 3"),
+    ("level5",      "Playroom Pro",      "Clear level 5",                             (50, 150, 90), "5",       "a toy trophy with the number 5"),
+    ("level10",     "Toy Box Champion",  "Clear level 10",                            (120, 70, 210), "10",     "a golden crown with the number 10"),
+    ("perfect",     "Untouchable",       "Clear a level without getting hit",         (120, 200, 200), "✓",     "a little feather"),
+    ("speedy",      "Speedy Sloth",      "Reach a level's goal with 20+ seconds left", (60, 120, 230), "sneaker", "a winged sneaker"),
+    ("score2000",   "Rising Star",       "Score 2,000 points",                        (250, 200, 60), "star",   "a single gold star"),
+    ("score10000",  "Superstar",         "Score 10,000 points",                       (250, 160, 40), "10K",    "two gold stars and the text 10K"),
+    ("score25000",  "Legend",            "Score 25,000 points",                       (230, 110, 30), "25K",    "a golden crown and the text 25K"),
+    ("big_heart",   "Big Heart",         "Have 5 hearts at once",                     (220, 50, 70), "heart",   "a big glowing heart with a plus sign"),
+    ("bricks10",    "Ouch Ouch Ouch",    "Step on 10 building bricks in total",       (210, 60, 60), "brick",   "a red toy brick with a little bandage"),
+    ("minis1000",   "Mini Mountain",     "Grab 1,000 minis in total",                 (200, 140, 90), "1K",     "a mountain of candy bars"),
+    ("games10",     "Regular",           "Play 10 games",                             (110, 130, 160), "10",    "a little play-room door sign with the number 10"),
 ]
 for aid, name, how, col, sym, look in ACHIEVEMENTS:
-    add(f"badge_{aid}", "badges", "Achievements", (128, 128), 64, f"Badge: {name} ({how.lower()})",
+    add(f"badge_{aid}", "badges", "Achievements", (128, 128), 64, f"Badge: {name} ({how[0].lower() + how[1:]})",
         f"a round shiny achievement medal badge with a short red-and-blue ribbon on top, a colorful medal face "
         f"(rgb{col}) showing {look}, gold rim, glossy", dict(badge=(col, sym)), (256, 256))
 add("badge_locked", "badges", "Achievements", (128, 128), 64, "Badge: not unlocked yet",
-    "a round grey achievement medal badge with a short grey ribbon, a big question mark in the middle, slightly faded", dict(badge=((170, 170, 180), "?")), (256, 256))
+    "a round grey achievement medal badge with a short grey ribbon, a big question mark in the middle, slightly faded",
+    dict(badge=((170, 170, 180), "?")), (256, 256))
 
 # ---- UI -----------------------------------------------------------------
 add("logo", "ui", "UI", (512, 192), 150, "Title logo 'Boffymania'",
@@ -218,17 +202,17 @@ add("logo", "ui", "UI", (512, 192), 150, "Title logo 'Boffymania'",
     "on a blue ribbon banner, wide 8:3 shape. (This one DOES contain text.)", dict(logo=True), (1024, 384))
 
 ANIMS = {
-    "idle":  dict(frames=[f"boffy_idle_0{i}" for i in (1, 2, 3, 4)], fps=4, loop=True),
-    "walk":  dict(frames=[f"boffy_walk_0{i}" for i in range(1, 7)], fps=10, loop=True),
-    "hug":   dict(frames=["boffy_hug_01", "boffy_hug_02", "boffy_hug_02"], fps=6, loop=False),
-    "five":  dict(frames=["boffy_five_01", "boffy_five_02", "boffy_five_02"], fps=8, loop=False),
-    "candy": dict(frames=["boffy_candy_01", "boffy_candy_02", "boffy_candy_02"], fps=7, loop=False),
-    "cheer": dict(frames=["boffy_cheer_01", "boffy_cheer_02"], fps=6, loop=True),
-    "ouch":  dict(frames=["boffy_ouch"], fps=1, loop=True),
-    "sad":   dict(frames=["boffy_sad"], fps=1, loop=True),
+    "walk":  dict(frames=[f"boffy_top_walk_0{i}" for i in range(1, 5)], fps=8, loop=True),
+    "idle":  dict(frames=["boffy_top_idle"], fps=1, loop=True),
+    "grab":  dict(frames=["boffy_top_grab"], fps=1, loop=True),
+    "hurt":  dict(frames=["boffy_top_hurt"], fps=1, loop=True),
+    "cheer": dict(frames=["boffy_cheer_01", "boffy_cheer_02"], fps=4, loop=True),
     "cry":   dict(frames=["boffy_cry_01", "boffy_cry_02"], fps=3, loop=True),
     "wave":  dict(frames=["boffy_wave_01", "boffy_wave_02", "boffy_wave_03", "boffy_wave_02"], fps=5, loop=True),
 }
+ANIM_USES = dict(walk="moving (top-down; the game rotates it to face the direction of travel)",
+                 idle="standing still", grab="the moment Boffy grabs a mini", hurt="stepping on / getting hit by a toy",
+                 cheer="level cleared screen", cry="game over screen", wave="title screen")
 
 # ==========================================================================
 # Placeholder drawing (Pillow). Everything is drawn at 2x then shrunk.
@@ -393,72 +377,6 @@ def draw_boffy(spec, size):
     return _finish(im, size)
 
 
-def draw_kid(spec, state, size):
-    im, d = _img((256, 256))
-    sk, hair, shirt, pants = spec["skin"], spec["hair"], spec["shirt"], spec["pants"]
-    st = spec["style"]
-    lift = 14 if state == "happy" else 0
-    dark = tuple(max(0, c - 60) for c in shirt)
-    # legs
-    for sx in (-1, 1):
-        limb(d, (128 + sx * 14, 178 - lift), (128 + sx * (16 + (6 if state == "happy" else 0)), 232 - lift), 20, pants)
-        ell(d, 128 + sx * 18, 238 - lift, 14, 8, (60, 60, 70))
-    # arms
-    if state == "happy":
-        arms = [(-1, (86, 70)), (1, (170, 70))]
-    elif state == "wait":
-        arms = [(-1, (92, 172)), (1, (176, 96))]
-    else:
-        arms = [(-1, (100, 178)), (1, (156, 178))]
-    for sx, hand in arms:
-        sh = (128 + sx * 26, 120 - lift)
-        hand = (hand[0], hand[1] - lift)
-        limb(d, sh, hand, 15, shirt)
-        ell(d, hand[0], hand[1], 9, 9, sk)
-    d.rounded_rectangle(S(98, 112 - lift, 158, 186 - lift), radius=18 * SS, fill=shirt, outline=dark, width=2 * SS)
-    if st == "pigtails":
-        d.rectangle(S(108, 150 - lift, 148, 186 - lift), fill=pants)
-    hx, hy = 128, 74 - lift
-    if st == "pony":
-        ell(d, hx + 40, hy - 4, 14, 22, hair)
-    if st == "pigtails":
-        ell(d, hx - 42, hy, 14, 18, hair); ell(d, hx + 42, hy, 14, 18, hair)
-    if st == "bun":
-        ell(d, hx, hy - 44, 18, 16, hair)
-    if st == "curly":
-        for i in range(9):
-            a = math.pi + i * math.pi / 8
-            ell(d, hx + math.cos(a) * 36, hy + math.sin(a) * 34 + 4, 13, 13, hair)
-    ell(d, hx, hy, 38, 38, sk)
-    # hair cap
-    if st in ("short", "pony", "pigtails", "bun"):
-        d.chord(S(hx - 40, hy - 42, hx + 40, hy + 20), 180, 360, fill=hair)
-        d.pieslice(S(hx - 40, hy - 42, hx + 10, hy + 6), 180, 270, fill=hair)
-    if st == "cap":
-        cap = spec.get("cap", (250, 130, 40))
-        d.chord(S(hx - 39, hy - 42, hx + 39, hy + 16), 180, 360, fill=cap)
-        d.rounded_rectangle(S(hx - 6, hy - 18, hx + 52, hy - 8), radius=5 * SS, fill=cap)
-    if st == "bun":
-        for i in range(5):
-            ell(d, hx - 16 + i * 7, hy + 12 + (i % 2) * 3, 1.5, 1.5, (190, 110, 70))
-    # face
-    ey = hy + 2
-    for sx in (-1, 1):
-        if state == "happy":
-            d.arc(S(hx + sx * 13 - 6, ey - 4, hx + sx * 13 + 6, ey + 6), 200, 340, fill=(30, 20, 20), width=3 * SS)
-        else:
-            ell(d, hx + sx * 13, ey, 4.5, 5.5, (30, 20, 20))
-            ell(d, hx + sx * 13 + 1.5, ey - 2, 1.5, 1.5, (255, 255, 255))
-        ell(d, hx + sx * 24, ey + 12, 6, 4, (255, 140, 140, 160))
-    my = hy + 18
-    if state == "happy":
-        d.chord(S(hx - 12, my - 6, hx + 12, my + 12), 0, 180, fill=(140, 40, 50))
-    elif state == "sad":
-        d.arc(S(hx - 9, my + 2, hx + 9, my + 12), 200, 340, fill=(80, 30, 30), width=3 * SS)
-    else:
-        d.arc(S(hx - 9, my - 6, hx + 9, my + 6), 20, 160, fill=(80, 30, 30), width=3 * SS)
-    return _finish(im, size)
-
 
 def heart_pts(cx, cy, r):
     pts = []
@@ -510,97 +428,6 @@ def draw_icon(kind, size):
     return _finish(im, size, outline=4)
 
 
-def draw_item(kind, size):
-    im, d = _img((128, 128))
-    if kind == "bag":
-        for i, c in enumerate([(240, 70, 90), (70, 170, 240), (250, 200, 50), (120, 210, 90), (200, 90, 220)]):
-            ell(d, 36 + i * 14, 40 + (i % 2) * 8, 12, 12, c)
-        d.polygon([tuple(S(26, 46)), tuple(S(102, 46)), tuple(S(94, 118)), tuple(S(34, 118))], fill=(205, 160, 105), outline=(150, 110, 70))
-        d.line(S(30, 58, 98, 58), fill=(150, 110, 70), width=3 * SS)
-        d.polygon(heart_pts(64, 88, 16), fill=(235, 60, 90))
-    elif kind == "heart":
-        d.polygon(heart_pts(64, 66, 54), fill=(250, 200, 60))
-        d.polygon(heart_pts(64, 66, 46), fill=(235, 45, 70))
-        ell(d, 44, 48, 9, 6, (255, 180, 190))
-    return _finish(im, size, outline=4)
-
-
-def draw_ob(kind, size):
-    im, d = _img((192, 192))
-    if kind == "puddle":
-        ell(d, 96, 120, 88, 46, (70, 140, 215))
-        ell(d, 96, 118, 76, 38, (110, 180, 240))
-        ell(d, 70, 108, 20, 6, (220, 240, 255))
-        ell(d, 124, 130, 12, 4, (220, 240, 255))
-        return _finish(im, size, outline=0)
-    if kind == "cone":
-        ell(d, 96, 176, 70, 14, (230, 100, 20))
-        d.polygon([tuple(S(96, 14)), tuple(S(140, 172)), tuple(S(52, 172))], fill=(250, 130, 30))
-        d.polygon([tuple(S(84, 56)), tuple(S(108, 56)), tuple(S(116, 84)), tuple(S(76, 84))], fill=(255, 255, 255))
-        d.polygon([tuple(S(70, 110)), tuple(S(122, 110)), tuple(S(130, 138)), tuple(S(62, 138))], fill=(255, 255, 255))
-    elif kind == "skate":
-        d.rounded_rectangle(S(14, 96, 178, 120), radius=12 * SS, fill=(150, 60, 200), outline=(90, 30, 130), width=2 * SS)
-        d.line(S(40, 108, 150, 108), fill=(250, 210, 60), width=5 * SS)
-        for x in (48, 144):
-            ell(d, x, 134, 15, 15, (60, 200, 110), (30, 120, 60), 2)
-    elif kind == "banana":
-        d.pieslice(S(30, 70, 162, 170), 200, 340, fill=(250, 220, 60))
-        for a in (-1, 0, 1):
-            d.polygon([tuple(S(96, 120)), tuple(S(96 + a * 50 - 14, 160)), tuple(S(96 + a * 50 + 14, 166))], fill=(245, 205, 50), outline=(180, 140, 30))
-        ell(d, 96, 124, 14, 10, (240, 235, 200))
-    return _finish(im, size, outline=5)
-
-
-def draw_sc(kind, size):
-    w, h = size
-    im, d = _img((256, 256))
-    if kind == "tree":
-        d.rectangle(S(114, 160, 142, 248), fill=(130, 85, 50))
-        for (x, y, r) in [(128, 100, 70), (80, 120, 46), (176, 120, 46), (128, 60, 50)]:
-            ell(d, x, y, r, r, (60, 160, 70))
-        for (x, y, r) in [(110, 80, 22), (150, 110, 18), (90, 120, 14)]:
-            ell(d, x, y, r, r, (100, 200, 100))
-    elif kind == "bush":
-        for (x, y, r) in [(128, 170, 70), (70, 190, 50), (186, 190, 50)]:
-            ell(d, x, y, r, r * 0.8, (50, 150, 70))
-        for (x, y) in [(96, 150), (150, 140), (120, 196), (180, 180), (70, 186)]:
-            ell(d, x, y, 9, 9, (250, 130, 180)); ell(d, x, y, 3, 3, (255, 230, 120))
-    elif kind == "lamp":
-        d.rectangle(S(122, 60, 134, 248), fill=(30, 100, 110))
-        d.rectangle(S(108, 236, 148, 250), fill=(30, 100, 110))
-        ell(d, 128, 52, 30, 30, (255, 230, 140, 120))
-        d.polygon([tuple(S(108, 34)), tuple(S(148, 34)), tuple(S(140, 70)), tuple(S(116, 70))], fill=(255, 225, 120), outline=(30, 100, 110))
-        d.polygon([tuple(S(102, 36)), tuple(S(154, 36)), tuple(S(128, 18))], fill=(30, 100, 110))
-    return _finish(im, size, outline=4)
-
-
-def draw_bg(size):
-    from PIL import Image, ImageDraw
-    w, h = size
-    im = Image.new("RGBA", size, (0, 0, 0, 255))
-    d = ImageDraw.Draw(im)
-    g1, g2 = (120, 200, 100), (105, 185, 90)
-    X = lambda f: int(w * f)
-    d.rectangle((0, 0, X(.11), h), fill=g1); d.rectangle((X(.89), 0, w, h), fill=g1)
-    rnd = random.Random(7)
-    for _ in range(160):
-        x = rnd.choice([rnd.uniform(0, X(.11) - 6), rnd.uniform(X(.89), w - 6)]); y = rnd.uniform(0, h - 6)
-        d.ellipse((x, y, x + 5, y + 3), fill=g2)
-    for a, b in ((.11, .26), (.74, .89)):
-        d.rectangle((X(a), 0, X(b), h), fill=(222, 216, 204))
-        for y in range(0, h, 80):
-            d.line((X(a), y, X(b), y), fill=(195, 188, 175), width=3)
-    d.rectangle((X(.26), 0, X(.74), h), fill=(88, 92, 104))
-    for x in (X(.26), X(.74) - 8):
-        d.rectangle((x, 0, x + 8, h), fill=(240, 240, 240))
-    for y in range(0, h, 120):
-        d.rounded_rectangle((w // 2 - 5, y + 20, w // 2 + 5, y + 80), radius=4, fill=(250, 210, 60))
-    for _ in range(300):
-        x = rnd.uniform(X(.27), X(.73)); y = rnd.uniform(0, h)
-        c = rnd.choice([(80, 84, 96), (98, 102, 114)])
-        d.point((x, y), fill=c)
-    return im
-
 
 def draw_logo(size):
     from PIL import ImageFont
@@ -620,6 +447,274 @@ def draw_logo(size):
     return _finish(im, size, outline=5)
 
 
+
+
+def draw_top(spec, size):
+    """Boffy seen from above, walking toward the top of the canvas."""
+    kind, i = spec
+    im, d = _img((256, 256))
+    cx = 128
+    stride = [16, 0, -16, 0][i] if kind == "walk" else 0
+    # feet
+    for sx, off in ((-1, stride), (1, -stride)):
+        ell(d, cx + sx * 24, 186 - off, 16, 22, FUR_D)
+        ell(d, cx + sx * 24, 186 - off, 13, 19, FUR)
+        for k in (-6, 0, 6):
+            ell(d, cx + sx * 24 + k, 166 - off, 2.5, 4, CLAW)
+    # arms (shoulder -> hand)
+    if kind == "walk":
+        arms = [(-1, (cx - 60, 112 + stride * 2.2)), (1, (cx + 60, 112 - stride * 2.2))]
+    elif kind == "grab":
+        arms = [(-1, (cx - 26, 34)), (1, (cx + 26, 34))]
+    elif kind == "hurt":
+        arms = [(-1, (cx - 104, 128)), (1, (cx + 104, 100))]
+    else:
+        arms = [(-1, (cx - 66, 150)), (1, (cx + 66, 150))]
+    # body
+    ell(d, cx, 140, 50, 56, FUR_D)
+    ell(d, cx, 140, 46, 52, FUR)
+    ell(d, cx, 150, 26, 30, FUR_L)
+    for sx, hand in arms:
+        sh = (cx + sx * 40, 116)
+        limb(d, sh, hand, 24, FUR, FUR_D)
+        ang = math.atan2(hand[0] - sh[0], hand[1] - sh[1])
+        claws(d, hand, ang)
+    # head (top of head + face peeking forward)
+    ell(d, cx, 86, 42, 40, FUR_D)
+    ell(d, cx, 86, 39, 37, FUR)
+    ell(d, cx, 64, 28, 19, CREAM)
+    for sx in (-1, 1):
+        d.polygon([tuple(S(cx + sx * 6, 62)), tuple(S(cx + sx * 22, 58)), tuple(S(cx + sx * 26, 68)), tuple(S(cx + sx * 9, 70))], fill=PATCH)
+        if kind == "hurt":
+            d.arc(S(cx + sx * 15 - 5, 58, cx + sx * 15 + 5, 68), 0, 300, fill=(245, 245, 245), width=2 * SS)
+        else:
+            ell(d, cx + sx * 15, 63, 4, 4, (15, 12, 12))
+            ell(d, cx + sx * 15 + 1.5, 61.5, 1.3, 1.3, (255, 255, 255))
+    ell(d, cx, 52, 5, 3.5, (60, 40, 35))
+    ell(d, cx - 10, 96, 12, 9, FUR_L)  # fur shine on the crown
+    if kind == "hurt":
+        for (x, y, r) in [(70, 40, 12), (186, 44, 10), (128, 18, 9)]:
+            star(d, x, y, r)
+    return _finish(im, size)
+
+
+def draw_mini_bar(d, cx, cy, w, h, ang, body, stripe, dark):
+    """A small wrapped candy bar (rotated rectangle with crimped ends)."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    P = lambda x, y: tuple(S(cx + x * ca - y * sa, cy + x * sa + y * ca))
+    for e in (-1, 1):  # crimped ends
+        d.polygon([P(e * w / 2, -h / 2), P(e * (w / 2 + 9), -h / 2 - 3), P(e * (w / 2 + 9), h / 2 + 3), P(e * w / 2, h / 2)],
+                  fill=(205, 210, 220))
+    d.polygon([P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)], fill=body, outline=dark)
+    d.polygon([P(-w / 2, -h / 6), P(w / 2, -h / 6), P(w / 2, h / 6), P(-w / 2, h / 6)], fill=stripe)
+    d.polygon([P(-w / 6, -h / 2), P(w / 12, -h / 2), P(w / 12, h / 2), P(-w / 6, h / 2)], fill=(40, 90, 200))
+
+
+def draw_pickup(kind, size):
+    im, d = _img((128, 128))
+    if kind == "mini":
+        draw_mini_bar(d, 64, 64, 70, 34, -0.35, (252, 214, 40), (245, 140, 30), (200, 150, 20))
+    elif kind == "gold":
+        draw_mini_bar(d, 64, 64, 70, 34, -0.35, (240, 200, 70), (255, 235, 150), (180, 130, 30))
+        star(d, 28, 30, 12, (255, 255, 220)); star(d, 104, 96, 9, (255, 255, 220))
+    elif kind == "bag":
+        for i, a in enumerate([-0.6, 0.1, 0.7]):
+            draw_mini_bar(d, 44 + i * 20, 40 + (i % 2) * 6, 40, 20, a, (252, 214, 40), (245, 140, 30), (200, 150, 20))
+        d.polygon([tuple(S(22, 52)), tuple(S(106, 52)), tuple(S(96, 120)), tuple(S(32, 120))], fill=(80, 170, 240), outline=(40, 110, 190))
+        d.line(S(26, 64, 102, 64), fill=(40, 110, 190), width=3 * SS)
+        star(d, 64, 92, 16, (255, 230, 90))
+    elif kind == "clock":
+        for sx in (-1, 1):
+            ell(d, 64 + sx * 30, 26, 14, 12, (230, 60, 60))
+        limb(d, (40, 110), (30, 122), 8, (230, 60, 60)); limb(d, (88, 110), (98, 122), 8, (230, 60, 60))
+        ell(d, 64, 70, 46, 46, (230, 60, 60))
+        ell(d, 64, 70, 36, 36, (255, 252, 240))
+        d.line(S(64, 70, 64, 46), fill=(40, 40, 50), width=4 * SS)
+        d.line(S(64, 70, 82, 76), fill=(40, 40, 50), width=4 * SS)
+        ell(d, 64, 70, 4, 4, (40, 40, 50))
+    elif kind == "heart":
+        d.polygon(heart_pts(64, 66, 54), fill=(250, 200, 60))
+        d.polygon(heart_pts(64, 66, 46), fill=(235, 45, 70))
+        ell(d, 44, 48, 9, 6, (255, 180, 190))
+    elif kind == "sneaker":
+        d.rounded_rectangle(S(14, 66, 114, 96), radius=12 * SS, fill=(255, 255, 255), outline=(150, 160, 180), width=2 * SS)
+        d.chord(S(18, 30, 92, 100), 180, 360, fill=(50, 120, 230))
+        d.polygon([tuple(S(60, 40)), tuple(S(50, 62)), tuple(S(62, 62)), tuple(S(54, 84)), tuple(S(76, 54)), tuple(S(64, 54)), tuple(S(70, 40))],
+                  fill=(255, 220, 60))
+        for y in (44, 58, 72):
+            d.line(S(102, y, 124, y), fill=(120, 180, 250), width=4 * SS)
+    elif kind == "star":
+        star(d, 64, 66, 56)
+        star(d, 64, 66, 30, (255, 245, 170))
+    return _finish(im, size, outline=4)
+
+
+def brick(d, cx, cy, cols, rows, col):
+    dark = tuple(max(0, c - 70) for c in col)
+    light = tuple(min(255, c + 60) for c in col)
+    u = 18
+    w, h = cols * u, rows * u
+    d.rounded_rectangle(S(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=4 * SS, fill=col, outline=dark, width=2 * SS)
+    for i in range(cols):
+        for j in range(rows):
+            x, y = cx - w / 2 + u / 2 + i * u, cy - h / 2 + u / 2 + j * u
+            ell(d, x, y, 6, 6, dark); ell(d, x - 0.8, y - 0.8, 5, 5, col); ell(d, x - 2, y - 2, 1.8, 1.8, light)
+
+
+def figure(d, cx, cy, skin, body, hair, extra):
+    """Generic action figure seen from above, facing up."""
+    for sx in (-1, 1):  # feet
+        ell(d, cx + sx * 12, cy + 34, 8, 11, extra.get("boots", body))
+    d.rounded_rectangle(S(cx - 30, cy - 12, cx + 30, cy + 26), radius=12 * SS, fill=body)  # shoulders/torso
+    if extra.get("harness"):
+        d.line(S(cx - 24, cy - 8, cx + 24, cy + 22), fill=(110, 70, 40), width=5 * SS)
+        d.line(S(cx + 24, cy - 8, cx - 24, cy + 22), fill=(110, 70, 40), width=5 * SS)
+    for sx in (-1, 1):  # arms forward
+        limb(d, (cx + sx * 30, cy - 2), (cx + sx * 20, cy - 34), 13, skin)
+    if extra.get("sword"):
+        d.line(S(cx + 20, cy - 34, cx + 22, cy - 76), fill=(215, 220, 230), width=7 * SS)
+        d.line(S(cx + 10, cy - 34, cx + 30, cy - 34), fill=(200, 160, 40), width=5 * SS)
+    if extra.get("blaster"):
+        d.rounded_rectangle(S(cx - 10, cy - 62, cx + 10, cy - 26), radius=4 * SS, fill=(250, 140, 30), outline=(150, 70, 10), width=SS)
+        ell(d, cx, cy - 62, 6, 4, (60, 120, 230))
+    ell(d, cx, cy - 4, 17, 17, skin)  # head
+    if extra.get("helmet"):
+        ell(d, cx, cy - 2, 19, 19, hair)
+        ell(d, cx - 6, cy - 8, 6, 4, tuple(min(255, c + 50) for c in hair))
+    else:
+        d.chord(S(cx - 18, cy - 20, cx + 18, cy + 18), 0, 360, fill=hair)
+        d.chord(S(cx - 16, cy - 24, cx + 16, cy + 4), 180, 360, fill=skin)  # forehead toward the front
+
+
+def draw_toy(key, size):
+    im, d = _img((160, 160))
+    c = 80
+    if key.startswith("toy_brick"):
+        col = {"red": (230, 50, 50), "blue": (40, 110, 230), "yellow": (250, 205, 40)}[key.split("_")[-1]]
+        cols = {"red": 4, "blue": 2, "yellow": 3}[key.split("_")[-1]]
+        brick(d, c, c, 2, cols, col)
+    elif key == "toy_racecar":
+        for sx in (-1, 1):
+            for y in (40, 116):
+                d.rounded_rectangle(S(c + sx * 30 - 9, y - 14, c + sx * 30 + 9, y + 14), radius=4 * SS, fill=(30, 30, 35))
+        d.rounded_rectangle(S(c - 28, 14, c + 28, 146), radius=22 * SS, fill=(250, 120, 30), outline=(170, 60, 10), width=2 * SS)
+        d.polygon([tuple(S(c - 20, 46)), tuple(S(c + 20, 46)), tuple(S(c + 16, 70)), tuple(S(c - 16, 70))], fill=(120, 190, 240))
+        d.rounded_rectangle(S(c - 18, 74, c + 18, 112), radius=6 * SS, fill=(230, 100, 20))
+        for sx in (-1, 1):
+            d.polygon([tuple(S(c + sx * 6, 116)), tuple(S(c + sx * 20, 140)), tuple(S(c + sx * 2, 132))], fill=(255, 220, 50))
+        d.rectangle(S(c - 30, 136, c + 30, 146), fill=(40, 40, 45))
+    elif key == "toy_ball":
+        ell(d, c, c, 58, 58, (235, 60, 60))
+        star(d, c, c, 40, (255, 215, 50))
+        ell(d, c - 22, c - 26, 14, 9, (255, 170, 170))
+    elif key == "toy_marbles":
+        rnd = random.Random(3)
+        for i in range(6):
+            x, y = c + rnd.uniform(-46, 46), c + rnd.uniform(-46, 46)
+            col = [(80, 160, 240), (240, 90, 120), (90, 210, 130), (250, 200, 60), (170, 110, 240), (60, 210, 220)][i]
+            ell(d, x, y, 16, 16, col, (255, 255, 255), 1)
+            d.arc(S(x - 9, y - 9, x + 9, y + 9), 200, 330, fill=(255, 255, 255), width=3 * SS)
+    elif key == "toy_soldier":
+        figure(d, c, c + 18, (230, 180, 140), (80, 120, 60), (70, 100, 50), dict(helmet=True, blaster=True, boots=(50, 50, 40)))
+    elif key == "toy_dart":
+        d.rounded_rectangle(S(c - 9, 40, c + 9, 128), radius=6 * SS, fill=(250, 140, 30))
+        ell(d, c, 40, 10, 12, (50, 110, 230))
+        for y in (70, 96):
+            d.line(S(c - 9, y, c + 9, y), fill=(210, 100, 20), width=2 * SS)
+    elif key == "toy_barbarian":
+        figure(d, c, c + 18, (225, 160, 110), (225, 160, 110), (250, 210, 80), dict(harness=True, sword=True, boots=(120, 80, 50)))
+    elif key == "toy_top":
+        ell(d, c, c, 62, 62, (250, 250, 250))
+        cols = [(240, 70, 70), (250, 160, 40), (250, 220, 60), (80, 190, 100), (60, 130, 230), (160, 90, 220)]
+        for i, col in enumerate(cols):
+            d.pieslice(S(c - 60, c - 60, c + 60, c + 60), i * 60, i * 60 + 40, fill=col)
+        ell(d, c, c, 16, 16, (180, 120, 70)); ell(d, c - 4, c - 4, 5, 5, (230, 190, 140))
+    elif key == "toy_teeth":
+        for sx in (-1, 1):
+            ell(d, c + sx * 22, c + 46, 12, 9, (250, 140, 40))
+        d.chord(S(c - 52, c - 50, c + 52, c + 40), 180, 360, fill=(240, 120, 150))
+        d.chord(S(c - 44, c - 40, c + 44, c + 30), 180, 360, fill=(255, 255, 255))
+        for i in range(-3, 4):
+            d.line(S(c + i * 11, c - 38 + abs(i) * 3, c + i * 11, c - 5), fill=(220, 220, 225), width=2 * SS)
+        d.rounded_rectangle(S(c - 48, c - 6, c + 48, c + 30), radius=12 * SS, fill=(240, 120, 150))
+        d.rectangle(S(c - 4, c + 30, c + 4, c + 46), fill=(170, 170, 180))
+        ell(d, c - 12, c + 52, 10, 6, (170, 170, 180)); ell(d, c + 12, c + 52, 10, 6, (170, 170, 180))
+    elif key == "toy_robot":
+        for sx in (-1, 1):
+            d.rounded_rectangle(S(c + sx * 26 - 10, c + 30, c + sx * 26 + 10, c + 58), radius=4 * SS, fill=(150, 155, 165))
+            limb(d, (c + sx * 40, c), (c + sx * 46, c - 34), 12, (170, 175, 185))
+        d.rounded_rectangle(S(c - 40, c - 20, c + 40, c + 36), radius=8 * SS, fill=(195, 200, 210), outline=(120, 125, 135), width=2 * SS)
+        ell(d, c, c + 10, 12, 12, (60, 200, 220))
+        d.rounded_rectangle(S(c - 26, c - 58, c + 26, c - 18), radius=8 * SS, fill=(210, 215, 225), outline=(120, 125, 135), width=2 * SS)
+        for sx in (-1, 1):
+            ell(d, c + sx * 11, c - 44, 6, 6, (255, 230, 90))
+        d.line(S(c, c - 58, c, c - 74), fill=(120, 125, 135), width=3 * SS)
+        ell(d, c, c - 76, 6, 6, (230, 60, 60))
+    elif key == "toy_block":
+        from PIL import ImageFont
+        d.rounded_rectangle(S(18, 18, 142, 142), radius=10 * SS, fill=(225, 185, 120), outline=(160, 120, 70), width=3 * SS)
+        d.rounded_rectangle(S(32, 32, 128, 128), radius=8 * SS, outline=(60, 130, 230), width=5 * SS)
+        fp = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        font = ImageFont.truetype(fp, 64 * SS) if os.path.exists(fp) else ImageFont.load_default()
+        d.text(S(80, 82), "A", font=font, anchor="mm", fill=(230, 60, 60))
+    elif key == "toy_dino":
+        g, gd = (90, 180, 80), (50, 120, 50)
+        d.polygon([tuple(S(c - 14, 100)), tuple(S(c + 14, 100)), tuple(S(c + 4, 154)), tuple(S(c - 4, 154))], fill=g)  # tail
+        for sx in (-1, 1):
+            ell(d, c + sx * 26, 104, 12, 16, gd)
+        ell(d, c, 86, 34, 40, g)
+        for y in (66, 84, 102, 120, 138):
+            d.polygon([tuple(S(c - 6, y)), tuple(S(c + 6, y)), tuple(S(c, y - 10))], fill=(250, 200, 60))
+        for sx in (-1, 1):
+            limb(d, (c + sx * 20, 62), (c + sx * 22, 50), 7, g)
+        ell(d, c, 34, 24, 28, g)
+        for sx in (-1, 1):
+            ell(d, c + sx * 12, 24, 5, 5, (255, 255, 255)); ell(d, c + sx * 12, 22, 2.5, 2.5, (20, 20, 20))
+    return _finish(im, size, outline=5)
+
+
+def draw_floor(key, size):
+    from PIL import Image, ImageDraw
+    w, h = size
+    im = Image.new("RGBA", size, (0, 0, 0, 255))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(key)
+    if key == "bg_floor_1":
+        for i, x in enumerate(range(0, w, 60)):
+            base = (214 + rnd.randint(-10, 8), 168 + rnd.randint(-10, 8), 110 + rnd.randint(-8, 8))
+            d.rectangle((x, 0, x + 60, h), fill=base)
+            d.line((x, 0, x, h), fill=(170, 125, 75), width=2)
+            y = rnd.randint(0, 300)
+            while y < h:
+                d.line((x, y, x + 60, y), fill=(175, 130, 80), width=2)
+                y += rnd.randint(260, 420)
+            for _ in range(6):
+                yy = rnd.uniform(0, h)
+                d.arc((x + 10, yy, x + 50, yy + 24), 180, 360, fill=(195, 150, 95), width=1)
+    elif key == "bg_floor_2":
+        for x in range(0, w, 60):
+            d.rectangle((x, 0, x + 60, h), fill=(225, 190, 140))
+            d.line((x, 0, x, h), fill=(190, 150, 100), width=2)
+        cx, cy = w / 2, h / 2 + 20
+        cols = [(240, 120, 120), (250, 190, 90), (250, 230, 130), (140, 210, 150), (120, 180, 240), (190, 150, 230), (250, 245, 235)]
+        for i, col in enumerate(cols):
+            r = 250 - i * 36
+            d.ellipse((cx - r, cy - r * 1.6, cx + r, cy + r * 1.6), fill=col)
+    else:
+        cols = [(246, 170, 170), (160, 200, 245), (252, 226, 150), (170, 220, 180)]
+        t = 108
+        for j, y in enumerate(range(0, h, t)):
+            for i, x in enumerate(range(0, w, t)):
+                d.rectangle((x, y, x + t, y + t), fill=cols[(i + j) % 4])
+                for k in range(0, t, 18):
+                    d.rectangle((x + k, y - 3, x + k + 9, y + 3), fill=cols[(i + j + 1) % 4])
+    # baseboard frame
+    d.rectangle((0, 0, w, 14), fill=(250, 248, 240)); d.rectangle((0, h - 14, w, h), fill=(250, 248, 240))
+    d.rectangle((0, 0, 14, h), fill=(250, 248, 240)); d.rectangle((w - 14, 0, w, h), fill=(250, 248, 240))
+    d.rectangle((14, 14, w - 14, h - 14), outline=(200, 195, 185), width=3)
+    return im
+
+
 def draw_badge(spec, size):
     from PIL import ImageFont
     col, sym = spec
@@ -629,9 +724,9 @@ def draw_badge(spec, size):
     ell(d, 64, 72, 52, 52, (240, 190, 60))
     ell(d, 64, 72, 44, 44, col)
     ell(d, 50, 56, 14, 8, tuple(min(255, c + 50) for c in col))
-    icon = {"heart": lambda: draw_icon("heart", (60, 60)), "hand": lambda: draw_icon("hand", (60, 60)),
-            "candy": lambda: draw_icon("candy", (64, 64)), "star": lambda: draw_icon("star", (60, 60)),
-            "bag": lambda: draw_item("bag", (60, 60))}.get(sym)
+    icon = {"heart": lambda: draw_pickup("heart", (60, 60)), "star": lambda: draw_pickup("star", (60, 60)),
+            "mini": lambda: draw_pickup("mini", (68, 68)), "gold": lambda: draw_pickup("gold", (68, 68)),
+            "sneaker": lambda: draw_pickup("sneaker", (64, 64)), "brick": lambda: draw_toy("toy_brick_red", (64, 64))}.get(sym)
     if icon:
         ic = icon().resize((60 * SS, 60 * SS))
         im.alpha_composite(ic, (34 * SS, 42 * SS))
@@ -644,13 +739,27 @@ def draw_badge(spec, size):
 
 
 def draw(a):
+    im = _draw(a)
+    # Centered sprites (toys, candy) are trimmed to their outline so their game size matches what you see.
+    # Boffy's top-down frames keep their full canvas so all frames line up.
+    if a["anchor"] == "c" and "top" not in a["draw"]:
+        from PIL import Image
+        box = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+        if box:
+            im = im.crop(box)
+            pad = 4
+            out = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0))
+            out.paste(im, (pad, pad))
+            im = out
+    return im
+
+
+def _draw(a):
     s, sp = a["size"], a["draw"]
-    if "kid" in sp: return draw_kid(sp["kid"], sp["state"], s)
-    if "icon" in sp: return draw_icon(sp["icon"], s)
-    if "item" in sp: return draw_item(sp["item"], s)
-    if "ob" in sp: return draw_ob(sp["ob"], s)
-    if "sc" in sp: return draw_sc(sp["sc"], s)
-    if sp.get("bg"): return draw_bg(s)
+    if "top" in sp: return draw_top(sp["top"], s)
+    if "pk" in sp: return draw_pickup(sp["pk"], s)
+    if "toy" in sp: return draw_toy(sp["toy"], s)
+    if "floor" in sp: return draw_floor(sp["floor"], s)
     if sp.get("logo"): return draw_logo(s)
     if "badge" in sp: return draw_badge(sp["badge"], s)
     return draw_boffy(sp, s)
@@ -660,24 +769,30 @@ def draw(a):
 # Writers
 # ==========================================================================
 def prompt_for(a):
-    if a["cat"] == "Boffy":
-        body = f"{BOFFY} {a['prompt'].capitalize()}. {BOFFY_RULES}"
+    p = a["prompt"][0].upper() + a["prompt"][1:]
+    if a["cat"].startswith("Boffy"):
+        body = f"{BOFFY} {p}. {BOFFY_TOP if a['top'] else BOFFY_FRONT}"
+    elif a["top"]:
+        body = f"{p}. {TOPDOWN}"
     else:
-        body = a["prompt"][0].upper() + a["prompt"][1:] + "."
-    style = STYLE if a["key"] != "bg_street" else "Cute bright cartoon style matching a plush-toy game."
+        body = p + "."
+    style = STYLE if a["cat"] != "Floors" else "Cute bright cartoon style matching a plush-toy game."
     return f"{body} {style} Size {a['rec'][0]}x{a['rec'][1]} px."
 
 
 def write_manifest():
+    os.makedirs(ASSET_DIR, exist_ok=True)
     # cat/desc feed the in-game Art preview; ph = placeholder size, so the preview can tell new art apart
-    data = {a["key"]: dict(file=a["file"], h=a["h"], cat=a["cat"], desc=a["desc"], ph=list(a["size"]), rec=list(a["rec"]))
-            for a in ASSETS}
-    js = ("// Generated by tools/make_assets.py. Edit the ASSETS list there, not this file.\n"
-          "// h = height in game pixels (the game is 540x960). Any image resolution works;\n"
-          "// it is scaled to this height, keeping its shape, anchored at the bottom center.\n"
+    data = {a["key"]: dict(file=a["file"], h=a["h"], anchor=a["anchor"], cat=a["cat"], desc=a["desc"],
+                           ph=list(a["size"]), rec=list(a["rec"])) for a in ASSETS}
+    toys = {k: dict(name=n, tip=t) for k, h, n, t, p in TOYS}
+    js = ("// Generated by tools/make_assets.py. Edit the lists there, not this file.\n"
+          "// h = size in game pixels (the game is 540x960); any image resolution works, it is scaled to this height.\n"
+          "// anchor 'b' = stands on its bottom-center point; 'c' = drawn around its center (top-down sprites, rotated in game).\n"
           "// If a .png is missing the game also tries the same name as .webp, .jpg and .jpeg.\n"
           f"window.BOFFY_ASSETS = {json.dumps(data, indent=1)};\n"
           f"window.BOFFY_ANIMS = {json.dumps(ANIMS, indent=1)};\n"
+          f"window.BOFFY_TOYS = {json.dumps(toys, indent=1)};\n"
           f"window.BOFFY_ACHIEVEMENTS = {json.dumps([dict(id=a[0], name=a[1], desc=a[2]) for a in ACHIEVEMENTS], indent=1)};\n")
     open(os.path.join(ASSET_DIR, "manifest.js"), "w").write(js)
 
@@ -688,32 +803,31 @@ def write_docs():
          "`tools/make_assets.py`. To replace one, generate it with ChatGPT (or anything else) and save it over the",
          "file with **the same name**. Reload the game: nothing else needs to change.", "",
          "## How to make a replacement with ChatGPT", "",
-         "1. Start a chat and attach your Boffy reference sheet so every frame matches the same character.",
+         "1. Start a chat and attach your Boffy reference sheet so every Boffy picture matches the same character.",
          "2. Paste the asset's prompt from the tables below.",
-         "3. Download the PNG. Make sure the background is **transparent** (except `bg_street`).",
-         "4. Save it at the path shown, e.g. `boffymania/assets/boffy/boffy_walk_01.png`. A `.webp` or `.jpg` with the",
+         "3. Download the PNG. Make sure the background is **transparent** (except the floors).",
+         "4. Save it at the path shown, e.g. `boffymania/assets/boffy/boffy_top_walk_01.png`. A `.webp` or `.jpg` with the",
          "   same name also works (the game tries those if the `.png` is missing).",
          "5. Check it in the game: title screen → **🎨 Art**. Each picture shows *new art*, *placeholder* or *missing*,",
-         "   and the Animations tab plays every animation on the street at game size. **↻ Reload art** picks up",
-         "   files you just replaced without the browser's cached copy.", "",
+         "   and the Animations tab plays every animation at game size. **↻ Reload art** picks up files you just",
+         "   replaced without the browser's cached copy.", "",
          "Tips",
-         "- Any resolution works; the recommended size is listed. The game scales each picture to the height shown in",
-         "  the **Game h** column, keeps its shape, and stands it on its bottom-center point. So keep characters' feet",
-         "  touching the bottom of the canvas and use the same canvas size for every frame of one animation.",
-         "- Animations: generate all frames of one animation in the same chat (\"now the next frame…\") so they stay consistent.",
-         "- `bg_street` must tile top-to-bottom. Kids stand on the sidewalks at about 18% and 82% of the width, so keep",
-         "  the road/sidewalk layout described in its prompt.",
-         "- To add more frames, add rows to `ASSETS`/`ANIMS` in `tools/make_assets.py` and run",
-         "  `python3 tools/make_assets.py` (it only draws placeholders for files that are missing, and rewrites this list",
-         "  and `assets/manifest.js`).", "",
+         "- **Top-down pictures point UP.** Boffy's gameplay frames, the moving toys and the candy are seen from directly",
+         "  above with their front toward the top of the canvas. The game rotates them to face the way they move, so",
+         "  don't draw them tilted. They're scaled so their height matches the **Game size** column and drawn around their center.",
+         "- Screen pictures of Boffy (title, level clear, game over) are front views standing on the bottom of the canvas.",
+         "- Use the same canvas size for every frame of one animation, and make all frames in one chat",
+         "  (\"now the next frame…\") so they stay consistent.",
+         "- Floors fill the whole 9:16 screen; keep them fairly plain so toys and candy stand out.",
+         "- Toy prompts describe generic toys on purpose (no brand names or logos).",
+         "- To add frames or toys, edit the lists in `tools/make_assets.py` and run `python3 tools/make_assets.py`",
+         "  (it only draws placeholders for files that are missing, and rewrites this list and `assets/manifest.js`).", "",
          "### Shared style (already included in every prompt)", "", f"> {STYLE}", "",
-         "### Boffy (already included in every Boffy prompt)", "", f"> {BOFFY} {BOFFY_RULES}", ""]
+         "### Boffy (already included in every Boffy prompt)", "", f"> {BOFFY}", "",
+         f"> Top-down frames: {BOFFY_TOP}", "", f"> Screen frames: {BOFFY_FRONT}", ""]
     L += ["## Animations", "", "| Animation | Frames | FPS | Used for |", "|---|---|---|---|"]
-    uses = dict(idle="standing still (pause screen)", walk="moving along the street", hug="Hug button", five="High-five button",
-                candy="Candy button", cheer="every 5 kids in a row", ouch="bumping into an obstacle",
-                sad="a kid was missed", cry="game over screen", wave="title screen")
     for k, v in ANIMS.items():
-        L.append(f"| `{k}` | {', '.join('`'+f+'`' for f in v['frames'])} | {v['fps']} | {uses.get(k,'')} |")
+        L.append(f"| `{k}` | {', '.join('`'+f+'`' for f in v['frames'])} | {v['fps']} | {ANIM_USES.get(k,'')} |")
     L.append("")
     cats = []
     for a in ASSETS:
@@ -721,12 +835,10 @@ def write_docs():
             cats.append(a["cat"])
     L += ["## Checklist", ""]
     for c in cats:
-        n = sum(1 for a in ASSETS if a["cat"] == c)
-        L.append(f"- {c}: {n} files")
-    L.append(f"- **Total: {len(ASSETS)} files**")
-    L.append("")
+        L.append(f"- {c}: {sum(1 for a in ASSETS if a['cat'] == c)} files")
+    L += [f"- **Total: {len(ASSETS)} files**", ""]
     for c in cats:
-        L += [f"## {c}", "", "| ✓ | File | What it is | Rec. size | Game h | ChatGPT prompt |", "|---|---|---|---|---|---|"]
+        L += [f"## {c}", "", "| ✓ | File | What it is | Rec. size | Game size | ChatGPT prompt |", "|---|---|---|---|---|---|"]
         for a in ASSETS:
             if a["cat"] != c:
                 continue
