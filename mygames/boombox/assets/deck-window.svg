@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 200" width="310" height="200">
+  <!-- PLACEHOLDER ART. Empty cassette deck (drawn BEHIND the inserted tape) -->
+  <rect x="0" y="0" width="310" height="200" rx="12" fill="#1b1c1f"/>
+  <rect x="8" y="8" width="294" height="184" rx="8" fill="#0d0e10" stroke="#3c3f45" stroke-width="2"/>
+  <g fill="#2a2c31"><circle cx="107" cy="126" r="14"/><circle cx="203" cy="126" r="14"/></g>
+  <text x="155" y="100" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#3c3f45">DROP TAPE HERE</text>
+</svg>

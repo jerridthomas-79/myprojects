@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1d1a">
+<title>Boombox</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Boombox</h1>
+  <div id="account"></div>
+  <button id="btnSettings" class="pill" aria-label="Settings">⚙</button>
+</header>
+
+<main>
+  <!-- Built by app.js from layout.js -->
+  <div id="boombox" class="boombox"></div>
+
+  <section class="library">
+    <h2>Tape library <span id="count"></span></h2>
+    <p class="hint">Hold a tape and drag it into the deck, or tap it.</p>
+    <div id="shelf" class="shelf"></div>
+  </section>
+</main>
+
+<div id="welcome" class="panel hidden">
+  <h2>Connect Spotify</h2>
+  <p>Your playlists become tapes. Drop one in the boombox to play it on your Spotify app.</p>
+  <button id="btnConnect" class="big">Connect Spotify</button>
+  <button id="btnDemo" class="link">Just look around (demo tapes)</button>
+</div>
+
+<div id="settings" class="panel hidden">
+  <h2>Settings</h2>
+  <p class="small">This page uses your Spotify developer app. In the app's settings at
+    <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>,
+    add this Redirect URI (you can keep the visualizer one too):</p>
+  <code id="redirectUri"></code>
+  <p class="small">Client ID (shared with the visualizer page):</p>
+  <input id="clientId" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false">
+  <div class="row">
+    <button id="btnSaveConnect" class="pill">Save &amp; connect</button>
+    <button id="btnDisconnect" class="link">Disconnect</button>
+  </div>
+  <p class="small dim">Playback control needs Spotify Premium. Music plays on your Spotify app (phone, computer or speaker), so open Spotify there first.</p>
+  <button id="btnClose" class="big">Done</button>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="layout.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

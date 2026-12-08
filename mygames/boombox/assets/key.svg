@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 80" width="56" height="80">
+  <!-- PLACEHOLDER ART. Piano-key button (one shared base). Icons sit on top; the page shifts it down when pressed -->
+  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset="1" stop-color="#9da1a8"/></linearGradient></defs>
+  <rect x="1" y="4" width="54" height="75" rx="5" fill="#1b1c1f"/>
+  <rect x="3" y="1" width="50" height="70" rx="5" fill="url(#b)" stroke="#55585e" stroke-width="1.5"/>
+</svg>

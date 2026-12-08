@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" width="42" height="42">
+  <!-- PLACEHOLDER ART. Tape reel hub; spins around its centre while playing -->
+  <circle cx="21" cy="21" r="20" fill="#f4f1ea" stroke="#444" stroke-width="1.5"/>
+  <circle cx="21" cy="21" r="9" fill="#26272b"/>
+  <g fill="#f4f1ea"><rect x="19" y="11" width="4" height="7"/><rect x="19" y="24" width="4" height="7"/><rect x="11" y="19" width="7" height="4"/><rect x="24" y="19" width="7" height="4"/></g>
+</svg>

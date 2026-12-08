@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER ART. Shown on a tape label when a playlist has no cover image -->
+  <rect width="64" height="64" fill="#3a3c41"/>
+  <path d="M26 18 V40 A6 6 0 1 1 22 34.5 V14 L44 10 V36 A6 6 0 1 1 40 30.5 V16 Z" fill="#9da1a8"/>
+</svg>

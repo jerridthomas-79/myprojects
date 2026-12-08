@@ -47,3 +47,15 @@ A full-screen music visualizer for whatever is playing on Spotify. Open `/visual
 - Four styles: Halo, Skyline, Waves, Tunnel. Tap the screen to switch.
 - Sensitivity slider in Settings; keeps the screen awake while running.
 - Optional Spotify connection shows the song, artist, album art and progress, and takes its colours from the album art. One-time setup: create an app at developer.spotify.com/dashboard, add the page's address (shown in Settings) as a Redirect URI, and paste the Client ID into Settings.
+
+---
+
+# Boombox (`boombox/`)
+
+Your Spotify playlists as cassette tapes on a shelf. Drag a tape (hold, then drag, on a phone) or tap it to put it in the boombox, and it plays on your Spotify app.
+
+- Keys: previous, play, next, stop (pause), eject. Knobs: volume and tuning (scrub through the song). Switches: shuffle and repeat.
+- The tuner display shows the artist and song, and its needle follows the song's progress.
+- Uses the same Spotify Client ID as the visualizer. Add `https://<your-pages-site>/mygames/boombox/` as a second Redirect URI in your Spotify app. Playback control needs Spotify Premium and an open Spotify app (phone, computer or speaker).
+- Try it without Spotify: open `/boombox/?demo` or tap "Just look around".
+- All graphics are placeholders. `boombox/ASSETS.md` (and `boombox/assets/asset-map.json`) lists every graphic file with its repo path and rules; positions live in `boombox/layout.js`.
