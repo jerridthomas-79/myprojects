@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- PLACEHOLDER ART. Plastic tape crate rim around the library. Used as a 9-slice border (30px edges),
+       so corners stay fixed and the edges stretch. The centre is not drawn. -->
+  <defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa53a"/><stop offset="1" stop-color="#d96a0b"/></linearGradient></defs>
+  <path fill="url(#o)" fill-rule="evenodd" d="M8 0 H112 Q120 0 120 8 V112 Q120 120 112 120 H8 Q0 120 0 112 V8 Q0 0 8 0 Z M26 26 V94 H94 V26 Z"/>
+  <path fill="none" stroke="#a84c00" stroke-width="2" d="M26 26 V94 H94 V26 Z"/>
+  <path fill="none" stroke="#ffd08a" stroke-opacity=".7" stroke-width="2" d="M4 116 V8 Q4 4 8 4 H116"/>
+</svg>

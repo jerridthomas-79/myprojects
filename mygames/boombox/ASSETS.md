@@ -17,8 +17,9 @@ Every graphic on the Boombox page (`/boombox/`) is a **temporary placeholder**. 
 
 - **Boombox:** 1000 x 600, set by `boombox-body.svg`. `layout.js` places the speakers, display, knobs, switches, deck and keys in this space.
 - **Cassette:** 260 x 162, set by `cassette.svg`. `layout.js` → `cassette` places the label and the two reels.
+- **Case spine:** 650 x 100, set by `case-spine.svg`. `layout.js` → `spine` places the J-card, the name and the cover thumbnail.
 
-## Graphics files (22)
+## Graphics files (24)
 
 | # | Graphic | Repo location | Size (viewBox) | Used for | Rules |
 |---|---|---|---|---|---|
@@ -33,17 +34,19 @@ Every graphic on the Boombox page (`/boombox/`) is a **temporary placeholder**. 
 | 9 | Slide switch: on | [`boombox/assets/toggle-on.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/toggle-on.svg) | 90 x 50 | Shuffle and repeat switches when on. | Same size and position as toggle-off.svg. |
 | 10 | Cassette deck (back) | [`boombox/assets/deck-window.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/deck-window.svg) | 310 x 200 | Empty deck drawn behind the inserted tape. Also the drop target for dragged tapes. | The tape sits at layout.js deckTape, so leave that area as the visible hole. |
 | 11 | Cassette deck door (front) | [`boombox/assets/deck-glass.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/deck-glass.svg) | 310 x 200 | Frame and glass drawn over the inserted tape. | The middle must be transparent or see-through so the tape label shows. |
-| 12 | Cassette shell | [`boombox/assets/cassette.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/cassette.svg) | 260 x 162 | Every tape, on the shelf, while dragging and in the deck. | Defines the 260 x 162 space for layout.js cassette. The playlist label (cover + name) is overlaid at cassette.label, and the reels at reelLeft / reelRight. |
-| 13 | Tape reel | [`boombox/assets/reel.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/reel.svg) | 42 x 42 | Two per cassette, spin while playing. | Rotates around its centre, so keep it round and centred. |
-| 14 | Piano key | [`boombox/assets/key.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/key.svg) | 56 x 80 | Shared base for all 5 transport keys. | Shifts down 6% when pressed. Play stays pressed while music plays. |
-| 15 | Key icon: previous | [`boombox/assets/icon-prev.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-prev.svg) | 24 x 24 | Previous song (rewind). | Drawn on the key at 42% width, centred a little above the middle. |
-| 16 | Key icon: play | [`boombox/assets/icon-play.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-play.svg) | 24 x 24 | Play / resume. | – |
-| 17 | Key icon: next | [`boombox/assets/icon-next.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-next.svg) | 24 x 24 | Next song (fast-forward). | – |
-| 18 | Key icon: stop | [`boombox/assets/icon-stop.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-stop.svg) | 24 x 24 | Pause. | – |
-| 19 | Key icon: eject | [`boombox/assets/icon-eject.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-eject.svg) | 24 x 24 | Eject the tape (pauses music). | – |
-| 20 | Shelf plank | [`boombox/assets/shelf-plank.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/shelf-plank.svg) | 400 x 24 | Wooden plank under each tape on the library shelf. | Stretched to any width (preserveAspectRatio none), so avoid details that would look wrong stretched. |
-| 21 | Missing cover | [`boombox/assets/cover-placeholder.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/cover-placeholder.svg) | 64 x 64 | Shown on a tape label when a playlist has no cover image (and on demo tapes). | Square. |
-| 22 | App icon | [`boombox/assets/icon.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon.svg) | 64 x 64 | Browser tab and home-screen icon. | iOS home screens prefer a 180 x 180 PNG; a polished version could add one. |
+| 12 | Cassette shell | [`boombox/assets/cassette.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/cassette.svg) | 260 x 162 | The tape itself: comes out of its case when dragged, and sits in the deck. | Defines the 260 x 162 space for layout.js cassette. The playlist label (cover + name) is overlaid at cassette.label, and the reels at reelLeft / reelRight. |
+| 13 | Cassette case (spine view) | [`boombox/assets/case-spine.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/case-spine.svg) | 650 x 100 | Clear plastic case seen edge-on; one per playlist, stacked in the library crate like a real tape collection. | Drawn ON TOP of the coloured J-card, playlist name and cover, so the middle must stay see-through. Defines the 650 x 100 space for layout.js spine (card, text and cover areas). Slides right when picked up and dims while its tape is in the deck. |
+| 14 | Tape crate rim | [`boombox/assets/crate-frame.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/crate-frame.svg) | 120 x 120 | Orange plastic crate around the tape library. | 9-slice border: 30px corners stay fixed and the edges stretch. The centre is not drawn. |
+| 15 | Crate inside | [`boombox/assets/crate-floor.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/crate-floor.svg) | 60 x 60 | Inside of the crate, seen in the gaps between cases. | Must tile seamlessly. |
+| 16 | Tape reel | [`boombox/assets/reel.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/reel.svg) | 42 x 42 | Two per cassette, spin while playing. | Rotates around its centre, so keep it round and centred. |
+| 17 | Piano key | [`boombox/assets/key.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/key.svg) | 56 x 80 | Shared base for all 5 transport keys. | Shifts down 6% when pressed. Play stays pressed while music plays. |
+| 18 | Key icon: previous | [`boombox/assets/icon-prev.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-prev.svg) | 24 x 24 | Previous song (rewind). | Drawn on the key at 42% width, centred a little above the middle. |
+| 19 | Key icon: play | [`boombox/assets/icon-play.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-play.svg) | 24 x 24 | Play / resume. | – |
+| 20 | Key icon: next | [`boombox/assets/icon-next.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-next.svg) | 24 x 24 | Next song (fast-forward). | – |
+| 21 | Key icon: stop | [`boombox/assets/icon-stop.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-stop.svg) | 24 x 24 | Pause. | – |
+| 22 | Key icon: eject | [`boombox/assets/icon-eject.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon-eject.svg) | 24 x 24 | Eject the tape (pauses music). | – |
+| 23 | Missing cover | [`boombox/assets/cover-placeholder.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/cover-placeholder.svg) | 64 x 64 | Shown on a tape label or case spine when a playlist has no cover image (and on demo tapes). | Square. |
+| 24 | App icon | [`boombox/assets/icon.svg`](https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/icon.svg) | 64 x 64 | Browser tab and home-screen icon. | iOS home screens prefer a 180 x 180 PNG; a polished version could add one. |
 
 ## Visuals that are not image files
 
@@ -52,10 +55,11 @@ These are drawn with page code or text. A designer may want to restyle them, but
 | Visual | Where | Notes |
 |---|---|---|
 | LCD text (artist / song) and glow | `style.css` → `.lcd` | Courier New, green with glow; scrolls when the text is too long |
+| Case spine J-card colours, stripes and fonts | `layout.js` → `SPINE_STYLES` | 12 looks; each playlist always gets the same one. Fonts are system fonts. |
 | Handwritten tape label text | `style.css` → `.tape .label .name` | Marker Felt on iPhone, otherwise a cursive fallback. A custom font could be added. |
 | Control labels (VOLUME, SHUFFLE, ...) | `style.css` → `.ctl-label` | Text from `layout.js` |
 | Header, panels, buttons, toast | `style.css` | Plain page styling |
-| Effects: speaker pulse, reel spin, tape lift / eject / insert, deck glow while dragging | `style.css` (keyframes `thump`, `spin`, `eject`, `insert`; `.deck.over`) | Motion, not art |
+| Effects: speaker pulse, reel spin, case pull-out, tape eject / insert, deck glow while dragging | `style.css` (keyframes `thump`, `spin`, `eject`, `insert`; `.deck.over`) | Motion, not art |
 | Playlist covers | Spotify | Real images from Spotify; not ours to replace |
 
 ## Related page

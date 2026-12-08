@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 100" width="650" height="100">
+  <!-- PLACEHOLDER ART. Clear plastic cassette case seen from the spine. Drawn ON TOP of the coloured J-card,
+       the playlist name and cover (see layout.js "spine"), so the middle must stay see-through. -->
+  <defs>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".12" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="hinge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d8dde3" stop-opacity=".9"/><stop offset="1" stop-color="#8d949c" stop-opacity=".9"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="648" height="98" rx="4" fill="none" stroke="#0b0c0e" stroke-opacity=".75" stroke-width="2"/>
+  <rect x="2" y="2" width="646" height="96" rx="3" fill="url(#gloss)"/>
+  <!-- hinge ends -->
+  <rect x="2" y="2" width="20" height="96" rx="3" fill="url(#hinge)"/>
+  <rect x="628" y="2" width="20" height="96" rx="3" fill="url(#hinge)" transform="rotate(180 638 50)"/>
+  <g stroke="#5d646c" stroke-opacity=".7" stroke-width="1.5">
+    <line x1="8" y1="14" x2="8" y2="86"/><line x1="14" y1="14" x2="14" y2="86"/>
+    <line x1="636" y1="14" x2="636" y2="86"/><line x1="642" y1="14" x2="642" y2="86"/>
+  </g>
+  <!-- top glare streak -->
+  <rect x="30" y="6" width="590" height="4" rx="2" fill="#fff" fill-opacity=".35"/>
+</svg>

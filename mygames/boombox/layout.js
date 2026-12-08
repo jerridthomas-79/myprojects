@@ -32,4 +32,29 @@ window.LAYOUT = {
     label: { x: 22, y: 14, w: 216, h: 62 },
     reelLeft:  { cx: 82,  cy: 108, r: 21 },
     reelRight: { cx: 178, cy: 108, r: 21 } },
+
+  // Cassette case seen from the spine (assets/case-spine.svg, 650 x 100), as stacked in the library crate.
+  // The coloured J-card strip, the playlist name and the small cover are drawn by the page, then the clear case on top.
+  spine: { w: 650, h: 100,
+    card:  { x: 22, y: 8, w: 606, h: 84 },   // coloured J-card paper behind the plastic
+    text:  { x: 40, y: 14, w: 484, h: 72 },  // playlist name
+    cover: { x: 536, y: 16, w: 68, h: 68 } }, // playlist cover thumbnail
 };
+
+// J-card looks for spines. Each playlist gets one of these (picked from its ID, so it stays the same).
+// bg = paper colour, fg = text colour, band = optional stripe colour, font = CSS font, italic / upper = text style.
+window.SPINE_STYLES = [
+  { bg: '#f2efe6', fg: '#c8102e', band: '#c8102e', font: '"Arial Black", Impact, sans-serif', upper: true },
+  { bg: '#1c1c22', fg: '#f4f1ea', font: 'Georgia, "Times New Roman", serif', upper: true },
+  { bg: '#f4d21f', fg: '#111111', font: 'Impact, "Arial Black", sans-serif', upper: true },
+  { bg: '#6a2c91', fg: '#f6e7ff', font: '"Snell Roundhand", "Brush Script MT", cursive', italic: true },
+  { bg: '#e2502b', fg: '#fff4e0', font: '"Avenir Next Condensed", "Arial Narrow", sans-serif', upper: true },
+  { bg: '#dfe9d0', fg: '#22402a', band: '#3a7d44', font: '"Courier New", monospace', upper: true },
+  { bg: '#1f4fa8', fg: '#ffffff', font: '"Arial Black", Impact, sans-serif', upper: true },
+  { bg: '#ffffff', fg: '#222222', band: '#e2502b', font: '"Futura", "Century Gothic", sans-serif', upper: true },
+  { bg: '#9fd3e6', fg: '#14324a', font: '"Marker Felt", "Comic Sans MS", cursive' },
+  { bg: '#2a2a2a', fg: '#f4d21f', band: '#f4d21f', font: 'Impact, "Arial Black", sans-serif', upper: true },
+  { bg: '#e9a8c4', fg: '#3a0f24', font: '"Didot", "Bodoni 72", Georgia, serif', italic: true },
+  { bg: '#3d6b4f', fg: '#f6e7b4', font: '"Rockwell", "American Typewriter", Georgia, serif', upper: true },
+];
+

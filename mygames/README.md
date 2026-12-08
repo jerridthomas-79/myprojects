@@ -52,7 +52,7 @@ A full-screen music visualizer for whatever is playing on Spotify. Open `/visual
 
 # Boombox (`boombox/`)
 
-Your Spotify playlists as cassette tapes on a shelf. Drag a tape (hold, then drag, on a phone) or tap it to put it in the boombox, and it plays on your Spotify app.
+Your Spotify playlists as cassette cases stacked spine-out in a tape crate. Drag a case (hold, then drag, on a phone) or tap it to put it in the boombox, and it plays on your Spotify app.
 
 - Keys: previous, play, next, stop (pause), eject. Knobs: volume and tuning (scrub through the song). Switches: shuffle and repeat.
 - The tuner display shows the artist and song, and its needle follows the song's progress.

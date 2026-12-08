@@ -90,6 +90,27 @@
     return t;
   }
 
+  // Spine-out cassette case for the library crate.
+  const SP = L.spine;
+  function styleFor(pl) {
+    let h = 0; for (const ch of pl.uri) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return window.SPINE_STYLES[h % window.SPINE_STYLES.length];
+  }
+  function makeSpine(pl) {
+    const st = styleFor(pl);
+    const s = el('div', 'spine');
+    s.title = pl.name + (pl.count !== '' ? ' (' + pl.count + ' songs)' : '');
+    const card = el('div', 'card', s); place(card, SP.card, SP.w, SP.h);
+    card.style.background = st.band ? `linear-gradient(90deg, ${st.bg} 0 82%, ${st.band} 82% 84%, ${st.bg} 84%)` : st.bg;
+    const tx = el('div', 'sp-text', s); place(tx, SP.text, SP.w, SP.h);
+    Object.assign(tx.style, { color: st.fg, fontFamily: st.font, fontStyle: st.italic ? 'italic' : 'normal', textTransform: st.upper ? 'uppercase' : 'none' });
+    el('span', '', tx).textContent = pl.name;
+    const cv = img(pl.image || A('cover-placeholder.svg'), 'sp-cover', s); place(cv, SP.cover, SP.w, SP.h);
+    cv.onerror = () => { cv.src = A('cover-placeholder.svg'); };
+    img(A('case-spine.svg'), 'sp-case', s);
+    return s;
+  }
+
   // =====================================================================
   // Backends: Spotify and a demo
   // =====================================================================
@@ -248,10 +269,8 @@
     shelf.textContent = '';
     $('count').textContent = playlists.length ? '(' + playlists.length + ')' : '';
     for (const pl of playlists) {
-      const s = el('div', 'slot', shelf);
-      if (deckTape && deckTape.uri === pl.uri) s.classList.add('empty');
-      const t = makeTape(pl); s.appendChild(t);
-      el('div', 'meta', s).textContent = pl.count !== '' ? pl.count + ' songs' : '';
+      const t = makeSpine(pl); shelf.appendChild(t);
+      if (deckTape && deckTape.uri === pl.uri) t.classList.add('empty');
       bindDrag(t, pl);
     }
   }
@@ -418,12 +437,12 @@
   function startDrag() {
     if (!drag || drag.active) return;
     drag.active = true;
-    const r = drag.t.getBoundingClientRect();
+    const r = tapeRectFrom(drag.t);
     const f = makeTape(drag.pl); f.classList.add('floating');
-    Object.assign(f.style, { width: r.width + 'px', left: r.left + 'px', top: r.top + 'px' });
-    drag.f = f; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
+    Object.assign(f.style, { width: r.width + 'px', left: (drag.x - r.width / 2) + 'px', top: (drag.y - r.height / 2) + 'px' });
+    drag.f = f; drag.dx = r.width / 2; drag.dy = r.height / 2;
     document.body.appendChild(f);
-    drag.t.style.visibility = 'hidden';
+    drag.t.classList.add('empty');
     if (navigator.vibrate) navigator.vibrate(15);
   }
   const overDeck = (x, y) => { const r = deck.getBoundingClientRect(), m = 30; return x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m; };
@@ -444,14 +463,21 @@
     deck.classList.remove('over');
     if (!d.active) { d.t.classList.remove('lifted'); drag = null; flyIn(d.t, d.pl); return; } // a tap
     if (overDeck(d.x, d.y)) {
-      flyTo(d.f, slot.getBoundingClientRect(), () => { d.f.remove(); d.t.style.visibility = ''; d.t.classList.remove('lifted'); insert(d.pl); });
-    } else {
-      flyTo(d.f, d.t.getBoundingClientRect(), () => { d.f.remove(); d.t.style.visibility = ''; d.t.classList.remove('lifted'); });
+      flyTo(d.f, slot.getBoundingClientRect(), () => { d.f.remove(); d.t.classList.remove('lifted'); insert(d.pl); });
+    } else { // back into its case
+      d.f.classList.add('shrink');
+      flyTo(d.f, tapeRectFrom(d.t, 0.3), () => { d.f.remove(); d.t.classList.remove('lifted', 'empty'); });
     }
     drag = null;
   });
   window.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id && !drag.active) cancelDrag(); });
-  function cancelDrag() { clearTimeout(drag.timer); drag.t.classList.remove('lifted'); if (drag.f) { drag.f.remove(); drag.t.style.visibility = ''; } drag = null; }
+  function cancelDrag() { clearTimeout(drag.timer); drag.t.classList.remove('lifted'); if (drag.f) { drag.f.remove(); drag.t.classList.remove('empty'); } drag = null; }
+  // A cassette-sized rectangle centred on a spine (the tape "comes out" of its case).
+  function tapeRectFrom(spine, scale = 1) {
+    const r = spine.getBoundingClientRect();
+    const w = Math.min(200, Math.max(130, r.width * 0.8)) * scale, h = w * L.cassette.h / L.cassette.w;
+    return { left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - h / 2, width: w, height: h };
+  }
 
   function flyTo(f, rect, done) {
     f.classList.add('fly');
@@ -460,10 +486,11 @@
   }
   // Tap on a tape: it flies from the shelf into the deck.
   function flyIn(t, pl) {
-    const r = t.getBoundingClientRect();
+    const r = tapeRectFrom(t, 0.6);
     const f = makeTape(pl); f.classList.add('floating');
     Object.assign(f.style, { width: r.width + 'px', left: r.left + 'px', top: r.top + 'px' });
     document.body.appendChild(f);
+    t.classList.add('empty');
     bb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     requestAnimationFrame(() => requestAnimationFrame(() => flyTo(f, slot.getBoundingClientRect(), () => { f.remove(); insert(pl); })));
   }

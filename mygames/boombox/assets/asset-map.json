@@ -184,13 +184,61 @@
       "url": "https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/cassette.svg",
       "format": "SVG",
       "size": "260 x 162",
-      "purpose": "Every tape, on the shelf, while dragging and in the deck.",
+      "purpose": "The tape itself: comes out of its case when dragged, and sits in the deck.",
       "used_in": "app.js makeTape() \u2192 .tape .shell",
       "constraints": "Defines the 260 x 162 space for layout.js cassette. The playlist label (cover + name) is overlaid at cassette.label, and the reels at reelLeft / reelRight.",
       "related_non_file_visuals": [
         "Playlist name: handwriting font in style.css (.tape .label .name)",
         "Playlist cover: real Spotify image"
       ],
+      "status": "placeholder"
+    },
+    {
+      "file": "case-spine.svg",
+      "name": "Cassette case (spine view)",
+      "repo": "jerridthomas-79/mygames",
+      "branch": "main",
+      "path": "boombox/assets/case-spine.svg",
+      "url": "https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/case-spine.svg",
+      "format": "SVG",
+      "size": "650 x 100",
+      "purpose": "Clear plastic case seen edge-on; one per playlist, stacked in the library crate like a real tape collection.",
+      "used_in": "app.js makeSpine() \u2192 .spine .sp-case",
+      "constraints": "Drawn ON TOP of the coloured J-card, playlist name and cover, so the middle must stay see-through. Defines the 650 x 100 space for layout.js spine (card, text and cover areas). Slides right when picked up and dims while its tape is in the deck.",
+      "related_non_file_visuals": [
+        "J-card colours, stripe and fonts: SPINE_STYLES in layout.js",
+        "Playlist name text and Spotify cover thumbnail"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "file": "crate-frame.svg",
+      "name": "Tape crate rim",
+      "repo": "jerridthomas-79/mygames",
+      "branch": "main",
+      "path": "boombox/assets/crate-frame.svg",
+      "url": "https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/crate-frame.svg",
+      "format": "SVG",
+      "size": "120 x 120",
+      "purpose": "Orange plastic crate around the tape library.",
+      "used_in": "style.css \u2192 .shelf border-image",
+      "constraints": "9-slice border: 30px corners stay fixed and the edges stretch. The centre is not drawn.",
+      "related_non_file_visuals": [],
+      "status": "placeholder"
+    },
+    {
+      "file": "crate-floor.svg",
+      "name": "Crate inside",
+      "repo": "jerridthomas-79/mygames",
+      "branch": "main",
+      "path": "boombox/assets/crate-floor.svg",
+      "url": "https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/crate-floor.svg",
+      "format": "SVG",
+      "size": "60 x 60",
+      "purpose": "Inside of the crate, seen in the gaps between cases.",
+      "used_in": "style.css \u2192 .shelf background (tiled, 60px)",
+      "constraints": "Must tile seamlessly.",
+      "related_non_file_visuals": [],
       "status": "placeholder"
     },
     {
@@ -299,21 +347,6 @@
       "status": "placeholder"
     },
     {
-      "file": "shelf-plank.svg",
-      "name": "Shelf plank",
-      "repo": "jerridthomas-79/mygames",
-      "branch": "main",
-      "path": "boombox/assets/shelf-plank.svg",
-      "url": "https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/shelf-plank.svg",
-      "format": "SVG",
-      "size": "400 x 24",
-      "purpose": "Wooden plank under each tape on the library shelf.",
-      "used_in": "style.css \u2192 .slot::after",
-      "constraints": "Stretched to any width (preserveAspectRatio none), so avoid details that would look wrong stretched.",
-      "related_non_file_visuals": [],
-      "status": "placeholder"
-    },
-    {
       "file": "cover-placeholder.svg",
       "name": "Missing cover",
       "repo": "jerridthomas-79/mygames",
@@ -322,7 +355,7 @@
       "url": "https://github.com/jerridthomas-79/mygames/blob/main/boombox/assets/cover-placeholder.svg",
       "format": "SVG",
       "size": "64 x 64",
-      "purpose": "Shown on a tape label when a playlist has no cover image (and on demo tapes).",
+      "purpose": "Shown on a tape label or case spine when a playlist has no cover image (and on demo tapes).",
       "used_in": "app.js makeTape()",
       "constraints": "Square.",
       "related_non_file_visuals": [],
