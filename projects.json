@@ -1,0 +1,7 @@
+{
+  "skip": ["mygames/spotify"],
+  "names": {
+    "mygames": "Game Night Voter",
+    "mylife/contactSonar": "MyLife · Contact Sonar story"
+  }
+}
