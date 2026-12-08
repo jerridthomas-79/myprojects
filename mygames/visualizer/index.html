@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Now Playing Visualizer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="track" class="hidden">
+  <img id="art" alt="">
+  <div class="meta">
+    <div id="title"></div>
+    <div id="artist"></div>
+    <div class="bar"><div id="progress"></div></div>
+  </div>
+</div>
+
+<div id="controls" class="hidden">
+  <button id="btnMode" title="Change style">✦ <span id="modeName">Halo</span></button>
+  <button id="btnFull" title="Full screen">⛶</button>
+  <button id="btnSettings" title="Settings">⚙</button>
+</div>
+
+<div id="start" class="panel">
+  <h1>Now Playing<br>Visualizer</h1>
+  <p>Play music on Spotify, then tap Start. The page listens through the microphone and moves with the music.</p>
+  <button id="btnStart" class="big">Start</button>
+  <button id="btnDemo" class="link">No mic? Try demo mode</button>
+  <p id="micError" class="err hidden"></p>
+  <div class="spotify">
+    <div id="spState">Spotify not connected (optional: shows song, artist and album colours)</div>
+    <button id="btnConnect">Connect Spotify</button>
+  </div>
+</div>
+
+<div id="settings" class="panel hidden">
+  <h2>Settings</h2>
+  <label>Sensitivity <input id="gain" type="range" min="0.5" max="4" step="0.1" value="1.6"></label>
+  <label><input id="showTrack" type="checkbox" checked> Show song info</label>
+  <h3>Spotify</h3>
+  <p class="small">To show the song and use album-art colours, the page needs a free Spotify app ID (one-time setup):</p>
+  <ol class="small">
+    <li>Go to <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and create an app (any name). Tick “Web API”.</li>
+    <li>Add this Redirect URI exactly:<br><code id="redirectUri"></code></li>
+    <li>Copy the app's Client ID and paste it here:</li>
+  </ol>
+  <input id="clientId" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false">
+  <div class="row">
+    <button id="btnSaveConnect">Save &amp; connect</button>
+    <button id="btnDisconnect" class="link">Disconnect</button>
+  </div>
+  <button id="btnClose" class="big">Done</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

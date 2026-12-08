@@ -36,3 +36,14 @@ A flick-and-merge game: swipe up to slide an item across a table; two of the sam
 - Power-ups: Bomb, Upgrade, Shake, Swap (earn one every 1,500 points)
 - Pause menu, sound and vibration toggles, auto-saved game with Continue
 - Everything is in `slide-merge/game.js`; tune sizes, speeds and themes at the top of that file
+
+---
+
+# Now Playing Visualizer (`visualizer/`)
+
+A full-screen music visualizer for whatever is playing on Spotify. Open `/visualizer/` on the Pages site.
+
+- Listens through the microphone, so it reacts to the real music (Spotify does not let web pages read its audio).
+- Four styles: Halo, Skyline, Waves, Tunnel. Tap the screen to switch.
+- Sensitivity slider in Settings; keeps the screen awake while running.
+- Optional Spotify connection shows the song, artist, album art and progress, and takes its colours from the album art. One-time setup: create an app at developer.spotify.com/dashboard, add the page's address (shown in Settings) as a Redirect URI, and paste the Client ID into Settings.
